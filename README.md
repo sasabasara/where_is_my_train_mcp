@@ -1,7 +1,5 @@
 # Where's My Train? — MCP Server (NYC Subway)
 
-[![Smithery](https://img.shields.io/badge/Smithery-Where's%20my%20train%3F-7c3aed)](https://smithery.ai/servers/sasabasara/where_is_my_train_mcp)
-
 NYC subway info for Claude and other AI assistants: train arrivals, delays, elevators, and stations, from MTA data feeds.
 
 > Data from MTA feeds, served from this project's own server. It **may not be real time**, and may be inaccurate or incomplete. Personal use only. Not affiliated with, endorsed, or licensed by the MTA. Provided “as is”.
@@ -20,7 +18,6 @@ https://whereismytrainmcp-production.up.railway.app/mcp
   claude mcp add --transport http where-is-my-train https://whereismytrainmcp-production.up.railway.app/mcp
   ```
 - **Other MCP clients:** use the URL as a Streamable HTTP server.
-- **Smithery:** [smithery.ai/servers/sasabasara/where_is_my_train_mcp](https://smithery.ai/servers/sasabasara/where_is_my_train_mcp)
 
 ## Ask it things like
 
