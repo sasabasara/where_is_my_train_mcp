@@ -95,9 +95,28 @@ const nextTrainsOutputSchema = standardResponseShape(
       station: z.string().optional(),
       stopId: z.string().optional(),
       tripId: z.string().optional(),
-      confirmed: z.boolean().optional()
+      confirmed: z.boolean().optional(),
+      stopsAway: z.number().optional(),
+      position: z.object({
+        status: z.enum(["stopped_at", "approaching", "in_transit_to", "departed"]),
+        station: z.string(),
+        asOf: z.string(),
+        secondsAgo: z.number()
+      }).passthrough().optional(),
+      to: z.object({
+        station: z.string(),
+        stopId: z.string(),
+        stops: z.number(),
+        arrivalTime: z.string().optional(),
+        minutesAway: z.number().optional(),
+        rideMinutes: z.number().optional()
+      }).passthrough().optional()
     }).passthrough()).optional(),
     count: z.number().optional(),
+    to: z.object({
+      query: z.string(),
+      stations: z.array(stationSummarySchema)
+    }).passthrough().optional(),
     ambiguous: z.boolean().optional(),
     options: z.array(stationSummarySchema).optional(),
     unavailableFeeds: z.array(z.string()).optional(),
@@ -388,13 +407,15 @@ export function createMcpServer() {
     "next_trains",
     {
       title: "Next Trains",
-      description: "Predicted train arrivals at a station from the MTA's GTFS-realtime feeds (refreshed about every 30 seconds; may not be real time): line as riders know it (shuttles are \"S\", Staten Island Railway \"SIR\"; express=true for the 6/7/F express), direction (the MTA platform label, e.g. \"Uptown\", \"Manhattan\", \"Coney Island\"), destination, and predicted arrival as arrivalTime (New York local time, ISO 8601) and minutesAway (arrivalTimestamp is the same time in Unix ms). Trains that end their run at the station are excluded. Arrivals with confirmed=true are real trains already en route: for the next several minutes, trust them over planned-work or reroute alerts that say the line isn't stopping here. If a name matches several different stations (e.g. \"23 St\"), returns ambiguous=true with options instead of arrivals — ask the rider which one, then call again with stop_id",
+      description: "Predicted train arrivals at a station from the MTA's GTFS-realtime feeds (refreshed about every 30 seconds; may not be real time): line as riders know it (shuttles are \"S\", Staten Island Railway \"SIR\"; express=true for the 6/7/F express), direction (the MTA platform label, e.g. \"Uptown\", \"Manhattan\", \"Coney Island\"), destination, and predicted arrival as arrivalTime (New York local time, ISO 8601) and minutesAway (arrivalTimestamp is the same time in Unix ms). Trains that end their run at the station are excluded. Arrivals with confirmed=true are real trains already en route: for the next several minutes, trust them over planned-work or reroute alerts that say the line isn't stopping here. Confirmed trains also carry position, where the MTA last reported the train: status stopped_at, approaching, in_transit_to (heading to that station) or departed (it has left that station; some lines only report the last station a train stopped at), the station, and asOf/secondsAgo (when that was reported). stopsAway is how many stops the train still makes to reach this station (1 = this station is its next stop, 0 = it is here). Trains that have not started their trip have no position. Pass to (the rider's destination station) to get only trains that also stop there without a transfer; each then has to: the station it reaches, stops (stops from here), and the predicted arrivalTime, minutesAway and rideMinutes. If a name matches several different stations (e.g. \"23 St\"), returns ambiguous=true with options instead of arrivals — ask the rider which one, then call again with stop_id",
       inputSchema: {
         station: z.string().optional().describe("Station name to get arrivals for"),
         stop_id: z.string().optional().describe("GTFS stop ID from find_station/nearest_station (e.g. \"635\"); takes precedence over station. A platform ID (\"635N\") returns only that platform's trains"),
         direction: z.string().optional().describe("Direction as riders say it: \"uptown\", \"downtown\", \"manhattan\", \"brooklyn\", \"queens\", \"bronx\", a terminal like \"coney island\", or \"north\"/\"south\" (\"N\"/\"S\"). Matched against the MTA platform label, the train's destination, and the destination's borough"),
         limit: z.number().optional().describe("Maximum number of arrivals to return (1-10, default 5)"),
-        line: z.string().optional().describe("Filter by line, e.g. \"6\" (includes 6X express), \"S\" for shuttles")
+        line: z.string().optional().describe("Filter by line, e.g. \"6\" (includes 6X express), \"S\" for shuttles"),
+        to: z.string().max(100).optional().describe("Rider's destination station name, e.g. \"broad channel\": returns only trains that also stop there (direct, no transfer) with the predicted arrival there. A name that fits several stations is fine: only the ones these trains stop at are used"),
+        to_stop_id: z.string().max(10).optional().describe("Destination as a GTFS stop ID (from find_station or to.stations); takes precedence over to")
       },
       outputSchema: nextTrainsOutputSchema,
       annotations: {

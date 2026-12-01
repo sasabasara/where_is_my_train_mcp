@@ -315,6 +315,174 @@ describe('next_trains', () => {
   });
 });
 
+// A dispatched train and the station stops left on its trip, as [platform, minutes from now]
+const run = (routeId: string, tripId: string, stops: [string, number][], isAssigned = true) => ({
+  tripUpdate: {
+    trip: { routeId, tripId, '.nyctTripDescriptor': { isAssigned } },
+    stopTimeUpdate: stops.map(([stopId, minutes]) => ({ stopId, arrival: { time: inMinutes(minutes) } }))
+  }
+});
+const feed = (...entity: any[]) => ({ entity, feedStatus: { successful: 8, failed: 0, failedFeeds: [] } }) as any;
+
+describe('next_trains with a destination (to)', () => {
+  // Uptown from Union Sq: the 6 local stops at 23 St-Baruch, the 4 express runs straight to Grand Central
+  const uptown = () => feed(
+    run('6', 'local', [['635N', 2], ['634N', 4], ['631N', 9], ['999N', 30]]),
+    run('4', 'express', [['635N', 4], ['631N', 7], ['401N', 40]]),
+    run('4', 'downtown', [['631S', -3], ['635S', 1], ['999S', 20]]),
+    run('L', 'crosstown', [['L03N', 3], ['999N', 20]]),
+    run('R', 'broadway', [['R20N', 3], ['R19N', 5], ['R17N', 8], ['999N', 30]])
+  );
+
+  it('keeps only trains that also stop at the destination, with the arrival there', async () => {
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(uptown());
+    const { data, message } = payload(await handleNextTrains({ station: 'union sq', to: 'grand central' }));
+    expect(data.arrivals.map((a: any) => a.tripId)).toEqual(['local', 'express']);
+    expect(data.arrivals[0].to).toEqual({
+      station: 'Grand Central-42 St', stopId: '631N', stops: 2,
+      arrivalTime: '2026-09-23T21:09:00-04:00', minutesAway: 9, rideMinutes: 7
+    });
+    expect(data.arrivals[1].to).toMatchObject({ stops: 1, minutesAway: 7, rideMinutes: 3 });
+    expect(data.to.stations.map((s: any) => s.name)).toEqual(['Grand Central-42 St']);
+    expect(message).toBe('Found 2 upcoming trains from 14 St-Union Sq that also stop at "grand central"');
+  });
+
+  it('says when a later train gets there first (local vs express)', async () => {
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(uptown());
+    const { data } = payload(await handleNextTrains({ station: 'union sq', to: 'grand central' }));
+    expect(data.note).toMatch(/not the first to arrive: the 4 leaving in 4 min reaches Grand Central-42 St in 7 min, the first train listed in 9 min/);
+
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(uptown());
+    const local = payload(await handleNextTrains({ station: 'union sq', to: 'grand central', line: '6' })).data;
+    expect(local.note).toBeUndefined();
+  });
+
+  it('ignores trains coming from the destination and trains that skip it', async () => {
+    const skipping = run('6', 'skips', [['635N', 1], ['631N', 6], ['999N', 30]]) as any;
+    skipping.tripUpdate.stopTimeUpdate[1].scheduleRelationship = 'SKIPPED';
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(feed(skipping, run('4', 'downtown', [['631S', -3], ['635S', 1], ['999S', 20]])));
+    const { data } = payload(await handleNextTrains({ station: 'union sq', to: 'grand central' }));
+    expect(data.arrivals).toEqual([]);
+    expect(data.note).toMatch(/None of the upcoming trains the MTA reports at 14 St-Union Sq also stops at "grand central"/);
+    expect(data.to.stations.map((s: any) => s.name)).toEqual(['Grand Central-42 St']);
+  });
+
+  it('counts the last stop of a train as reachable', async () => {
+    const { data } = payload(await handleNextTrains({ station: 'union sq', to: 'woodlawn' }));
+    expect(data.arrivals).toMatchObject([{ line: '4', tripId: 't9', to: { station: 'Woodlawn', stopId: '401N', stops: 1 } }]);
+  });
+
+  it('a name that fits several stations uses the ones the trains stop at, and says so', async () => {
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(uptown());
+    const { data } = payload(await handleNextTrains({ station: 'union sq', to: '23 st' }));
+    expect(data.ambiguous).toBeUndefined();
+    expect(data.arrivals.map((a: any) => [a.line, a.to.station, a.to.stopId])).toEqual([
+      ['6', '23 St-Baruch College', '634N'],
+      ['R', '23 St', 'R19N']
+    ]);
+    expect(data.to.stations.map((s: any) => s.stopIds)).toEqual([['634'], ['R19']]);
+    expect(data.note).toMatch(/"23 st" fits 2 different stations/);
+  });
+
+  it('to_stop_id picks one station (a platform ID works too)', async () => {
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(uptown());
+    const { data, message } = payload(await handleNextTrains({ station: 'union sq', to_stop_id: 'r19n' }));
+    expect(data.arrivals.map((a: any) => a.tripId)).toEqual(['broadway']);
+    expect(data.note).toBeUndefined();
+    expect(message).toBe('Found 1 upcoming trains from 14 St-Union Sq that also stop at 23 St');
+  });
+
+  it('still names the stop when the feed has no time for it', async () => {
+    const untimed = run('6', 'untimed', [['635N', 2], ['631N', 9], ['999N', 30]]) as any;
+    delete untimed.tripUpdate.stopTimeUpdate[1].arrival;
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(feed(untimed));
+    const { data } = payload(await handleNextTrains({ station: 'union sq', to: 'grand central' }));
+    expect(data.arrivals[0].to).toEqual({ station: 'Grand Central-42 St', stopId: '631N', stops: 1 });
+  });
+
+  it('rejects a destination that is unknown or the boarding station itself', async () => {
+    const unknown = await handleNextTrains({ station: 'union sq', to: 'zzzz' });
+    expect(unknown.isError).toBe(true);
+    expect(payload(unknown).message).toBe('Destination not found. No stations found matching "zzzz"');
+
+    const same = await handleNextTrains({ station: 'times sq-42 st', to: 'port authority' });
+    expect(same.isError).toBe(true);
+    expect(payload(same).message).toMatch(/is Times Sq-42 St, the station the rider is leaving from/);
+  });
+});
+
+describe('next_trains train position', () => {
+  const secondsAgo = (s: number) => String(Math.floor((NOW - s * 1000) / 1000));
+  const vehicle = (tripId: string, stopId: string, fields: Record<string, unknown> = {}) => ({
+    vehicle: { trip: { tripId }, stopId, currentStopSequence: 12, timestamp: secondsAgo(20), ...fields }
+  });
+  // Uptown 6: Union Sq, 23 St-Baruch College, Grand Central (where the rider waits), then on
+  const six = (isAssigned = true) => run('6', 'six', [['635N', 0], ['634N', 2], ['631N', 6], ['999N', 30]], isAssigned);
+  const atGrandCentral = async (...entity: any[]) => {
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(feed(...entity));
+    return payload(await handleNextTrains({ stop_id: '631N' })).data.arrivals[0];
+  };
+
+  it('says where the train is stopped and how many stops away it is', async () => {
+    const arrival = await atGrandCentral(six(), vehicle('six', '635N', { currentStatus: 'STOPPED_AT' }));
+    expect(arrival.position).toEqual({ status: 'stopped_at', station: '14 St-Union Sq', asOf: '2026-09-23T20:59:40-04:00', secondsAgo: 20 });
+    expect(arrival.stopsAway).toBe(2);
+  });
+
+  it('counts the stop a moving train is heading to', async () => {
+    const approaching = await atGrandCentral(six(), vehicle('six', '634N', { currentStatus: 'INCOMING_AT' }));
+    expect(approaching).toMatchObject({ position: { status: 'approaching', station: '23 St-Baruch College' }, stopsAway: 2 });
+
+    // No status means "in transit to" when the feed gives a stop sequence (numbered lines)
+    const nextStop = await atGrandCentral(six(), vehicle('six', '631N'));
+    expect(nextStop).toMatchObject({ position: { status: 'in_transit_to', station: 'Grand Central-42 St' }, stopsAway: 1 });
+
+    const here = await atGrandCentral(six(), vehicle('six', '631N', { currentStatus: 'STOPPED_AT' }));
+    expect(here).toMatchObject({ position: { status: 'stopped_at' }, stopsAway: 0 });
+  });
+
+  it('reports a lettered-line train as departed once its last station is off the trip', async () => {
+    // The R left Union Sq (R20N) two minutes ago; its trip now starts at 23 St
+    vi.mocked(fetchMTAData).mockResolvedValueOnce(feed(
+      run('R', 'r', [['R19N', 1], ['R17N', 4], ['999N', 30]]),
+      vehicle('r', 'R20N', { currentStatus: 'STOPPED_AT', timestamp: secondsAgo(120) })
+    ));
+    const { data } = payload(await handleNextTrains({ stop_id: 'R17' }));
+    expect(data.arrivals[0]).toMatchObject({
+      position: { status: 'departed', station: '14 St-Union Sq', secondsAgo: 120 },
+      stopsAway: 2
+    });
+  });
+
+  it('gives no position to a trip that has not started', async () => {
+    // Lettered-line placeholder: no status, no stop sequence, timestamped with the scheduled departure
+    const placeholder = { vehicle: { trip: { tripId: 'six' }, stopId: '635N', timestamp: secondsAgo(-600) } };
+    expect((await atGrandCentral(six(false), placeholder)).position).toBeUndefined();
+    expect((await atGrandCentral(six(), placeholder)).position).toBeUndefined();
+    // ...not even after the scheduled time has passed, nor for a trip the MTA has not assigned a train to
+    expect((await atGrandCentral(six(), { vehicle: { ...placeholder.vehicle, timestamp: secondsAgo(90) } })).position).toBeUndefined();
+    const unassigned = await atGrandCentral(six(false), vehicle('six', '635N', { currentStatus: 'STOPPED_AT' }));
+    expect(unassigned.confirmed).toBe(false);
+    expect(unassigned.position).toBeUndefined();
+    expect(unassigned.stopsAway).toBeUndefined();
+  });
+
+  it('gives no position when the report contradicts the prediction or names no station', async () => {
+    // Reported beyond the rider's station while still predicted to arrive there
+    expect((await atGrandCentral(six(), vehicle('six', '999N', { currentStatus: 'STOPPED_AT' }))).position).toBeUndefined();
+    // A relay track, not a station
+    expect((await atGrandCentral(six(), vehicle('six', 'H19N', { currentStatus: 'STOPPED_AT' }))).position).toBeUndefined();
+    // No report for this train at all
+    expect((await atGrandCentral(six(), vehicle('other', '635N', { currentStatus: 'STOPPED_AT' }))).position).toBeUndefined();
+  });
+
+  it('keeps the position but not the count when a moving train heads to a stop the trip does not list', async () => {
+    const arrival = await atGrandCentral(six(), vehicle('six', 'R20N', { currentStatus: 'IN_TRANSIT_TO' }));
+    expect(arrival.position).toMatchObject({ status: 'in_transit_to', station: '14 St-Union Sq' });
+    expect(arrival.stopsAway).toBeUndefined();
+  });
+});
+
 describe('find_station', () => {
   it('returns one entry per complex with lines and accessibility', async () => {
     const { data } = payload(await handleFindStation({ query: '23 st' }));

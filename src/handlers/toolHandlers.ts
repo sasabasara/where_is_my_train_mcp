@@ -31,7 +31,8 @@ import {
   ServiceDisruptionsArgs,
   ElevatorEscalatorStatusArgs,
   EquipmentOutage,
-  StationInfo
+  StationInfo,
+  StationGroup
 } from "../types/index.js";
 
 /**
@@ -203,17 +204,33 @@ type ResolvedStation =
  * Returns the choices instead when the name fits several separate stations.
  */
 function resolveStation(query: string, stopId: string, line?: string): ResolvedStation {
-  const stopsData = getStopsData();
-
   if (stopId) {
-    const parent = stopsData.find(stop => stop.stop_id === stopId && stop.location_type === '1');
+    const parent = parentStop(stopId);
     if (!parent) return { kind: 'not_found', message: `No station with stop_id "${stopId}"` };
-    const complex = getComplexStations(stopId);
-    return { kind: 'station', name: parent.stop_name, parentIds: complex.length > 0 ? complex.map(s => s.stopId) : [stopId] };
+    return { kind: 'station', name: parent.stop_name, parentIds: complexParents([stopId]) };
   }
 
-  const matches = StationMatcher.findBestMatches(query, stopsData);
-  if (matches.length === 0) return { kind: 'not_found', message: `No stations found matching "${query}"` };
+  const candidates = stationCandidates(query, line);
+  if (candidates.length === 0) return { kind: 'not_found', message: `No stations found matching "${query}"` };
+  if (candidates.length > 1) {
+    return { kind: 'ambiguous', options: candidates.map(c => describeComplex(c.stopIds[0], c.name)) };
+  }
+  return { kind: 'station', name: candidates[0].name, parentIds: complexParents(candidates[0].stopIds) };
+}
+
+const parentStop = (stopId: string) =>
+  getStopsData().find(stop => stop.stop_id === stopId && stop.location_type === '1');
+
+/** Every station ID in the complex these IDs belong to (the IDs themselves without the station list). */
+function complexParents(stopIds: string[]): string[] {
+  const complex = getComplexStations(stopIds[0]);
+  return complex.length > 0 ? complex.map(s => s.stopId) : stopIds;
+}
+
+/** The station complexes a rider's name could mean, best first. Empty when nothing matches. */
+function stationCandidates(query: string, line?: string): StationGroup[] {
+  const matches = StationMatcher.findBestMatches(query, getStopsData());
+  if (matches.length === 0) return [];
 
   // With a line, pick among the stations it serves, even if another station's name fits the
   // query better: "57 st" + N is 57 St-7 Av (not 57 St), "5 av" + E is 5 Av/53 St (not 5 Av)
@@ -230,15 +247,77 @@ function resolveStation(query: string, stopId: string, line?: string): ResolvedS
   const shortlist = pool.filter(m =>
     m.score === topScore || m.isHub || StationMatcher.normalizeStationName(m.stop_name).startsWith(prefix)
   );
-  const candidates = StationMatcher.groupByComplex(shortlist, complexOf);
+  return StationMatcher.groupByComplex(shortlist, complexOf);
+}
 
-  if (candidates.length > 1) {
-    return { kind: 'ambiguous', options: candidates.map(c => describeComplex(c.stopIds[0], c.name)) };
+type Destination = { name: string; parentIds: string[] };
+
+/**
+ * The stations a rider's destination could mean, or a message when there are none. Unlike the
+ * boarding station there is no "which 23 St?" question: next_trains keeps only the ones a train
+ * from the boarding station actually stops at.
+ */
+function resolveDestinations(query: string, stopId: string): Destination[] | string {
+  if (stopId) {
+    const parent = parentStop(stopId);
+    return parent ? [{ name: parent.stop_name, parentIds: complexParents([stopId]) }] : `No station with stop_id "${stopId}"`;
   }
+  const candidates = stationCandidates(query);
+  return candidates.length > 0
+    ? candidates.map(c => ({ name: c.name, parentIds: complexParents(c.stopIds) }))
+    : `No stations found matching "${query}"`;
+}
 
-  const chosen = candidates[0];
-  const complex = getComplexStations(chosen.stopIds[0]);
-  return { kind: 'station', name: chosen.name, parentIds: complex.length > 0 ? complex.map(s => s.stopId) : chosen.stopIds };
+type TrainPosition = {
+  status: 'stopped_at' | 'approaching' | 'in_transit_to' | 'departed';
+  station: string;
+  asOf: string;
+  secondsAgo: number;
+};
+
+const POSITION_CLOCK_SKEW_MS = 60 * 1000;
+
+/**
+ * Where the MTA last reported a train, and how many stops it still has to make to reach the
+ * rider's station (`calls[boardingIndex]`; `calls` are the station stops left on its trip).
+ * As the feeds behaved on 2026-11-30:
+ * - Numbered lines and the L say stopped at / approaching / heading to the trip's next stop.
+ * - The other lettered lines and the SIR only say which station the train last stopped at;
+ *   once it leaves, that station is no longer among the trip's stops: reported as "departed".
+ * - On those lines, trips that have not left their terminal carry a placeholder (no status and
+ *   no stop sequence, timestamped with the scheduled departure): not a position.
+ * Returns null when the report contradicts the prediction (a train already past the station).
+ */
+function trainPosition(vehicle: any, calls: any[], boardingIndex: number, now: number): { position: TrainPosition; stopsAway?: number } | null {
+  if (!vehicle?.stopId || !isKnownStop(vehicle.stopId) || boardingIndex < 0) return null;
+  const reportedAt = Number(vehicle.timestamp) * 1000;
+  if (!Number.isFinite(reportedAt) || reportedAt <= 0 || reportedAt - now > POSITION_CLOCK_SKEW_MS) return null;
+  // GTFS-realtime: a missing status means "in transit to", but only together with a stop sequence
+  const reported = vehicle.currentStatus ?? (vehicle.currentStopSequence != null ? 'IN_TRANSIT_TO' : null);
+  if (!['STOPPED_AT', 'INCOMING_AT', 'IN_TRANSIT_TO'].includes(reported)) return null;
+
+  const at = calls.findIndex(call => call.stopId === vehicle.stopId);
+  if (at > boardingIndex) return null;
+
+  let status: TrainPosition['status'];
+  let stopsAway: number | undefined;
+  if (reported === 'STOPPED_AT') {
+    status = at === -1 ? 'departed' : 'stopped_at';
+    stopsAway = at === -1 ? boardingIndex + 1 : boardingIndex - at;
+  } else {
+    status = reported === 'INCOMING_AT' ? 'approaching' : 'in_transit_to';
+    // Heading to a stop the trip no longer lists: the position stands, the count can't be made
+    stopsAway = at === -1 ? undefined : boardingIndex - at + 1;
+  }
+  return {
+    position: {
+      status,
+      station: getStationInfo(vehicle.stopId)?.name ?? getStopName(vehicle.stopId),
+      asOf: nycIso(reportedAt),
+      secondsAgo: Math.max(0, Math.round((now - reportedAt) / 1000))
+    },
+    ...(stopsAway !== undefined && { stopsAway })
+  };
 }
 
 function ambiguousResponse(query: string, options: ReturnType<typeof describeComplex>[], extra: Record<string, unknown> = {}) {
@@ -259,6 +338,8 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
   if (!stationQuery && !stopIdArg) {
     return createStandardResponse(null, "Please provide a station name or stop_id.", true);
   }
+  const toQuery = args?.to?.trim() || "";
+  const toStopId = (args?.to_stop_id?.trim().toUpperCase() || "").replace(/[NS]$/, '');
 
   try {
     const resolved = resolveStation(stationQuery, stopIdArg, args.line);
@@ -271,10 +352,41 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
     const { name: stationName, parentIds } = resolved;
 
     const parentIdSet = new Set(parentIds);
+
+    // "to": keep only trains that also stop at the rider's destination (no transfers)
+    const toLabel = toStopId || toQuery;
+    let destinations: Destination[] | null = null;
+    if (toLabel) {
+      const found = resolveDestinations(toQuery, toStopId);
+      if (typeof found === 'string') {
+        return createStandardResponse({ query: toLabel }, `Destination not found. ${found}`, true);
+      }
+      destinations = found.filter(d => !d.parentIds.some(id => parentIdSet.has(id)));
+      if (destinations.length === 0) {
+        return createStandardResponse({ query: toLabel }, `The destination "${toLabel}" is ${stationName}, the station the rider is leaving from.`, true);
+      }
+    }
+    // As the rider said it; a stop ID is shown as its station's name
+    const toName = toStopId && destinations ? destinations[0].name : `"${toQuery}"`;
+    const destinationOf = new Map<string, Destination>();
+    for (const destination of destinations ?? []) {
+      for (const id of destination.parentIds) destinationOf.set(id, destination);
+    }
+    // Per arrival: which destination station the train reaches and when (ms, null = no prediction)
+    const reach = new Map<any, { destination: Destination; at: number | null }>();
+
     const data = await fetchMTAData();
     const arrivals: any[] = [];
     const now = Date.now();
     const PAST_GRACE_MS = 30 * 1000;
+    // Trains that could be boarded here, before the destination filter
+    let boardable = 0;
+
+    const vehicles = new Map<string, any>();
+    for (const entity of data.entity || []) {
+      const tripId = entity.vehicle?.trip?.tripId;
+      if (tripId && !entity.isDeleted) vehicles.set(tripId, entity.vehicle);
+    }
 
     for (const entity of data.entity || []) {
       if (entity.isDeleted || !entity.tripUpdate) continue;
@@ -287,6 +399,11 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
       const servedStops = updates.filter(u => u.scheduleRelationship !== 'SKIPPED');
       const terminal = [...servedStops].reverse().find(u => isKnownStop(u.stopId)) ?? servedStops[servedStops.length - 1];
       const terminalInfo = terminal?.stopId ? getStationInfo(terminal.stopId) : undefined;
+      // The station stops the train still makes, in order
+      const calls = servedStops.filter(u => u.stopId && isKnownStop(u.stopId));
+      // NYCT extension: true = a real train has been dispatched on this trip;
+      // false = a schedule placeholder that may not run as shown
+      const confirmed = Boolean(trip['.nyctTripDescriptor']?.isAssigned);
 
       for (const update of updates) {
         if (!update.stopId || ['SKIPPED', 'NO_DATA'].includes(update.scheduleRelationship)) continue;
@@ -300,10 +417,36 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
         const arrivalTimestamp = t ? Number(t) * 1000 : null;
         if (arrivalTimestamp === null || !Number.isFinite(arrivalTimestamp)) continue;
         if (arrivalTimestamp < now - PAST_GRACE_MS) continue;
+        boardable++;
+
+        const boardingIndex = calls.indexOf(update);
+        let to: Record<string, unknown> | undefined;
+        let reached: { destination: Destination; at: number | null } | undefined;
+        if (destinations) {
+          const later = boardingIndex < 0 ? [] : calls.slice(boardingIndex + 1);
+          const hops = later.findIndex(call => destinationOf.has(call.stopId.replace(/[NS]$/, '')));
+          if (hops === -1) continue;
+          const stop = later[hops];
+          const reachTime = Number(stop.arrival?.time ?? stop.departure?.time) * 1000;
+          const at = Number.isFinite(reachTime) && reachTime >= arrivalTimestamp ? reachTime : null;
+          reached = { destination: destinationOf.get(stop.stopId.replace(/[NS]$/, ''))!, at };
+          to = {
+            station: getStationInfo(stop.stopId)?.name ?? getStopName(stop.stopId),
+            stopId: stop.stopId,
+            stops: hops + 1,
+            ...(at !== null && {
+              arrivalTime: nycIso(at),
+              minutesAway: Math.max(0, Math.round((at - now) / 60000)),
+              rideMinutes: Math.round((at - arrivalTimestamp) / 60000)
+            })
+          };
+        }
+        // Only dispatched trains have a position; placeholders have nothing to locate
+        const located = confirmed ? trainPosition(vehicles.get(trip.tripId), calls, boardingIndex, now) : null;
 
         // Line as riders know it ("S", "SIR", "6"); the feed's route ID only when it differs
         const { line, express } = riderLine(trip.routeId);
-        arrivals.push({
+        const arrival = {
           line,
           ...(express && { express: true }),
           ...(line !== trip.routeId && { routeId: trip.routeId }),
@@ -316,10 +459,12 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
           station: getStationInfo(base)?.name ?? stationName,
           stopId: update.stopId,
           tripId: trip.tripId,
-          // NYCT extension: true = a real train has been dispatched on this trip;
-          // false = a schedule placeholder that may not run as shown
-          confirmed: Boolean(trip['.nyctTripDescriptor']?.isAssigned)
-        });
+          confirmed,
+          ...located,
+          ...(to && { to })
+        };
+        if (reached) reach.set(arrival, reached);
+        arrivals.push(arrival);
       }
     }
     arrivals.sort((a, b) => a.arrivalTimestamp - b.arrivalTimestamp);
@@ -357,19 +502,43 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
         notes.push(`The ${args.line.toUpperCase()} isn't a daytime line at ${stationName} (daytime lines: ${getComplexRoutes(parentIds[0]).join(' ')}); night and weekend service can differ.`);
       }
     }
-    if (arrivals.length === 0) {
-      notes.push(`No upcoming ${args.line ? `${args.line.toUpperCase()} ` : ''}trains are currently reported by the MTA for this station. Check service alerts (service_disruptions).`);
+    const lineLabel = args.line ? `${args.line.toUpperCase()} ` : '';
+    if (arrivals.length === 0 && destinations && boardable > 0) {
+      notes.push(`None of the upcoming ${lineLabel}trains the MTA reports at ${stationName} also stops at ${toName} (stations considered: to.stations). The trip may need a transfer (station_transfers lists the connecting lines), or that service may not be running now.`);
+    } else if (arrivals.length === 0) {
+      notes.push(`No upcoming ${lineLabel}trains are currently reported by the MTA for this station. Check service alerts (service_disruptions).`);
     }
 
     const limit = Math.min(Math.max(Math.trunc(args.limit ?? 5) || 5, 1), 10);
+    const listed = shown.slice(0, limit);
     const result: Record<string, unknown> = {
       station: stationName,
       stopIds: parentIds,
       lines: getComplexRoutes(parentIds[0]),
       availableDirections,
-      arrivals: shown.slice(0, limit),
-      count: Math.min(shown.length, limit)
+      arrivals: listed,
+      count: listed.length
     };
+    if (destinations) {
+      // The destination stations the listed trains reach; with no trains, every station the name fits
+      const reachedStations = [...new Set(listed.map(a => reach.get(a)!.destination))];
+      result.to = {
+        query: toLabel,
+        stations: (reachedStations.length > 0 ? reachedStations : destinations).map(d => describeComplex(d.parentIds[0], d.name))
+      };
+      if (reachedStations.length > 1) {
+        notes.push(`${toName} fits ${reachedStations.length} different stations these trains stop at (to.stations); each arrival's to.station and to.stopId say which one it reaches. If the rider means one of them, call again with its stop ID as to_stop_id.`);
+      }
+      // A local that leaves first can arrive after the express behind it
+      const first = listed[0];
+      const firstAt = first ? reach.get(first)!.at : null;
+      const quickest = listed
+        .filter(a => reach.get(a)!.destination === reach.get(first)!.destination && reach.get(a)!.at !== null)
+        .sort((a, b) => reach.get(a)!.at! - reach.get(b)!.at!)[0];
+      if (quickest && quickest !== first && firstAt !== null && firstAt - reach.get(quickest)!.at! >= 60000) {
+        notes.push(`The first train to leave is not the first to arrive: the ${quickest.express ? `${quickest.line} express` : quickest.line} leaving in ${quickest.minutesAway} min reaches ${quickest.to.station} in ${quickest.to.minutesAway} min, the first train listed in ${first.to.minutesAway} min.`);
+      }
+    }
     if (data.feedStatus?.failedFeeds?.length) {
       result.unavailableFeeds = data.feedStatus.failedFeeds;
     }
@@ -379,7 +548,9 @@ export async function handleNextTrains(args: NextTrainsArgs): Promise<ToolRespon
     }
     if (notes.length > 0) result.note = notes.join(' ');
 
-    return createStandardResponse(result, `Found ${result.count} upcoming trains for ${stationName}`);
+    return createStandardResponse(result, destinations
+      ? `Found ${result.count} upcoming trains from ${stationName} that also stop at ${toName}`
+      : `Found ${result.count} upcoming trains for ${stationName}`);
   } catch (error) {
     return createStandardResponse(null, "Train arrival data temporarily unavailable.", true);
   }

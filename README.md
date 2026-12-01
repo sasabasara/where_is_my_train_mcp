@@ -22,6 +22,8 @@ https://whereismytrainmcp-production.up.railway.app/mcp
 ## Ask it things like
 
 - "When's the next uptown 6 at Union Square?"
+- "Which train gets me from Union Square to Grand Central?"
+- "Where's the next Manhattan-bound L? I'm at Bedford."
 - "Next Manhattan-bound L from Bedford?"
 - "Is the 2 train running OK right now?"
 - "Is the elevator working at 34th St?"
@@ -34,7 +36,7 @@ If a name fits several stations ("23rd St"), it asks which one.
 
 | Tool | What it does |
 |---|---|
-| `next_trains` | Predicted arrivals by station or stop ID, filtered by line and direction |
+| `next_trains` | Predicted arrivals by station or stop ID, filtered by line, direction, or destination (direct trains only), with where each train was last reported |
 | `service_disruptions` | Is service disrupted right now — by line, area, or system-wide |
 | `subway_alerts` | Official MTA alerts, current or upcoming |
 | `service_status` | Quick snapshot: trains running and top alerts |
@@ -46,6 +48,8 @@ If a name fits several stations ("23rd St"), it asks which one.
 ## Data
 
 - **Arrivals:** MTA GTFS-realtime feeds (protobuf), cached for 30 seconds, so predictions may lag the MTA. `confirmed: true` means the MTA has assigned a train to the trip. If a feed fails, predictions up to five minutes old may be returned with `staleFeeds` and a warning. Older feeds are rejected; canceled trips and skipped stops are excluded.
+- **Train positions:** from the same feeds: the station where the MTA last reported each dispatched train and when (`position`, `stopsAway`). Some lines only report the last station a train stopped at. Trains that haven't started their trip have no position.
+- **Destinations:** `to` keeps trains whose remaining stops include the destination, so it finds one-seat rides, not trips with a transfer.
 - **Alerts:** MTA service alerts, with the MTA's own type and severity. Cached for 30 seconds.
 - **Elevators:** MTA elevator and escalator outage feeds, cached for 30 seconds. Equipment counts describe installed equipment, not a guarantee of an accessible route.
 - **Stations:** MTA static GTFS plus the [MTA Subway Stations](https://data.ny.gov/resource/39hk-dx4f) list for complexes, directions, and accessibility.

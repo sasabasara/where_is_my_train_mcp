@@ -60,6 +60,9 @@ export interface NextTrainsArgs {
   direction?: string;
   limit?: number;
   line?: string;
+  /** Destination station: only trains that also stop there (one-seat rides) */
+  to?: string;
+  to_stop_id?: string;
 }
 
 export interface ServiceStatusArgs {

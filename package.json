@@ -1,6 +1,6 @@
 {
   "name": "where-is-my-train-mcp",
-  "version": "1.1.7",
+  "version": "1.2.0",
   "description": "MCP server for NYC subway arrivals, alerts and station info from MTA GTFS feeds (may not be real time)",
   "type": "module",
   "scripts": {
