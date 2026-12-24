@@ -4,6 +4,8 @@ NYC subway info for Claude and other AI assistants: train arrivals, delays, elev
 
 > Data from MTA feeds, served from this project's own server. It **may not be real time**, and may be inaccurate or incomplete. Personal use only. Not affiliated with, endorsed, or licensed by the MTA. Provided “as is”.
 
+**Listed by [BetaNYC](https://beta.nyc)**, a New York civic organization, among other NYC subway MCP servers: ["The broadest of these."](https://betanyc.github.io/mta-mcp/#other-servers)
+
 ## Connect
 
 No install, no API key. The server is hosted at:
