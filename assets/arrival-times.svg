@@ -1,0 +1,81 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 170" width="800" height="170" role="img" aria-labelledby="title desc">
+  <title id="title">When’s the next downtown Q at Union Square?</title>
+  <desc id="desc">Example. The next downtown Q trains arrive in 3, 8 and 14 minutes.</desc>
+  <style>
+    svg {
+      --paper:#f8f8f6; --ink:#191b1f; --muted:#5c6066; --line:#f6bc26;
+      --bubble:#202226; --answer:#edeef0; --dim:#dedfdf; --period:5.8s;
+      --out:cubic-bezier(.23,1,.32,1); --move:cubic-bezier(.77,0,.175,1);
+      font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+      fill:var(--ink);
+    }
+    @media (prefers-color-scheme:dark) {
+      svg {
+        --paper:#17191d; --ink:#f4f5f6; --muted:#b3b7bc;
+        --bubble:#373b42; --answer:#292d33; --dim:#44474c;
+      }
+    }
+    .message {font-size:24px; letter-spacing:-.55px; font-weight:500}
+    .dots {opacity:0}
+    .typing {opacity:0}
+    /* The unanimated drawing is the complete answer. */
+    @media (prefers-reduced-motion:no-preference) {
+      .question {animation:ask var(--period) var(--out) infinite}
+      .diagram {animation:scene var(--period) ease infinite}
+      .typing {animation:typing var(--period) ease infinite}
+      .first {animation:west var(--period) var(--move) infinite}
+      .last {animation:east var(--period) var(--move) infinite}
+      .pulse {animation:think var(--period) ease-in-out infinite}
+      .second .pulse {animation-delay:100ms}
+      .last .pulse {animation-delay:200ms}
+      .dots {animation:dots var(--period) ease infinite}
+      .result {animation:result var(--period) var(--out) infinite}
+      .answer {animation:show var(--period) var(--out) infinite}
+    }
+    /* Select the still frame in browsers that don't propagate motion preferences. */
+    #still:target * {animation:none}
+    @keyframes ask {
+      0%,100% {opacity:0;transform:translateY(6px)}
+      5%,94% {opacity:1;transform:none}
+      98% {opacity:0;transform:none}
+    }
+    @keyframes scene {0%,5%,99%,100% {opacity:0} 9%,94% {opacity:1}}
+    @keyframes typing {0%,17% {opacity:1} 22%,100% {opacity:0}}
+    @keyframes think {
+      0%,6%,12%,18%,100% {transform:none}
+      9%,15% {transform:translateY(-5px)}
+    }
+    @keyframes dots {0%,29% {opacity:1} 35%,100% {opacity:0}}
+    @keyframes result {0%,29% {opacity:0;transform:translateY(6px)} 39%,100% {opacity:1;transform:none}}
+    @keyframes show {0%,36% {opacity:0;transform:translateY(4px)} 43%,100% {opacity:1;transform:none}}
+    @keyframes west {0%,17% {transform:none} 33%,100% {transform:translateX(-206px)}}
+    @keyframes east {0%,17% {transform:none} 33%,100% {transform:translateX(206px)}}
+  </style>
+  <rect width="800" height="170" rx="14" fill="var(--paper)"/>
+  <text x="26" y="46" font-size="16" fill="var(--muted)">Example</text>
+  <g class="question">
+    <path d="M266 16H751a23 23 0 0 1 23 23V62H266a23 23 0 0 1 0-46" fill="var(--bubble)"/>
+    <text class="message" x="508" y="47" text-anchor="middle" fill="#fff">When’s the next downtown Q at Union Square?</text>
+  </g>
+  <g class="diagram">
+    <path class="typing" d="M356 141V118a23 23 0 0 1 23-23H421a23 23 0 0 1 0 46Z" fill="var(--answer)"/>
+    <g class="dots">
+      <g class="first"><circle class="pulse" cx="382" cy="118" r="6"/></g>
+      <g class="second"><circle class="pulse" cx="400" cy="118" r="6"/></g>
+      <g class="last"><circle class="pulse" cx="418" cy="118" r="6"/></g>
+    </g>
+    <g class="result" text-anchor="middle" font-weight="600">
+      <path d="M283 98v40M517 98v40" stroke="var(--dim)" stroke-width="2"/>
+      <g font-size="44" letter-spacing="-1">
+        <text x="176" y="132">3<tspan font-size="24" letter-spacing="0"> min</tspan></text>
+        <text x="400" y="132">8<tspan font-size="24" letter-spacing="0"> min</tspan></text>
+        <text x="624" y="132">14<tspan font-size="24" letter-spacing="0"> min</tspan></text>
+      </g>
+    </g>
+    <g class="answer" text-anchor="middle" font-size="18" font-weight="500">
+      <circle cx="95" cy="118" r="18" fill="var(--line)"/>
+      <text x="95" y="126" fill="#101214" font-size="24" font-weight="700">Q</text>
+      <path d="M123 146h106" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

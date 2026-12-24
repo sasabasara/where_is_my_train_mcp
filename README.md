@@ -1,27 +1,43 @@
 # Where's My Train? — MCP Server (NYC Subway)
 
-NYC subway info for Claude and other AI assistants: train arrivals, delays, elevators, and stations, from MTA data feeds.
+Ask your agent about NYC subway arrivals, delays, and elevators.
+
+**First, copy this message and send it to your agent.**
+
+```text
+Connect to this MCP server so you can check the NYC subway for me.
+https://whereismytrainmcp-production.up.railway.app/mcp
+```
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/arrival-times.svg?frame=still#still">
+  <img src="assets/arrival-times.svg" alt="Example. When’s the next downtown Q at Union Square? The next trains arrive in 3, 8, and 14 minutes.">
+</picture>
+
+<details>
+<summary><strong>Need to connect manually?</strong></summary>
+
+Using Instinct, Muse, Dot, Claude, or ChatGPT? Remote MCP support varies by app and plan.
+
+If your app supports custom MCP servers, add this URL using Streamable HTTP. No API key required.
+
+```text
+https://whereismytrainmcp-production.up.railway.app/mcp
+```
+
+For Claude Code, run
+
+```bash
+claude mcp add --transport http where-is-my-train https://whereismytrainmcp-production.up.railway.app/mcp
+```
+
+</details>
 
 > Data from MTA feeds, served from this project's own server. It **may not be real time**, and may be inaccurate or incomplete. Personal use only. Not affiliated with, endorsed, or licensed by the MTA. Provided “as is”.
 
 **Listed by [BetaNYC](https://beta.nyc)**, a New York civic organization, among other NYC subway MCP servers: ["The broadest of these."](https://betanyc.github.io/mta-mcp/#other-servers)
 
-## Connect
-
-No install, no API key. The server is hosted at:
-
-```
-https://whereismytrainmcp-production.up.railway.app/mcp
-```
-
-- **Claude (web, desktop, mobile):** add it as a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) with the URL above.
-- **Claude Code:**
-  ```bash
-  claude mcp add --transport http where-is-my-train https://whereismytrainmcp-production.up.railway.app/mcp
-  ```
-- **Other MCP clients:** use the URL as a Streamable HTTP server.
-
-## Ask it things like
+## Ask your agent things like
 
 - "When's the next uptown 6 at Union Square?"
 - "Which train gets me from Union Square to Grand Central?"
@@ -32,7 +48,7 @@ https://whereismytrainmcp-production.up.railway.app/mcp
 - "Nearest accessible station to the Empire State Building?"
 - "Any weekend service changes on the L?"
 
-If a name fits several stations ("23rd St"), it asks which one.
+If a name fits several stations ("23rd St"), your agent gets the options and can ask which one.
 
 ## Tools
 
