@@ -335,6 +335,22 @@ func (h *Handlers) servicePattern(line string) (pattern string, ok bool) {
 	return strings.Join(descriptions, " "), true
 }
 
+// boroughNames are the boroughs as a rider writes them, normalized like station names.
+var boroughNames = []string{"manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island"}
+
+// knownLocation reports whether a service_disruptions location is a borough or part of a station
+// name, by the rule that finds locations in alerts: normalized, and matched at a word start. It
+// looks at the station data that is loaded.
+func (h *Handlers) knownLocation(location string) bool {
+	normalized := stations.NormalizeStationName(location)
+	if slices.Contains(boroughNames, normalized) {
+		return true
+	}
+	return slices.ContainsFunc(h.stations.GetStopsData(), func(stop stations.Stop) bool {
+		return stop.LocationType == "1" && strings.Contains(" "+stations.NormalizeStationName(stop.StopName), " "+normalized)
+	})
+}
+
 func (h *Handlers) handleServiceDisruptions(ctx context.Context, a arguments) (Result, error) {
 	lineArg, err := a.stringArg("line")
 	if err != nil {
@@ -377,6 +393,17 @@ func (h *Handlers) handleServiceDisruptions(ctx context.Context, a arguments) (R
 		analysis, err := h.alerts.Analyze(alerts.DisruptionParams{Line: line, Location: location, Severity: severity}, activeAlerts)
 		if err != nil {
 			return Result{}, err
+		}
+		// Nothing found at a place nobody knows is not "all clear" there
+		if analysis.Counts.Total == 0 && stations.NormalizeStationName(location) != "" && !h.knownLocation(location) {
+			// Station data that is missing or out of date is no reason to refuse: load it and look again
+			if err := h.stations.EnsureDataLoaded(ctx); err != nil {
+				return Result{}, err
+			}
+			if !h.knownLocation(location) {
+				return h.errorResponse(queryData{location},
+					`"`+location+`" doesn't match any station or borough, so service there can't be checked. Check the name with find_station, or leave out location for the whole system.`)
+			}
 		}
 		result := compat.NewObject().
 			Set("timestamp", analysis.Timestamp).
@@ -566,7 +593,7 @@ func (h *Handlers) handleFindStation(ctx context.Context, a arguments) (Result, 
 
 		if len(groups) == 0 {
 			return h.errorResponse(queryData{stationQuery},
-				`No stations found matching "`+stationQuery+`". Try a different spelling or use partial names.`)
+				`No stations found matching "`+stationQuery+`". Try a different spelling or part of the name.`+nearestStationHint)
 		}
 
 		found := make([]foundStation, len(groups))
@@ -584,6 +611,13 @@ func (h *Handlers) handleFindStation(ctx context.Context, a arguments) (Result, 
 
 		return h.createStandardResponse(result, fmt.Sprintf(`Found %d stations matching "%s"`, len(found), stationQuery), false)
 	})
+}
+
+// nearestStationHint ends the messages about a name that no station matches.
+const nearestStationHint = " For a cross street, address or landmark, use nearest_station with coordinates."
+
+func noStationsMatching(query string) string {
+	return `No stations found matching "` + query + `".` + nearestStationHint
 }
 
 // resolvedStation is one station complex, or the choices when the name fits several separate
@@ -610,7 +644,7 @@ func (h *Handlers) resolveStation(query, stopID, line string) resolvedStation {
 
 	candidates := h.stationCandidates(query, line)
 	if len(candidates) == 0 {
-		return resolvedStation{kind: "not_found", message: `No stations found matching "` + query + `"`}
+		return resolvedStation{kind: "not_found", message: noStationsMatching(query)}
 	}
 	if len(candidates) > 1 {
 		options := make([]stationSummary, len(candidates))
@@ -706,7 +740,7 @@ func (h *Handlers) resolveDestinations(query, stopID string) (found []*destinati
 	}
 	candidates := h.stationCandidates(query, "")
 	if len(candidates) == 0 {
-		return nil, `No stations found matching "` + query + `"`
+		return nil, noStationsMatching(query)
 	}
 	for _, c := range candidates {
 		found = append(found, &destination{name: c.Name, parentIDs: h.complexParents(c.StopIDs)})
@@ -1952,7 +1986,7 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 		result := compat.NewObject().Set("total", len(filtered)).Set("returned", len(outages)).Set("outages", outages)
 		message := fmt.Sprintf("Found %d equipment outages", len(filtered))
 		if len(filtered) > len(outages) {
-			message += fmt.Sprintf(" (showing %d)", len(outages))
+			message += fmt.Sprintf(" (showing %d; narrow with station, equipment_type or ada_only to see the rest)", len(outages))
 		}
 
 		// What the MTA has at the matching stations, so "no outages" isn't mistaken for "elevators

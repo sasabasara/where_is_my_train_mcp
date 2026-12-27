@@ -9,7 +9,7 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Station name or partial name to search for"
+            "description": "Station name or part of one. For a cross street, address or landmark, use nearest_station with coordinates instead"
           }
         },
         "required": [
@@ -1131,7 +1131,7 @@
           },
           "location": {
             "type": "string",
-            "description": "Filter disruptions affecting a specific area or station"
+            "description": "Filter to disruptions that mention a station (by name) or a borough. A place that matches no station or borough returns an error, not a normal status"
           },
           "severity": {
             "type": "string",

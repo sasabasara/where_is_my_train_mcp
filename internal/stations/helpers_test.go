@@ -257,6 +257,14 @@ func realData(t testing.TB) *Service {
 // golden files (<name>.gz), except the small csv.json.
 func goldenFile(t testing.TB, name string, v any) {
 	t.Helper()
+	if err := json.Unmarshal(goldenBytes(t, name), v); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+}
+
+// goldenBytes is the JSON of testdata/golden/<name>.
+func goldenBytes(t testing.TB, name string) []byte {
+	t.Helper()
 	path := filepath.Join("testdata/golden", name)
 	var data []byte
 	if zipped, err := os.Open(path + ".gz"); err == nil {
@@ -271,9 +279,45 @@ func goldenFile(t testing.TB, name string, v any) {
 	} else {
 		data = mustRead(t, path)
 	}
-	if err := json.Unmarshal(data, v); err != nil {
+	return data
+}
+
+// updateGolden: STATIONS_UPDATE_GOLDEN=1 replaces the entries of matching.json.gz and
+// normalize.json.gz that differ from what the package answers now. The inputs stay
+// as they are. Review the change as a diff of the unzipped files before committing it.
+//
+//	STATIONS_UPDATE_GOLDEN=1 go test -count=1 -v -run 'TestGolden(Matching|Normalize)' ./internal/stations
+var updateGolden = os.Getenv("STATIONS_UPDATE_GOLDEN") == "1"
+
+// updateGoldenFile decodes testdata/golden/<name>.gz into golden, lets update
+// change it and writes it back if update says that entries changed.
+func updateGoldenFile(t testing.TB, name string, golden any, update func() (changed int)) {
+	t.Helper()
+	before := goldenBytes(t, name)
+	if err := json.Unmarshal(before, golden); err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
+	// What golden does not hold would be lost
+	if same := append(mustMarshal(t, golden), '\n'); !bytes.Equal(same, before) {
+		t.Fatalf("%s cannot be rewritten without changing other entries", name)
+	}
+	changed := update()
+	t.Logf("%s: %d entries updated", name, changed)
+	if changed == 0 {
+		return
+	}
+	var zipped bytes.Buffer
+	zw, err := gzip.NewWriterLevel(&zipped, gzip.BestCompression)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := zw.Write(append(mustMarshal(t, golden), '\n')); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	mustWrite(t, filepath.Join("testdata/golden", name+".gz"), zipped.Bytes())
 }
 
 // decode reads one golden value.

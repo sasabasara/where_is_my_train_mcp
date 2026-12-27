@@ -41,9 +41,18 @@
 //
 // # Origin of the data
 //
-// The files under testdata cannot be regenerated from the current tree. The corpora were recorded
-// from the MTA's endpoints and the expected answers from the reference server, with Node programs
-// that are no longer in the repository; both the programs and the reference server are in git
-// history at commit c9a6b19. The scripts, the expected answers and the audit files belong to the
-// corpora they were made with, so none of them should be edited by hand.
+// The recorded inputs are fixed: the corpora, the scripts and the audit files belong together and
+// cannot be regenerated. They were recorded from the MTA's endpoints, and generated from those
+// recordings, with programs that are no longer in the repository (they are in git history at commit
+// c9a6b19). None of them should be edited by hand.
+//
+// The expected answers started as the reference server's, from the same time. They are now
+// maintained from the Go server: after an intended change of behaviour,
+//
+//	DIFFTEST_UPDATE=1 go test -count=1 -v ./internal/difftest -run TestCorpus
+//
+// replaces the answers that differ, and only those, and lists how many per script and tool. What
+// was requested upstream and logged is never updated: a script where that differs fails, and its
+// file is left alone. Every update must be reviewed as a diff of the unzipped files before it is
+// committed.
 package difftest

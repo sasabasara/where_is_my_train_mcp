@@ -112,7 +112,53 @@ func TestServiceDisruptions(t *testing.T) {
 		equal(t, pluck(t, at(flatbush, "disruptions"), "lines"), list{list{"2", "5"}})
 
 		// Word starts only: "rooklyn" is not "Brooklyn"
-		equal(t, at(w.call("service_disruptions", obj{"location": "rooklyn"}).Data, "counts", "total"), 0)
+		equal(t, w.call("service_disruptions", obj{"location": "rooklyn"}).IsError, true)
+	})
+
+	t.Run("refuses a location nobody knows instead of calling service there normal", func(t *testing.T) {
+		w := toolWorld(t)
+		for _, location := range []string{"asdfgh", "times sqare", " Narnia "} {
+			result := w.call("service_disruptions", obj{"location": location})
+			equal(t, result.IsError, true)
+			equal(t, result.Status, "error")
+			equal(t, result.Data, obj{"query": location})
+			equal(t, result.Message, `"`+location+`" doesn't match any station or borough, so service there can't be checked. Check the name with find_station, or leave out location for the whole system.`)
+		}
+		// Whatever line it is asked for
+		equal(t, w.call("service_disruptions", obj{"location": "asdfgh", "line": "L"}).IsError, true)
+	})
+
+	t.Run("answers for a station or borough without disruptions", func(t *testing.T) {
+		w := toolWorld(t)
+		w.serveJSON(alertsURL, obj{"entity": list{}})
+		for _, location := range []string{"New Dorp", "dorp", "NEW", "Manhattan", "brooklyn", "Queens", "bronx", "The Bronx", "Staten Island"} {
+			result := w.call("service_disruptions", obj{"location": location})
+			equal(t, result.IsError, false)
+			match(t, result.Data, obj{"systemStatus": "normal", "filteredLocation": location, "disruptions": list{}})
+			equal(t, result.Message, "Service disruption analysis for "+location)
+		}
+		// The end of a word is not a match
+		equal(t, w.call("service_disruptions", obj{"location": "orp"}).IsError, true)
+		// Nothing left after normalizing: not a place, so nothing to refuse
+		for _, location := range []string{"", "  ", "."} {
+			equal(t, w.call("service_disruptions", obj{"location": location}).IsError, false)
+		}
+	})
+
+	t.Run("loads station data before refusing a location", func(t *testing.T) {
+		w := newWorld(t, alertsCapturedAtMs) // nothing loaded, and static GTFS cannot be fetched
+		w.serveJSON(alertsURL, obj{"entity": list{}})
+		result := w.call("service_disruptions", obj{"location": "times sq"})
+		equal(t, result.IsError, true)
+		equal(t, result.Message, "Service disruption analysis temporarily unavailable.")
+		// A borough can be recognised without it
+		equal(t, w.call("service_disruptions", obj{"location": "queens"}).IsError, false)
+	})
+
+	t.Run("keeps the disruptions that mention a place that is no station", func(t *testing.T) {
+		result := toolWorld(t).call("service_disruptions", obj{"location": "flatbush avenue"}) // the only station is New Dorp
+		equal(t, result.IsError, false)
+		equal(t, at(result.Data, "counts", "total"), 1)
 	})
 
 	t.Run("shortens long descriptions in the system-wide overview only", func(t *testing.T) {
@@ -171,6 +217,36 @@ func TestServiceDisruptions(t *testing.T) {
 	t.Run("is normal when a line has no active alerts", func(t *testing.T) {
 		data := toolWorld(t).call("service_disruptions", obj{"line": "G"}).Data
 		equal(t, at(data, "systemStatus"), "normal")
+	})
+}
+
+func TestStationNotFound(t *testing.T) {
+	const hint = " For a cross street, address or landmark, use nearest_station with coordinates."
+
+	t.Run("find_station points to nearest_station", func(t *testing.T) {
+		result := toolWorld(t).call("find_station", obj{"query": "asdfgh"})
+		equal(t, result.IsError, true)
+		equal(t, result.Message, `No stations found matching "asdfgh". Try a different spelling or part of the name.`+hint)
+	})
+
+	t.Run("so do next_trains, its destination, and station_transfers", func(t *testing.T) {
+		w := toolWorld(t)
+		for _, c := range []struct {
+			tool string
+			args obj
+			want string
+		}{
+			{"next_trains", obj{"station": "asdfgh"}, `No stations found matching "asdfgh".` + hint},
+			{"next_trains", obj{"station": "new dorp", "to": "asdfgh"}, `Destination not found. No stations found matching "asdfgh".` + hint},
+			{"station_transfers", obj{"station": "asdfgh"}, `No stations found matching "asdfgh".` + hint},
+			{"next_trains", obj{"stop_id": "X99"}, `No station with stop_id "X99"`},
+			{"next_trains", obj{"station": "new dorp", "to_stop_id": "X99"}, `Destination not found. No station with stop_id "X99"`},
+			{"station_transfers", obj{"stop_id": "X99"}, `No station with stop_id "X99"`},
+		} {
+			result := w.call(c.tool, c.args)
+			equal(t, result.IsError, true)
+			equal(t, result.Message, c.want)
+		}
 	})
 }
 
@@ -302,6 +378,22 @@ func TestElevatorAndEscalatorStatus(t *testing.T) {
 			obj{"station": "125 St", "lines": "A/C/B/D", "elevators": 2, "escalators": 0},
 		})
 		mustMatch(t, `Found 0 equipment outages at stations matching "125 st"`, result.Message)
+	})
+
+	t.Run("says how to see the rest when it lists only some of the outages", func(t *testing.T) {
+		w := toolWorld(t)
+		outages := make(list, 26)
+		for i := range outages {
+			outages[i] = obj{"station": "New Dorp", "equipmenttype": "EL", "isupcomingoutage": "N", "ADA": "N"}
+		}
+		w.serveJSON(outagesURL, outages)
+		result := w.call("elevator_and_escalator_status", obj{})
+		match(t, result.Data, obj{"total": 26, "returned": 25})
+		equal(t, result.Message, "Found 26 equipment outages (showing 25; narrow with station, equipment_type or ada_only to see the rest)")
+
+		w = toolWorld(t)
+		w.serveJSON(outagesURL, outages[:25])
+		equal(t, w.call("elevator_and_escalator_status", obj{}).Message, "Found 25 equipment outages")
 	})
 
 	t.Run("includes return estimate and the MTA alternative route", func(t *testing.T) {

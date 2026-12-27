@@ -63,6 +63,11 @@ var (
 		{regexp.MustCompile(`\bpk\b`), "park"},
 		{regexp.MustCompile(`\bhts\b`), "heights"},
 		{regexp.MustCompile(`\bwash\b`), "washington"},
+		{regexp.MustCompile(`\bhwy\b`), "highway"},
+		{regexp.MustCompile(`\bft\b`), "fort"},
+		{regexp.MustCompile(`\bmt\b`), "mount"},
+		// Station names write Saint as "St", which is read as street above: "saint george" has to become what "St George" becomes
+		{regexp.MustCompile(`\bsaint\b`), "street"},
 	}
 )
 

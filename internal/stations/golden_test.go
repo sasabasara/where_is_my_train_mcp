@@ -4,7 +4,9 @@ package stations
 // recorded from the previous TypeScript implementation of this server, over the
 // inputs below on the same MTA files (testdata/gtfs, testdata/stations), with
 // scripts that are no longer in the repository; both are in git history at commit
-// c9a6b19. Every input is replayed here and the result must be identical.
+// c9a6b19. Every input is replayed here and the result must be identical. After an
+// intended change of name matching, updateGolden brings matching.json and
+// normalize.json up to date.
 
 import (
 	"crypto/sha256"
@@ -61,6 +63,25 @@ func TestGoldenMatching(t *testing.T) {
 	s := realData(t)
 	var golden struct {
 		Queries [][]json.RawMessage `json:"queries"`
+	}
+	if updateGolden {
+		updateGoldenFile(t, "matching.json", &golden, func() (changed int) {
+			for _, c := range golden.Queries {
+				query, before := decode[string](t, c[0]), changed
+				if got := NormalizeStationName(query); got != decode[string](t, c[1]) {
+					c[1] = mustMarshal(t, got)
+					changed = before + 1
+				}
+				matches := s.FindBestMatches(query)
+				for i, got := range [][][]any{matchRows(matches), groupRows(s.GroupByComplex(matches)), groupRows(GroupByName(matches))} {
+					if !sameRows(got, decode[[][]any](t, c[2+i])) {
+						c[2+i] = mustMarshal(t, got)
+						changed = before + 1
+					}
+				}
+			}
+			return changed
+		})
 	}
 	goldenFile(t, "matching.json", &golden)
 	if len(golden.Queries) < 2500 {
@@ -125,6 +146,26 @@ func TestGoldenNormalize(t *testing.T) {
 		Cases    [][]string          `json:"cases"`
 		NoGroups [][]json.RawMessage `json:"groupByComplexWithoutStationList"`
 	}
+	// No stop has a complex: each stop is its own group
+	none := func(string) (string, bool) { return "", false }
+	if updateGolden {
+		updateGoldenFile(t, "normalize.json", &golden, func() (changed int) {
+			for _, c := range golden.Cases {
+				if got := NormalizeStationName(c[0]); got != c[1] {
+					c[1] = got
+					changed++
+				}
+			}
+			for _, c := range golden.NoGroups {
+				got := groupRows(GroupByComplex(s.FindBestMatches(decode[string](t, c[0])), none))
+				if !sameRows(got, decode[[][]any](t, c[1])) {
+					c[1] = mustMarshal(t, got)
+					changed++
+				}
+			}
+			return changed
+		})
+	}
 	goldenFile(t, "normalize.json", &golden)
 	f := &failures{t: t}
 	for _, c := range golden.Cases {
@@ -132,8 +173,6 @@ func TestGoldenNormalize(t *testing.T) {
 			f.add("NormalizeStationName(%q) = %q, want %q", c[0], got, c[1])
 		}
 	}
-	// No stop has a complex: each stop is its own group
-	none := func(string) (string, bool) { return "", false }
 	for _, c := range golden.NoGroups {
 		query := decode[string](t, c[0])
 		got := groupRows(GroupByComplex(s.FindBestMatches(query), none))

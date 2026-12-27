@@ -48,6 +48,9 @@ type Options struct {
 	// (array indexes folded), with a count and one example. For the first runs of a new handler,
 	// when thousands of answers differ for a handful of reasons.
 	Grouped bool
+	// Update collects the answers that differ (Report.Updates) instead of reporting them as
+	// mismatches, for WriteUpdates. Anything else that differs is still a mismatch.
+	Update bool
 
 	// beforeCall is told the index of each call step just before the call is made, afterCall is
 	// given what the call returned (this package's own tests).
@@ -75,6 +78,9 @@ func DefaultOptions() Options {
 //	DIFFTEST_VERBOSE=1                       print notes and uncompared log lines
 //	DIFFTEST_GROUP=1                         report mismatches grouped by tool, kind and JSON path with
 //	                                         counts and one example each; no limit unless DIFFTEST_MAX is set
+//	DIFFTEST_UPDATE=1                        replace the expected answers that differ with the Go server's (see
+//	                                         the package documentation); only for whole scripts, so not together
+//	                                         with a filter or DIFFTEST_FETCHES=0
 func OptionsFromEnv() (Options, error) {
 	return optionsFrom(os.Getenv)
 }
@@ -145,6 +151,12 @@ func optionsFrom(getenv func(string) string) (Options, error) {
 	}
 	if opt.Grouped, err = flag("DIFFTEST_GROUP", false); err != nil {
 		return opt, err
+	}
+	if opt.Update, err = flag("DIFFTEST_UPDATE", false); err != nil {
+		return opt, err
+	}
+	if opt.Update && (opt.filtering() || !opt.Fetches) {
+		return opt, fmt.Errorf("DIFFTEST_UPDATE needs whole scripts with everything compared: unset the DIFFTEST_* filters and DIFFTEST_FETCHES")
 	}
 	if opt.Grouped && strings.TrimSpace(getenv("DIFFTEST_MAX")) == "" {
 		opt.MaxMismatches = 0
@@ -221,6 +233,8 @@ type Report struct {
 	ByTool     map[string]*Tally
 	ByTag      map[string]*Tally
 	Mismatches []Mismatch
+	// Updates are the answers that differ, with Options.Update.
+	Updates []Update
 	// Stopped is true when the run ended early at step StoppedAt because of Options.MaxMismatches.
 	Stopped   bool
 	StoppedAt int
@@ -469,6 +483,10 @@ func Run(t testing.TB, lib *Library, c *Case, h *Harness, newCaller func() tools
 			switch {
 			case panicked != "":
 				mismatch("panic", panicked)
+			case opt.Update:
+				if u, changed := answerUpdate(i, exp, res, err); changed {
+					r.Updates = append(r.Updates, u)
+				}
 			case exp.Threw != nil && err == nil:
 				mismatch("no-error", fmt.Sprintf("the reference handler threw %q, so Call must return an error; it returned isError=%v text %s",
 					*exp.Threw, res.IsError, strconv.Quote(clip(res.Text, diffValueLimit))))

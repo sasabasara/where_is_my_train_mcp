@@ -106,12 +106,38 @@ func TestNormalizeStationNameRiderPhrasing(t *testing.T) {
 		{"Prince's Bay", "princes bay"},
 		{"Fifth Avenue", "5 avenue"},
 		{"Second Ave", "2 avenue"},
+		{"Kings Hwy", "kings highway"},
+		{"Ft Hamilton Pkwy", "fort hamilton parkway"},
+		{"Mt Eden Av", "mount eden avenue"},
+		{"Saint George", "street george"},
+		// Whole words only
+		{"Mta Ftx Saints", "mta ftx saints"},
 	} {
 		t.Run(c[0]+" → "+c[1], func(t *testing.T) {
 			if got := NormalizeStationName(c[0]); got != c[1] {
 				t.Errorf("NormalizeStationName(%q) = %q, want %q", c[0], got, c[1])
 			}
 		})
+	}
+}
+
+// Riders write these words out, or shorten them where the station name does not.
+func TestFindBestMatchesAbbreviations(t *testing.T) {
+	s := realData(t)
+	for _, c := range [][2]string{
+		{"kings highway", "Kings Hwy"},
+		{"kings hwy", "Kings Hwy"},
+		{"ft hamilton pkwy", "Fort Hamilton Pkwy"},
+		{"fort hamilton parkway", "Fort Hamilton Pkwy"},
+		{"mount eden", "Mt Eden Av"},
+		{"mt eden", "Mt Eden Av"},
+		{"saint george", "St George"},
+		{"st. george", "St George"},
+	} {
+		found := names(s.FindBestMatches(c[0]))
+		if len(found) == 0 || slices.ContainsFunc(found, func(name string) bool { return name != c[1] }) {
+			t.Errorf("FindBestMatches(%q) = %q, want only %q", c[0], found, c[1])
+		}
 	}
 }
 

@@ -45,7 +45,8 @@ func caseNames(t testing.TB) []string {
 //	go test ./internal/difftest -run 'TestCorpus/main-A'
 //	DIFFTEST_TOOL=find_station DIFFTEST_MAX=5 go test ./internal/difftest -run TestCorpus/main-A
 //
-// See OptionsFromEnv for the DIFFTEST_* variables.
+// See OptionsFromEnv for the DIFFTEST_* variables. With DIFFTEST_UPDATE=1 the expected answers that
+// differ are replaced; a script with any other mismatch fails and its file stays as it is.
 func TestCorpus(t *testing.T) {
 	opt, err := OptionsFromEnv()
 	if err != nil {
@@ -56,16 +57,23 @@ func TestCorpus(t *testing.T) {
 			c := loadCase(t, name)
 			// One bubble per script: a fresh server with its own fake clock.
 			skipped := false
+			var report *Report
 			synctest.Test(t, func(t *testing.T) {
 				defer func() { skipped = t.Skipped() }()
 				h := NewHarness(t)
-				report := Run(t, library, c, h, func() tools.Caller { return newCaller(t, h.Env) }, opt)
+				report = Run(t, library, c, h, func() tools.Caller { return newCaller(t, h.Env) }, opt)
 				report.Write(t)
 			})
 			// A skip inside the bubble does not mark the subtest itself as skipped; without this an
 			// unwired newCaller would read as PASS.
 			if skipped {
 				t.SkipNow()
+			}
+			if opt.Update && report != nil && !report.Failed() {
+				if err := WriteUpdates(testdata, name, report.Updates); err != nil {
+					t.Fatal(err)
+				}
+				t.Log(updateSummary(name, report.Updates))
 			}
 		})
 	}
