@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 )
 
 // fakeClock is the clock of a test.
@@ -331,7 +331,7 @@ func (f *failures) done() {
 
 func mustMarshal(t testing.TB, v any) []byte {
 	t.Helper()
-	b, err := jsx.Marshal(v)
+	b, err := compat.Marshal(v)
 	if err != nil {
 		t.Fatal(err)
 	}

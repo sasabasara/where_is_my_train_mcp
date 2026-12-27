@@ -199,7 +199,7 @@ func TestGoldenNycIso(t *testing.T) {
 		got, err := NycIsoNumber(float64(ms))
 		if want.throws != "" {
 			if want.throws != "RangeError" || !errors.Is(err, ErrInvalidTime) {
-				fail("NycIsoNumber(%d) = %q, %v; TypeScript throws %s", ms, got, err, want.throws)
+				fail("NycIsoNumber(%d) = %q, %v; the reference server throws %s", ms, got, err, want.throws)
 			}
 			if _, panicked := nycIsoPanics(ms); panicked != ErrInvalidTime {
 				fail("NycIso(%d) should panic with ErrInvalidTime, got %v", ms, panicked)
@@ -225,7 +225,7 @@ func TestGoldenNycIso(t *testing.T) {
 		got, err := NycIsoNumber(x)
 		if want.throws != "" {
 			if !errors.Is(err, ErrInvalidTime) {
-				fail("NycIsoNumber(%s) = %q, %v; TypeScript throws %s", text, got, err, want.throws)
+				fail("NycIsoNumber(%s) = %q, %v; the reference server throws %s", text, got, err, want.throws)
 			}
 		} else if err != nil || got != want.value {
 			fail("NycIsoNumber(%s) = %q, %v; want %q", text, got, err, want.value)
@@ -329,7 +329,7 @@ func TestGoldenMtaLocalTimeToIso(t *testing.T) {
 		case want.throws != "":
 			throws++
 			if want.throws != "TypeError" || !errors.Is(err, ErrOffsetWithSeconds) || ok {
-				t.Errorf("MtaLocalTimeToIso(%q) = %q, %v, %v; TypeScript throws %s", text, got, ok, err, want.throws)
+				t.Errorf("MtaLocalTimeToIso(%q) = %q, %v, %v; the reference server throws %s", text, got, ok, err, want.throws)
 			}
 		case want.isNull:
 			nulls++
@@ -342,7 +342,7 @@ func TestGoldenMtaLocalTimeToIso(t *testing.T) {
 			}
 		}
 	}
-	// The recording also has null and undefined as inputs; both give null, like ""
+	// The recording also has null and a missing value as inputs; both give null, like ""
 	for _, want := range g.MtaNullish {
 		if want != nil {
 			t.Errorf("golden: mtaLocalTimeToIso(null/undefined) = %q", *want)

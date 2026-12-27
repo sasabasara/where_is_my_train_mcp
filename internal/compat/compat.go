@@ -1,9 +1,12 @@
-// Package jsx holds the small pieces of JavaScript behaviour that the tool
-// output depends on: JSON.stringify formatting, object key order, Map/Set
-// insertion order, Math.round, String.prototype.trim and UTF-16 string slicing.
-// The server's JSON is compared byte for byte with recorded reference answers
-// (internal/difftest), which were written by JavaScript.
-package jsx
+// Package compat holds the rules that keep the server's output compatible with
+// the recorded reference answers (internal/difftest), which it is compared with
+// byte for byte: JSON with ordered keys and no HTML escaping, maps and sets in
+// insertion order, number formatting and rounding, whitespace, UTF-16 string
+// length and slicing, and ISO timestamps.
+//
+// These are JavaScript's rules. They are kept because the reference answers came
+// from a server written in TypeScript.
+package compat
 
 import (
 	"bytes"
@@ -15,8 +18,8 @@ import (
 	"unicode/utf16"
 )
 
-// Marshal is JSON.stringify(v): compact, no HTML escaping, no trailing newline,
-// and U+2028/U+2029 written raw as JavaScript does.
+// Marshal writes v as JSON: compact, no HTML escaping, no trailing newline, and
+// U+2028/U+2029 written raw.
 func Marshal(v any) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
@@ -37,9 +40,9 @@ func MustMarshal(v any) []byte {
 	return b
 }
 
-// encoding/json always writes U+2028 and U+2029 as \u2028 and \u2029.
-// JSON.stringify writes them raw. Walk the escapes so that an escaped
-// backslash followed by "u2028" is left alone.
+// encoding/json always writes U+2028 and U+2029 as \u2028 and \u2029. Here they
+// are written raw. Walk the escapes so that an escaped backslash followed by
+// "u2028" is left alone.
 func unescapeLineSeparators(b []byte) []byte {
 	if !bytes.Contains(b, []byte(`\u202`)) {
 		return b
@@ -70,17 +73,17 @@ func unescapeLineSeparators(b []byte) []byte {
 
 type undefined struct{}
 
-// Undefined marks a value that JSON.stringify would drop: an Object key set to
+// Undefined marks a value that is left out of the JSON: an Object key set to
 // Undefined keeps its position but is not written.
 var Undefined = undefined{}
 
 // IsUndefined reports whether v is the Undefined marker.
 func IsUndefined(v any) bool { _, ok := v.(undefined); return ok }
 
-// Object is a JavaScript object used as a record with dynamic keys. Keys are
-// written in JavaScript's own-property order: canonical array-index keys
-// ("0", "7", "42") first in ascending numeric order, then all other keys in
-// the order they were first set. Not safe for concurrent mutation.
+// Object is a record with dynamic keys. Keys are written in a fixed order:
+// canonical array-index keys ("0", "7", "42") first in ascending numeric order,
+// then all other keys in the order they were first set. Not safe for concurrent
+// mutation.
 type Object struct {
 	keys []string
 	vals map[string]any
@@ -89,7 +92,7 @@ type Object struct {
 // NewObject returns an empty object.
 func NewObject() *Object { return &Object{vals: map[string]any{}} }
 
-// Set assigns obj[key] = val. An existing key keeps its position. Returns o so
+// Set sets key to val. An existing key keeps its position. Returns o so
 // calls can be chained.
 func (o *Object) Set(key string, val any) *Object {
 	if _, ok := o.vals[key]; !ok {
@@ -99,13 +102,13 @@ func (o *Object) Set(key string, val any) *Object {
 	return o
 }
 
-// Get returns obj[key] and whether the key is present.
+// Get returns the value of key and whether the key is present.
 func (o *Object) Get(key string) (any, bool) { v, ok := o.vals[key]; return v, ok }
 
-// Has reports whether key is present (key in obj).
+// Has reports whether key is present.
 func (o *Object) Has(key string) bool { _, ok := o.vals[key]; return ok }
 
-// Delete removes key (delete obj[key]).
+// Delete removes key, if present.
 func (o *Object) Delete(key string) {
 	if _, ok := o.vals[key]; !ok {
 		return
@@ -119,10 +122,11 @@ func (o *Object) Delete(key string) {
 	}
 }
 
-// Len is Object.keys(obj).length.
+// Len is the number of keys.
 func (o *Object) Len() int { return len(o.keys) }
 
-// Keys is Object.keys(obj): integer keys ascending, then insertion order.
+// Keys returns the keys in output order: integer keys ascending, then the others
+// in insertion order.
 func (o *Object) Keys() []string {
 	var ints, rest []string
 	for _, k := range o.keys {
@@ -157,7 +161,7 @@ func isArrayIndex(k string) bool {
 
 func indexValue(k string) uint64 { n, _ := strconv.ParseUint(k, 10, 64); return n }
 
-// MarshalJSON writes the object in JavaScript key order, skipping Undefined.
+// MarshalJSON writes the object in the order of Keys, skipping Undefined.
 func (o *Object) MarshalJSON() ([]byte, error) {
 	if o == nil {
 		return []byte("null"), nil
@@ -186,7 +190,7 @@ func (o *Object) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// OMap is a JavaScript Map: iteration follows first-insertion order, and
+// OMap is an ordered map: iteration follows first-insertion order, and
 // setting an existing key keeps its position. Not safe for concurrent mutation.
 type OMap[K comparable, V any] struct {
 	keys []K
@@ -205,7 +209,7 @@ func (m *OMap[K, V]) Set(k K, v V) {
 
 func (m *OMap[K, V]) Get(k K) (V, bool) { v, ok := m.vals[k]; return v, ok }
 
-// GetOr returns the value for k, or def when k is absent (map.get(k) ?? def).
+// GetOr returns the value for k, or def when k is absent.
 func (m *OMap[K, V]) GetOr(k K, def V) V {
 	if v, ok := m.vals[k]; ok {
 		return v
@@ -249,10 +253,10 @@ func (m *OMap[K, V]) Each(f func(k K, v V)) {
 	}
 }
 
-// OSet is a JavaScript Set: unique values in first-insertion order.
+// OSet is an ordered set: unique values in first-insertion order.
 type OSet[T comparable] struct{ m *OMap[T, struct{}] }
 
-// NewOSet returns a set holding items, de-duplicated in order ([...new Set(items)]).
+// NewOSet returns a set holding items, de-duplicated in order.
 func NewOSet[T comparable](items ...T) *OSet[T] {
 	s := &OSet[T]{m: NewOMap[T, struct{}]()}
 	for _, it := range items {
@@ -269,11 +273,11 @@ func (s *OSet[T]) Len() int     { return s.m.Len() }
 // Values returns the members in insertion order. The slice is a copy.
 func (s *OSet[T]) Values() []T { return s.m.Keys() }
 
-// Unique is [...new Set(items)].
+// Unique returns items without repeats, in order of first appearance.
 func Unique[T comparable](items []T) []T { return NewOSet(items...).Values() }
 
-// Round is Math.round: halves round towards +Infinity (Math.round(-2.5) is -2,
-// where Go's math.Round gives -3).
+// Round rounds to the nearest integer, halves towards +Infinity (-2.5 gives -2,
+// where math.Round gives -3).
 func Round(x float64) float64 {
 	if math.IsNaN(x) || math.IsInf(x, 0) {
 		return x
@@ -285,8 +289,8 @@ func Round(x float64) float64 {
 	return r
 }
 
-// NumStr is String(x) for a JavaScript number in the ranges this server uses
-// (it follows the same rule as JSON number formatting).
+// NumStr is x as text, by the same rule as JSON number formatting; NaN and the
+// infinities are "NaN", "Infinity" and "-Infinity", and -0 is "0".
 func NumStr(x float64) string {
 	if math.IsNaN(x) {
 		return "NaN"
@@ -303,12 +307,13 @@ func NumStr(x float64) string {
 	return string(MustMarshal(x))
 }
 
-// Space is the body of a regexp character class matching what JavaScript's \s
-// matches. Go's \s is ASCII only, so write "[" + jsx.Space + "]" instead of \s
-// (and "[^" + jsx.Space + "]" instead of \S) where that set is meant.
+// Space is the body of a regexp character class matching all whitespace:
+// Unicode's space separators, the ASCII white space, U+2028, U+2029 and U+FEFF.
+// Go's \s is ASCII only, so write "[" + compat.Space + "]" instead of \s
+// (and "[^" + compat.Space + "]" instead of \S) where that set is meant.
 const Space = `\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
 
-// IsSpace reports whether r is whitespace for JavaScript's \s and trim().
+// IsSpace reports whether r is whitespace: the characters of Space.
 func IsSpace(r rune) bool {
 	switch r {
 	case '\t', '\n', '\v', '\f', '\r', ' ', 0xa0, 0x1680, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff:
@@ -317,10 +322,10 @@ func IsSpace(r rune) bool {
 	return r >= 0x2000 && r <= 0x200a
 }
 
-// Trim is String.prototype.trim.
+// Trim removes leading and trailing whitespace, as IsSpace defines it.
 func Trim(s string) string { return strings.TrimFunc(s, IsSpace) }
 
-// Len is s.length: the number of UTF-16 code units.
+// Len is the length of s in UTF-16 code units.
 func Len(s string) int {
 	n := 0
 	for _, r := range s {
@@ -333,9 +338,10 @@ func Len(s string) int {
 	return n
 }
 
-// Slice is s.slice(start, end) with JavaScript's UTF-16 indexing and negative
-// index handling. Pass end = math.MaxInt for s.slice(start). A cut through a
-// surrogate pair yields U+FFFD where JavaScript would keep a lone surrogate.
+// Slice returns the part of s from start up to end, both counted in UTF-16 code
+// units. A negative index counts from the end of s, and one out of range is
+// clamped; pass end = math.MaxInt for the rest of s. A cut through a surrogate
+// pair yields U+FFFD, because a Go string cannot hold a lone surrogate.
 func Slice(s string, start, end int) string {
 	ascii := true
 	for i := 0; i < len(s); i++ {
@@ -372,5 +378,5 @@ func Slice(s string, start, end int) string {
 	return string(utf16.Decode(units[start:end]))
 }
 
-// ISOString is Date.prototype.toISOString: UTC with millisecond precision.
+// ISOString is t in ISO 8601 form: UTC with millisecond precision.
 func ISOString(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000Z") }

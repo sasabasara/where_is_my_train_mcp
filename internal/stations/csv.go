@@ -3,7 +3,7 @@ package stations
 import (
 	"strings"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // ParseCSV parses a CSV string into one map per row, keyed by the header. It is
@@ -17,8 +17,7 @@ import (
 //   - a quoted field may contain commas and doubled quotes, but not a line break.
 //
 // When a header name is repeated the last column wins, and a column named
-// "__proto__" is dropped, as in a JavaScript object; the recorded results
-// depend on it.
+// "__proto__" is dropped; the recorded results depend on it.
 func ParseCSV(content string) []map[string]string {
 	table := parseCSVTable(content)
 	rows := make([]map[string]string, len(table.rows))
@@ -26,7 +25,7 @@ func ParseCSV(content string) []map[string]string {
 		row := make(map[string]string, len(table.headers))
 		for index, header := range table.headers {
 			if header == "__proto__" {
-				continue // not a key of its own in a JavaScript object
+				continue // never a key in the recorded rows
 			}
 			row[header] = valueAt(values, index)
 		}
@@ -42,7 +41,7 @@ type csvTable struct {
 }
 
 func parseCSVTable(content string) csvTable {
-	lines := strings.Split(jsx.Trim(content), "\n")
+	lines := strings.Split(compat.Trim(content), "\n")
 	if len(lines) < 2 {
 		return csvTable{}
 	}
@@ -94,7 +93,7 @@ func parseCSVLine(line string) []string {
 				i++
 			}
 		} else if char == ',' && !inQuotes {
-			result = append(result, jsx.Trim(current.String()))
+			result = append(result, compat.Trim(current.String()))
 			current.Reset()
 			i++
 		} else {
@@ -103,6 +102,6 @@ func parseCSVLine(line string) []string {
 		}
 	}
 
-	result = append(result, jsx.Trim(current.String()))
+	result = append(result, compat.Trim(current.String()))
 	return result
 }

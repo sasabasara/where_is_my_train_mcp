@@ -154,7 +154,7 @@ func TestRunnerClockAndTimers(t *testing.T) {
 				t.Errorf("step 7: %s", m.Detail)
 			}
 		case 8:
-			if !strings.HasPrefix(m.Detail, "unexpected feed event 1 (TypeScript logged 0): got {") {
+			if !strings.HasPrefix(m.Detail, "unexpected feed event 1 (reference logged 0): got {") {
 				t.Errorf("step 8: %s", m.Detail)
 			}
 		}
@@ -301,7 +301,7 @@ func TestCompareLogs(t *testing.T) {
 		t.Errorf("same events in another key order: %s", diff)
 	}
 	if len(info) != 3 {
-		t.Errorf("information lines = %q, want the 2 TypeScript and 1 Go lines that are not feed events", info)
+		t.Errorf("information lines = %q, want the 2 reference server and 1 Go lines that are not feed events", info)
 	}
 
 	swapped := []LogLine{same[2], same[1]}

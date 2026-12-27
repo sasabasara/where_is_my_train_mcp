@@ -10,23 +10,22 @@ import (
 	"strconv"
 	"strings"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // Value is one leaf of an MTA JSON feed (alerts, elevator outages, equipment
 // list), as it was after parsing. The tools test these fields for truthiness,
 // compare them, convert them to numbers and copy them into their output, where an
-// absent key, null and "" each come out differently; the rules are JavaScript's,
-// and the recorded reference answers depend on them. A Go string or *string
-// cannot carry all of that, so every leaf is a Value. Its reads, by the
-// JavaScript expression they follow:
+// absent key, null and "" each come out differently, and the recorded reference
+// answers depend on it. A Go string or *string cannot carry all of that, so every
+// leaf is a Value. Its reads:
 //
-//	x === 'Y'                x.Is("Y")
-//	typeof x === 'string'    _, ok := x.Str()
-//	Number(x)                x.Number()
-//	x ? a : b                if x.Truthy() { a } else { b }
-//	x ?? fallback            if x.Nullish() { fallback }
-//	{ key: x }               obj.Set("key", x.JS())
+//	exactly the string "Y"           x.Is("Y")
+//	a string, and which              s, ok := x.Str()
+//	converted to a number            x.Number()
+//	anything but empty, 0 or false   x.Truthy()
+//	absent or null                   x.Nullish()
+//	copied into the output           obj.Set("key", x.Any())
 //
 // The zero Value is an absent key (undefined). Values are immutable.
 type Value struct {
@@ -55,7 +54,8 @@ func StringValue(s string) Value { return Value{kind: kindString, str: s} }
 // NumberValue returns the Value of a JSON number.
 func NumberValue(n float64) Value { return Value{kind: kindNumber, num: n} }
 
-// UnmarshalJSON keeps the value as JSON.parse would produce it.
+// UnmarshalJSON keeps the value: a string without its escapes, a number as the
+// nearest float64, an object or array as compact JSON text.
 func (v *Value) UnmarshalJSON(b []byte) error {
 	b = bytes.TrimSpace(b)
 	if len(b) == 0 {
@@ -85,8 +85,8 @@ func (v *Value) UnmarshalJSON(b []byte) error {
 		}
 		*v = Value{kind: kind, str: compact.String()}
 	default:
-		// A JSON number is a valid Go float literal; like JSON.parse, take the
-		// nearest double (a number out of range becomes ±Infinity).
+		// A JSON number is a valid Go float literal; take the nearest double (a
+		// number out of range becomes ±Infinity).
 		n, err := strconv.ParseFloat(string(b), 64)
 		if err != nil && !math.IsInf(n, 0) {
 			return err
@@ -96,36 +96,36 @@ func (v *Value) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON writes the value as JSON.stringify would. An absent value has no
-// JSON form; it is written as null, which is what JSON.stringify does for
-// undefined inside an array. Inside an object use JS() with jsx.Object, or the
-// `omitzero` struct tag, so that the key is dropped instead.
+// MarshalJSON writes the value with compat.Marshal. An absent value has no JSON
+// form; it is written as null, the only choice inside an array. Inside an
+// object use Any() with compat.Object, or the `omitzero` struct tag, so that
+// the key is dropped instead.
 func (v Value) MarshalJSON() ([]byte, error) {
 	if v.kind == kindUndefined {
 		return []byte("null"), nil
 	}
-	return jsx.Marshal(v.JS())
+	return compat.Marshal(v.Any())
 }
 
-// JS returns the value for tool output built with jsx.Object / jsx.Marshal:
-// jsx.Undefined for an absent key (the key is then dropped, as JSON.stringify
-// drops undefined), nil for null, and otherwise a string, float64 or bool.
-// An object or array comes back as json.RawMessage, as it was received
-// (compacted, keys in feed order).
-func (v Value) JS() any {
+// Any returns the value for tool output built with compat.Object /
+// compat.Marshal: compat.Undefined for an absent key (the key is then dropped),
+// nil for null, and otherwise a string, float64 or bool. An object or array
+// comes back as json.RawMessage, as it was received (compacted, keys in feed
+// order).
+func (v Value) Any() any {
 	switch v.kind {
 	case kindUndefined:
-		return jsx.Undefined
+		return compat.Undefined
 	case kindNull:
 		return nil
 	case kindBool:
 		return v.num != 0
 	case kindNumber:
 		if math.IsNaN(v.num) || math.IsInf(v.num, 0) {
-			return nil // JSON.stringify(Infinity) is "null"
+			return nil // JSON has no NaN and no infinity: null
 		}
 		if v.num == 0 {
-			return 0.0 // JSON.stringify(-0) is "0"
+			return 0.0 // -0 is written as 0
 		}
 		return v.num
 	case kindString:
@@ -135,20 +135,18 @@ func (v Value) JS() any {
 	}
 }
 
-// Defined reports whether the key was present (x !== undefined). A present
-// null is defined.
+// Defined reports whether the key was present. A present null is defined.
 func (v Value) Defined() bool { return v.kind != kindUndefined }
 
-// IsNull reports whether the value is JSON null (x === null).
+// IsNull reports whether the value is JSON null.
 func (v Value) IsNull() bool { return v.kind == kindNull }
 
-// Nullish reports whether the value is absent or null (x == null); it is the
-// test behind `x ?? fallback` and `x?.y`.
+// Nullish reports whether the value is absent or null: the test for using a
+// fallback that "", 0 and false must not trigger.
 func (v Value) Nullish() bool { return v.kind == kindUndefined || v.kind == kindNull }
 
-// Truthy is the JavaScript truth value: false for an absent key, null, false,
-// 0, NaN and "". It is the test behind `if (x)`, `x || fallback`, `!x` and
-// `.filter(Boolean)`.
+// Truthy is the truth value: false for an absent key, null, false, 0, NaN and "";
+// true for everything else, empty objects and arrays included.
 func (v Value) Truthy() bool {
 	switch v.kind {
 	case kindUndefined, kindNull:
@@ -164,8 +162,8 @@ func (v Value) Truthy() bool {
 	}
 }
 
-// Str returns the string and true when the value is a JSON string
-// (typeof x === 'string'), and "", false for anything else.
+// Str returns the string and true when the value is a JSON string, and "",
+// false for anything else.
 func (v Value) Str() (string, bool) {
 	if v.kind == kindString {
 		return v.str, true
@@ -173,13 +171,13 @@ func (v Value) Str() (string, bool) {
 	return "", false
 }
 
-// Is reports whether the value is exactly the string s (x === s).
+// Is reports whether the value is exactly the string s.
 func (v Value) Is(s string) bool { return v.kind == kindString && v.str == s }
 
-// Number is Number(x): the number itself, a numeric string parsed the way
-// JavaScript parses it ("1790208715" and 1790208715 give the same result),
-// 0 for null, "" and false, 1 for true, and NaN for an absent key and for
-// anything that is not a number.
+// Number is the value as a number: the number itself, a numeric string parsed
+// by StringToNumber ("1790208715" and 1790208715 give the same result), 0 for
+// null, "" and false, 1 for true, and NaN for an absent key and for anything
+// that is not a number.
 func (v Value) Number() float64 {
 	switch v.kind {
 	case kindNull:
@@ -189,16 +187,16 @@ func (v Value) Number() float64 {
 	case kindString:
 		return StringToNumber(v.str)
 	case kindArray:
-		// Number([]) is 0 and Number([x]) is Number(String(x)).
+		// By way of its text: [] is 0 and [x] is the number of x.
 		return StringToNumber(v.String())
 	default:
 		return math.NaN()
 	}
 }
 
-// String is String(x), which is also what a template literal `${x}` produces:
-// "undefined" for an absent key, "null" for null, the text of a string, and
-// JavaScript's number formatting for a number.
+// String is the value as text: "undefined" for an absent key, "null" for null, a
+// string as it is, a number as compat.NumStr writes it, the elements of an array
+// joined with ",", and "[object Object]" for an object.
 func (v Value) String() string {
 	switch v.kind {
 	case kindUndefined:
@@ -211,11 +209,11 @@ func (v Value) String() string {
 		}
 		return "false"
 	case kindNumber:
-		return jsx.NumStr(v.num)
+		return compat.NumStr(v.num)
 	case kindString:
 		return v.str
 	case kindArray:
-		// Array.prototype.join: null and undefined elements are empty.
+		// Null elements are empty.
 		var elems []Value
 		if json.Unmarshal([]byte(v.str), &elems) != nil {
 			return ""
@@ -232,16 +230,16 @@ func (v Value) String() string {
 	}
 }
 
-// StrDecimalLiteral of the ECMAScript StringToNumber grammar, with its sign.
+// decimalLiteral is a decimal number or Infinity, with an optional sign.
 var decimalLiteral = regexp.MustCompile(`^[+-]?(?:Infinity|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)$`)
 
-// StringToNumber is Number(s) for a string: surrounding whitespace is ignored,
-// "" is 0, decimal literals (with optional sign, fraction and exponent),
-// "Infinity" and unsigned 0x / 0o / 0b integers are numbers, and everything
-// else is NaN. strconv.ParseFloat alone is not the same: it also accepts
-// "inf", "nan", hexadecimal floats and digit separators.
+// StringToNumber is the number that a whole string stands for: surrounding
+// whitespace is ignored, "" is 0, decimal literals (with optional sign,
+// fraction and exponent), "Infinity" and unsigned 0x / 0o / 0b integers are
+// numbers, and everything else is NaN. strconv.ParseFloat alone is not the
+// same: it also accepts "inf", "nan", hexadecimal floats and digit separators.
 func StringToNumber(s string) float64 {
-	s = jsx.Trim(s)
+	s = compat.Trim(s)
 	if s == "" {
 		return 0
 	}
@@ -273,8 +271,8 @@ func StringToNumber(s string) float64 {
 	if !decimalLiteral.MatchString(s) {
 		return math.NaN()
 	}
-	// Out of range gives ±Inf or 0 together with an error; both are what
-	// JavaScript returns.
+	// Out of range gives ±Inf or 0 together with an error; the value
+	// is the result.
 	f, _ := strconv.ParseFloat(s, 64)
 	return f
 }

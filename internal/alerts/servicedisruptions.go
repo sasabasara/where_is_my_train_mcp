@@ -4,8 +4,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/feeds"
-	"whereismytrain/internal/jsx"
 	"whereismytrain/internal/nyctime"
 	"whereismytrain/internal/stations"
 )
@@ -33,7 +33,7 @@ const overviewDescriptionChars = 300
 // shorten cuts text to at most 300 UTF-16 units, at the last space, and adds an
 // ellipsis. Shorter text is returned as it is.
 func shorten(text *string) *string {
-	if text == nil || *text == "" || jsx.Len(*text) <= overviewDescriptionChars {
+	if text == nil || *text == "" || compat.Len(*text) <= overviewDescriptionChars {
 		return text
 	}
 	cut := utf16.Encode([]rune(*text))[:overviewDescriptionChars]
@@ -47,7 +47,7 @@ func shorten(text *string) *string {
 	if lastSpace > 0 {
 		cut = cut[:lastSpace]
 	}
-	short := strings.TrimRightFunc(string(utf16.Decode(cut)), jsx.IsSpace) + "…"
+	short := strings.TrimRightFunc(string(utf16.Decode(cut)), compat.IsSpace) + "…"
 	return &short
 }
 
@@ -139,7 +139,7 @@ func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Anal
 	descriptionsShortened := false
 	if params.Line == "" && params.Location == "" {
 		for _, d := range disruptions {
-			if jsx.Len(deref(d.Description)) > overviewDescriptionChars {
+			if compat.Len(deref(d.Description)) > overviewDescriptionChars {
 				descriptionsShortened = true
 				break
 			}
@@ -231,7 +231,7 @@ func (s *Service) toDisruption(alert *SubwayAlert) (DisruptionInfo, error) {
 	}, nil
 }
 
-// truthy is false for 0 and NaN, like the truth value of a JavaScript number.
+// truthy is false for 0 and NaN, and true for every other number.
 func truthy(n float64) bool { return n != 0 && n == n }
 
 func deref(s *string) string {

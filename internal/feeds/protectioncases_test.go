@@ -14,7 +14,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // TestProtectionCases runs the service through randomly generated, recorded
@@ -98,7 +98,7 @@ func TestProtectionCases(t *testing.T) {
 
 				if step.Error != "" || err != nil {
 					if err == nil || err.Error() != step.Error {
-						t.Fatalf("%s: err = %v, the TypeScript threw %q", where, err, step.Error)
+						t.Fatalf("%s: err = %v, the reference server threw %q", where, err, step.Error)
 					}
 					previous = nil
 					continue
@@ -107,7 +107,7 @@ func TestProtectionCases(t *testing.T) {
 				for j, e := range data.Entity {
 					entities[j] = toObject(e.ProtoReflect())
 				}
-				got := canonical(t, jsx.MustMarshal(jsx.NewObject().Set("entity", entities).Set("feedStatus", data.FeedStatus)))
+				got := canonical(t, compat.MustMarshal(compat.NewObject().Set("entity", entities).Set("feedStatus", data.FeedStatus)))
 				want := previous
 				if !step.Same {
 					want = canonical(t, step.Result)
@@ -115,16 +115,16 @@ func TestProtectionCases(t *testing.T) {
 				if !reflect.DeepEqual(got, want) {
 					gotJSON, _ := json.Marshal(got)
 					wantJSON, _ := json.Marshal(want)
-					t.Fatalf("%s: results differ\n        Go: %s\nTypeScript: %s", where, gotJSON, wantJSON)
+					t.Fatalf("%s: results differ\n       Go: %s\nreference: %s", where, gotJSON, wantJSON)
 				}
 				previous = want
 			}
 
 			if got := h.info.lines(); !slices.Equal(got, s.Info) {
-				t.Errorf("scenario %d: events differ\n        Go:\n%s\nTypeScript:\n%s", s.Seed, strings.Join(got, "\n"), strings.Join(s.Info, "\n"))
+				t.Errorf("scenario %d: events differ\n       Go:\n%s\nreference:\n%s", s.Seed, strings.Join(got, "\n"), strings.Join(s.Info, "\n"))
 			}
 			if got := h.errors.lines(); !slices.Equal(got, s.Error) {
-				t.Errorf("scenario %d: error lines differ\n        Go:\n%s\nTypeScript:\n%s", s.Seed, strings.Join(got, "\n"), strings.Join(s.Error, "\n"))
+				t.Errorf("scenario %d: error lines differ\n       Go:\n%s\nreference:\n%s", s.Seed, strings.Join(got, "\n"), strings.Join(s.Error, "\n"))
 			}
 		})
 		if t.Failed() {

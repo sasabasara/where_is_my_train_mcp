@@ -23,7 +23,7 @@ import (
 // the reference server (see parity_test.go), and what each call returned and what
 // was logged was saved.
 func TestRetryOwnership(t *testing.T) {
-	var typescript map[string]struct {
+	var reference map[string]struct {
 		Seen   []string `json:"seen"`   // what the calls returned, in order
 		Events []string `json:"events"` // the feed_* events logged
 		Errors []string `json:"errors"` // the error log
@@ -32,7 +32,7 @@ func TestRetryOwnership(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(saved, &typescript); err != nil {
+	if err := json.Unmarshal(saved, &reference); err != nil {
 		t.Fatal(err)
 	}
 
@@ -42,14 +42,14 @@ func TestRetryOwnership(t *testing.T) {
 	run := func(name string, sequence func(h *harness) (seen []string)) {
 		cases++
 		inBubble(t, name, func(t *testing.T, h *harness) {
-			want, ok := typescript[name]
+			want, ok := reference[name]
 			if !ok {
 				t.Fatal("not in retry-ownership.json")
 			}
 			seen := sequence(h)
 			synctest.Wait()
 			if !slices.Equal(seen, want.Seen) {
-				t.Errorf("the calls returned %v, the TypeScript returned %v", seen, want.Seen)
+				t.Errorf("the calls returned %v, the reference server returned %v", seen, want.Seen)
 			}
 			events := []string{}
 			for _, line := range h.info.lines() {
@@ -57,10 +57,10 @@ func TestRetryOwnership(t *testing.T) {
 				events = append(events, name[:strings.Index(name, `"`)])
 			}
 			if !slices.Equal(events, want.Events) {
-				t.Errorf("events %v, the TypeScript logged %v", events, want.Events)
+				t.Errorf("events %v, the reference server logged %v", events, want.Events)
 			}
 			if errors := h.errors.lines(); !slices.Equal(errors, want.Errors) {
-				t.Errorf("error lines %q, the TypeScript logged %q", errors, want.Errors)
+				t.Errorf("error lines %q, the reference server logged %q", errors, want.Errors)
 			}
 		})
 	}
@@ -155,7 +155,7 @@ func TestRetryOwnership(t *testing.T) {
 		return append(seen, trains(held), string(stale))
 	})
 
-	if cases != len(typescript) {
-		t.Errorf("%d cases here, %d in retry-ownership.json", cases, len(typescript))
+	if cases != len(reference) {
+		t.Errorf("%d cases here, %d in retry-ownership.json", cases, len(reference))
 	}
 }

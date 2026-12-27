@@ -1,4 +1,4 @@
-package jsx
+package compat
 
 import (
 	"math"
@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-// Expected strings below were produced by Node's JSON.stringify / String methods.
-func TestMarshalMatchesJSONStringify(t *testing.T) {
+// The expected strings in this file were produced by Node.
+func TestMarshal(t *testing.T) {
 	cases := []struct {
 		in   any
 		want string
@@ -42,7 +42,7 @@ func TestObjectKeyOrder(t *testing.T) {
 	o := NewObject().Set("N", 3).Set("7", 1).Set("A", 2).Set("1", 9).Set("06", 4).Set("N", 5)
 	o.Set("gone", Undefined)
 	got := string(MustMarshal(o))
-	// Node: JSON.stringify({N:5,"7":1,A:2,"1":9,"06":4,gone:undefined})
+	// Integer keys first, then insertion order; an undefined value is left out.
 	want := `{"1":9,"7":1,"N":5,"A":2,"06":4}`
 	if got != want {
 		t.Errorf("got %s, want %s", got, want)
@@ -131,7 +131,6 @@ func TestLenAndSlice(t *testing.T) {
 
 func TestISOString(t *testing.T) {
 	ts := time.UnixMilli(1798300000123)
-	// Node: new Date(1798300000123).toISOString()
 	if got := ISOString(ts); got != "2026-12-26T15:46:40.123Z" {
 		t.Errorf("ISOString = %s", got)
 	}

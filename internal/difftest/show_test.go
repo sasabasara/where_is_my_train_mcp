@@ -34,9 +34,9 @@ func TestShowStep(t *testing.T) {
 	step, exp := c.Steps[n], c.Expected[n]
 	t.Logf("%s step %d: %s %s (tag %q, valid for the MCP schema: %v)", name, n, step.Tool, step.Args, step.Tag, step.SchemaValid())
 	if exp.Threw != nil {
-		t.Logf("TypeScript: the handler threw %q", *exp.Threw)
+		t.Logf("reference server: the handler threw %q", *exp.Threw)
 	} else {
-		t.Logf("TypeScript answered (isError=%v):\n%s", exp.IsError, pretty(*exp.Text))
+		t.Logf("the reference server answered (isError=%v):\n%s", exp.IsError, pretty(*exp.Text))
 	}
 
 	// The Go answer: the script up to and including this step, nothing compared before it.

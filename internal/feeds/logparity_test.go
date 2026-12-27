@@ -24,7 +24,7 @@ import (
 // log the same events as the reference server (see parity_test.go), with the same
 // fields in the same order.
 func TestProtectionLogParity(t *testing.T) {
-	var typescript struct {
+	var reference struct {
 		Info  []string `json:"info"`  // the feed_* events
 		Error []string `json:"error"` // the error log
 	}
@@ -32,7 +32,7 @@ func TestProtectionLogParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(saved, &typescript); err != nil {
+	if err := json.Unmarshal(saved, &reference); err != nil {
 		t.Fatal(err)
 	}
 
@@ -91,14 +91,14 @@ func TestProtectionLogParity(t *testing.T) {
 		h.fetch()
 		synctest.Wait()
 
-		if got := h.info.lines(); !slices.Equal(got, typescript.Info) {
-			t.Errorf("events differ\n        Go:\n%s\nTypeScript:\n%s", strings.Join(got, "\n"), strings.Join(typescript.Info, "\n"))
+		if got := h.info.lines(); !slices.Equal(got, reference.Info) {
+			t.Errorf("events differ\n       Go:\n%s\nreference:\n%s", strings.Join(got, "\n"), strings.Join(reference.Info, "\n"))
 		}
-		if got := h.errors.lines(); !slices.Equal(got, typescript.Error) {
-			t.Errorf("error lines differ\n        Go:\n%s\nTypeScript:\n%s", strings.Join(got, "\n"), strings.Join(typescript.Error, "\n"))
+		if got := h.errors.lines(); !slices.Equal(got, reference.Error) {
+			t.Errorf("error lines differ\n       Go:\n%s\nreference:\n%s", strings.Join(got, "\n"), strings.Join(reference.Error, "\n"))
 		}
-		if len(typescript.Info) != 7 || len(typescript.Error) != 1 {
-			t.Errorf("the saved script has %d events and %d error lines, want 7 and 1", len(typescript.Info), len(typescript.Error))
+		if len(reference.Info) != 7 || len(reference.Error) != 1 {
+			t.Errorf("the saved script has %d events and %d error lines, want 7 and 1", len(reference.Info), len(reference.Error))
 		}
 	})
 }

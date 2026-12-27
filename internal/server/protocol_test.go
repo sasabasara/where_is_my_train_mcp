@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // What the model sees must not change: the tools, prompts and resources the
@@ -20,11 +20,11 @@ import (
 // values can be compared including that order (which a model reads too).
 func ordered(t *testing.T, raw []byte) string {
 	t.Helper()
-	v, err := parseJS(raw)
+	v, err := parseJSON(raw)
 	if err != nil {
 		t.Fatalf("not JSON: %v", err)
 	}
-	return string(jsStringify(v))
+	return string(valJSON(v))
 }
 
 // member returns the raw JSON of obj[key] where obj is a JSON object text.
@@ -49,7 +49,7 @@ func elements(t *testing.T, raw []byte) []json.RawMessage {
 	return list
 }
 
-func TestToolsListIsTheTypeScriptOne(t *testing.T) {
+func TestToolsListIsTheReferenceOne(t *testing.T) {
 	golden := loadExchange(t, "tools-list")
 	ts := newTestServer(t)
 	resp := ts.do(t, golden.request(t))
@@ -59,7 +59,7 @@ func TestToolsListIsTheTypeScriptOne(t *testing.T) {
 
 	// Everything, member order aside (with the SDK's documented extras undone).
 	if d := diffJSON("", golden.responseJSON(t), undoSDKExtras(t, resp.JSON(t))); d != nil {
-		t.Fatalf("tools/list differs from the TypeScript server's:\n%s", strings.Join(d, "\n"))
+		t.Fatalf("tools/list differs from the reference server's:\n%s", strings.Join(d, "\n"))
 	}
 
 	// The tools in the same order, and inside each schema the members in the
@@ -67,12 +67,12 @@ func TestToolsListIsTheTypeScriptOne(t *testing.T) {
 	want := elements(t, member(t, golden.Response.Body, "result", "tools"))
 	got := elements(t, member(t, resp.Body, "result", "tools"))
 	if len(got) != 8 || len(want) != 8 {
-		t.Fatalf("%d tools, TypeScript listed %d; want 8", len(got), len(want))
+		t.Fatalf("%d tools, the reference server listed %d; want 8", len(got), len(want))
 	}
 	for i := range want {
 		name := string(member(t, want[i], "name"))
 		if g := string(member(t, got[i], "name")); g != name {
-			t.Errorf("tool %d is %s, TypeScript listed %s", i, g, name)
+			t.Errorf("tool %d is %s, the reference server listed %s", i, g, name)
 			continue
 		}
 		for _, schema := range []string{"inputSchema", "outputSchema"} {
@@ -88,12 +88,12 @@ func TestToolsListIsTheTypeScriptOne(t *testing.T) {
 	}
 }
 
-func TestPromptsListIsTheTypeScriptOne(t *testing.T) {
+func TestPromptsListIsTheReferenceOne(t *testing.T) {
 	golden := loadExchange(t, "prompts-list")
 	ts := newTestServer(t)
 	resp := ts.do(t, golden.request(t))
 	if d := diffJSON("", golden.responseJSON(t), undoSDKExtras(t, resp.JSON(t))); d != nil {
-		t.Fatalf("prompts/list differs from the TypeScript server's:\n%s", strings.Join(d, "\n"))
+		t.Fatalf("prompts/list differs from the reference server's:\n%s", strings.Join(d, "\n"))
 	}
 	// In the same order (the SDK alone would sort them by name).
 	var names []string
@@ -105,12 +105,12 @@ func TestPromptsListIsTheTypeScriptOne(t *testing.T) {
 	}
 }
 
-func TestResourcesListIsTheTypeScriptOne(t *testing.T) {
+func TestResourcesListIsTheReferenceOne(t *testing.T) {
 	golden := loadExchange(t, "resources-list")
 	ts := newTestServer(t)
 	resp := ts.do(t, golden.request(t))
 	if d := diffJSON("", golden.responseJSON(t), undoSDKExtras(t, resp.JSON(t))); d != nil {
-		t.Fatalf("resources/list differs from the TypeScript server's:\n%s", strings.Join(d, "\n"))
+		t.Fatalf("resources/list differs from the reference server's:\n%s", strings.Join(d, "\n"))
 	}
 	if got := ordered(t, member(t, resp.Body, "result", "resources")); !strings.HasPrefix(got, `[{"description":"NYC Subway Lines Reference"`) {
 		t.Errorf("subway://lines is not listed first: %s", got)
@@ -189,7 +189,7 @@ func TestOlderProtocolVersions(t *testing.T) {
 					t.Errorf("serverInfo: %s", resp.Body)
 				}
 				if _, has := at(t, body, "result").(map[string]any)["instructions"]; has {
-					t.Errorf("initialize result has instructions; the TypeScript server sent none")
+					t.Errorf("initialize result has instructions; the reference server sent none")
 				}
 				if id := resp.Header.Get("Mcp-Session-Id"); id != "" {
 					t.Errorf("session id %q issued", id)
@@ -477,38 +477,38 @@ func TestLoopbackRequestsWithAForeignHostAreRefused(t *testing.T) {
 	}
 }
 
-func TestParseJSMatchesJavaScript(t *testing.T) {
+func TestParseJSONMatchesReference(t *testing.T) {
 	var golden struct {
 		Stringify []struct {
 			JSON string `json:"json"`
 			Out  string `json:"out"`
 		} `json:"stringify"`
 	}
-	readGolden(t, "ts-logging.json", &golden)
+	readGolden(t, "logging.json", &golden)
 	if len(golden.Stringify) == 0 {
 		t.Fatal("no cases")
 	}
 	for _, c := range golden.Stringify {
-		v, err := parseJS([]byte(c.JSON))
+		v, err := parseJSON([]byte(c.JSON))
 		if err != nil {
-			t.Errorf("parseJS(%s): %v", c.JSON, err)
+			t.Errorf("parseJSON(%s): %v", c.JSON, err)
 			continue
 		}
-		if got := string(jsStringify(v)); got != c.Out {
-			t.Errorf("JSON.stringify(JSON.parse(%s)):\n got %s\nwant %s", c.JSON, got, c.Out)
+		if got := string(valJSON(v)); got != c.Out {
+			t.Errorf("valJSON(parseJSON(%s)):\n got %s\nwant %s", c.JSON, got, c.Out)
 		}
 	}
 	for _, bad := range []string{``, `{`, `{"a":1}x`, `[1,]`, `{"a"}`, strings.Repeat("[", 300) + strings.Repeat("]", 300)} {
-		if _, err := parseJS([]byte(bad)); err == nil {
-			t.Errorf("parseJS(%s): no error", truncate(bad, 40))
+		if _, err := parseJSON([]byte(bad)); err == nil {
+			t.Errorf("parseJSON(%s): no error", truncate(bad, 40))
 		}
 	}
 	// What only objects have, and the conversions the log lines use.
-	obj := jsx.NewObject().Set("a", []any{"x", nil, 1.5})
-	if jsGet(obj, "b") != jsUndefined || jsGet("text", "length") != jsUndefined || jsGet(nil, "a") != jsUndefined {
-		t.Error("jsGet: a missing property is not undefined")
+	obj := compat.NewObject().Set("a", []any{"x", nil, 1.5})
+	if valGet(obj, "b") != undefined || valGet("text", "length") != undefined || valGet(nil, "a") != undefined {
+		t.Error("valGet: a missing property is not undefined")
 	}
-	if got := jsString(jsGet(obj, "a")); got != "x,,1.5" {
-		t.Errorf("String(array): %q", got)
+	if got := valString(valGet(obj, "a")); got != "x,,1.5" {
+		t.Errorf("valString(array): %q", got)
 	}
 }

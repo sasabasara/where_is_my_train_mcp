@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"math"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // Tool arguments.
@@ -86,7 +86,7 @@ func (s stringArg) trimmed() string {
 	if s.is != given {
 		return ""
 	}
-	return jsx.Trim(s.value)
+	return compat.Trim(s.value)
 }
 
 // truthy reports whether a string with something in it was given.

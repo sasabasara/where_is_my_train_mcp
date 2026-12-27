@@ -6,6 +6,10 @@
 // Loaded data is never changed in place: every load builds a new snapshot and
 // swaps it in, so a caller may keep using the slices and *StationInfo values it
 // was given. They are shared and must not be modified.
+//
+// Text, number and JSON conversions (convert.go) and the order of line names
+// (collate.go) follow JavaScript's rules, because the recorded reference answers
+// came from a server written in TypeScript.
 package stations
 
 import (
@@ -16,8 +20,8 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 )
 
 // The disk cache refreshes weekly; checking daily keeps long-lived Railway processes current
@@ -155,7 +159,7 @@ func (s *Service) load(ctx context.Context, isRefresh bool) error {
 	if err != nil {
 		s.env.Log.ErrEvent(gtfsLoadFailedEvent{
 			Event:        "gtfs_load_failed",
-			Timestamp:    jsx.ISOString(s.env.Now()),
+			Timestamp:    compat.ISOString(s.env.Now()),
 			ServingStale: isRefresh,
 			Error:        err.Error(),
 		})
@@ -171,7 +175,7 @@ func (s *Service) load(ctx context.Context, isRefresh bool) error {
 	s.mu.Unlock()
 
 	if isRefresh {
-		s.env.Log.Event(gtfsRefreshedEvent{Event: "gtfs_refreshed", Timestamp: jsx.ISOString(s.env.Now())})
+		s.env.Log.Event(gtfsRefreshedEvent{Event: "gtfs_refreshed", Timestamp: compat.ISOString(s.env.Now())})
 	}
 	return nil
 }

@@ -2,11 +2,15 @@
 //
 // It serves MCP over stateless Streamable HTTP (POST /mcp, one JSON response
 // per request, no sessions) with the official Go SDK. The tools, prompts and
-// resources that a client and the model see are served from protocol.json, which
-// was recorded from the previous TypeScript implementation of this server
-// (version 1.x), like the ts-* files under testdata. The recording scripts are no
-// longer in the repository; they and that implementation are in git history at
-// commit c9a6b19. The tool logic itself lives behind tools.Caller.
+// resources that a client and the model see are served from protocol.json,
+// which was recorded from the previous TypeScript implementation of this server
+// (version 1.x), like testdata/protocol-exchanges and testdata/logging.json.
+// The recording scripts are no longer in the repository; they and that
+// implementation are in git history at commit c9a6b19. The tool logic itself
+// lives behind tools.Caller.
+//
+// How the log lines write JSON values (jsonvalue.go) follows JavaScript's rules,
+// because the recorded lines came from that implementation.
 package server
 
 import (
@@ -20,8 +24,8 @@ import (
 	"syscall"
 	"time"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 	"whereismytrain/internal/tools"
 )
 
@@ -108,7 +112,7 @@ func serve(ctx context.Context, d Deps, ln net.Listener) error {
 		Port      any    `json:"port"`
 		Version   string `json:"version"`
 		Go        string `json:"go"`
-	}{"server_start", jsx.ISOString(now()), port, Version, runtime.Version()})
+	}{"server_start", compat.ISOString(now()), port, Version, runtime.Version()})
 
 	// Background work stops when the server does.
 	work, stopWork := context.WithCancel(ctx)
@@ -146,7 +150,7 @@ func serve(ctx context.Context, d Deps, ln net.Listener) error {
 	log.Event(struct {
 		Event     string `json:"event"`
 		Timestamp string `json:"timestamp"`
-	}{"server_stop", jsx.ISOString(now())})
+	}{"server_stop", compat.ISOString(now())})
 	if errors.Is(err, context.DeadlineExceeded) {
 		// Something was still running after the grace period; drop it.
 		return srv.Close()
@@ -163,10 +167,10 @@ func loadEvent(name string, at time.Time, err error) any {
 		Success   bool   `json:"success"`
 	}
 	if err == nil {
-		return loaded{name, jsx.ISOString(at), true}
+		return loaded{name, compat.ISOString(at), true}
 	}
 	return struct {
 		loaded
 		Error string `json:"error"`
-	}{loaded{name, jsx.ISOString(at), false}, err.Error()}
+	}{loaded{name, compat.ISOString(at), false}, err.Error()}
 }

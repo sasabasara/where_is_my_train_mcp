@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/tools"
 )
 
-// Every request recorded against the reference server (testdata/ts-protocol) is
+// Every request recorded against the reference server (testdata/protocol-exchanges) is
 // replayed against the Go server. The reference server is version 1.x of this
 // server (see the package comment). For each request this table says what the Go
 // server answers: the same as the reference server, or something else, and then
@@ -75,7 +75,7 @@ const (
 	notFoundEvent  = `{"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`
 	bodyNotParsed  = `{"mcpMethod":null,"mcpId":null,"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`
 	noEcho         = "decision 3: the answer does not repeat the offending value"
-	requestShape   = "the request itself is malformed: a JSON-RPC error as in TypeScript, with code -32602 (invalid params) where the TypeScript SDK said -32603 with a zod dump"
+	requestShape   = "the request itself is malformed: a JSON-RPC error as from the reference server, with code -32602 (invalid params) where that said -32603 with a dump of the validation error"
 	methodNotAllow = "Method Not Allowed"
 )
 
@@ -98,7 +98,7 @@ var answers = map[string]goAnswer{
 	"unknown-method":           {same: true},
 	"unknown-notification":     {same: true},
 	"batch-ping": {status: 400, body: rpcErrorJSON(-32000, "JSON-RPC batching is not supported in 2025-06-18 and later (request version: 2025-06-18)"),
-		why:   "SDK streamable.go:1615-1618: batching left the protocol in 2025-06-18 and the request declares that version; the TypeScript SDK still answered batches",
+		why:   "SDK streamable.go:1615-1618: batching left the protocol in 2025-06-18 and the request declares that version; the reference server still answered batches",
 		event: failed(400, -32000)},
 	"not-jsonrpc-object": {status: 400, body: rpcErrorJSON(-32700, "Parse error: request body is not a valid JSON-RPC message"),
 		why: "same status and code; one message for a body that is not JSON and one that is not JSON-RPC"},
@@ -112,7 +112,7 @@ var answers = map[string]goAnswer{
 	"tools-list":                    {sdkExtras: true},
 	"tools-list-no-protocol-header": {sdkExtras: true},
 	"tools-list-cursor": {status: 200, body: rpcErrorFor("2", -32602, "invalid params"),
-		why:   "SDK server.go:2535-2540: a cursor the server did not issue is invalid params, as the spec says; the TypeScript SDK ignored the cursor",
+		why:   "SDK server.go:2535-2540: a cursor the server did not issue is invalid params, as the spec says; the reference server ignored the cursor",
 		event: failed(200, -32602)},
 	"prompts-list":             {sdkExtras: true},
 	"resources-list":           {sdkExtras: true},
@@ -150,9 +150,9 @@ var answers = map[string]goAnswer{
 	"call-two-errors":           {same: true},
 	"call-bad-enum": {status: 200, why: noEcho,
 		body: toolErrorJSON("2", "MCP error -32602: Input validation error: Invalid arguments for tool subway_alerts: Invalid enum value. Expected 'ALL' | 'CRITICAL' | 'MAJOR' | 'MINOR' | 'PLANNED' at severity")},
-	"call-huge-bad-enum": {status: 200, why: noEcho + " (TypeScript: 90 KB)",
+	"call-huge-bad-enum": {status: 200, why: noEcho + " (reference server: 90 KB)",
 		body: toolErrorJSON("2", "MCP error -32602: Input validation error: Invalid arguments for tool subway_alerts: Invalid enum value. Expected 'ALL' | 'CRITICAL' | 'MAJOR' | 'MINOR' | 'PLANNED' at severity")},
-	"call-huge-bad-array": {status: 200, why: "decision 3: a bounded answer, the first 5 problems and a count (TypeScript: 2.6 MB, one line per element)",
+	"call-huge-bad-array": {status: 200, why: "decision 3: a bounded answer, the first 5 problems and a count (reference server: 2.6 MB, one line per element)",
 		body: toolErrorJSON("2", "MCP error -32602: Input validation error: Invalid arguments for tool nearest_station: "+
 			"Expected string, received number at service_filter[0]\nExpected string, received number at service_filter[1]\nExpected string, received number at service_filter[2]\n"+
 			"Expected string, received number at service_filter[3]\nExpected string, received number at service_filter[4]\n(and 44996 more)")},
@@ -161,7 +161,7 @@ var answers = map[string]goAnswer{
 	"call-string-arguments": {status: 200, body: rpcErrorFor("2", -32602, "Invalid params: arguments must be an object"), why: requestShape, event: failed(200, -32602)},
 	"call-no-name":          {status: 200, body: rpcErrorFor("2", -32602, "Invalid params: missing tool name"), why: requestShape, event: failed(200, -32602)},
 	"call-no-params": {status: 400, body: rpcErrorJSON(-32000, `invalid request: missing required "params"`),
-		why:   "SDK streamable.go:1645-1654 refuses a request without required params before handling it, with HTTP 400 (TypeScript: HTTP 200 with a JSON-RPC error -32603)",
+		why:   "SDK streamable.go:1645-1654 refuses a request without required params before handling it, with HTTP 400 (reference server: HTTP 200 with a JSON-RPC error -32603)",
 		event: failed(400, -32000)},
 
 	// ---- prompts ----
@@ -210,7 +210,7 @@ var answers = map[string]goAnswer{
 			}
 			nextTrains["description"] = "Predicted train arrivals at a station from MTA feeds (may not be real time): line, direction, destination, and predicted arrival time"
 			if d := diffJSON("", want, resp.JSON(t)); d != nil {
-				t.Errorf("server card differs from the TypeScript one beyond the intended changes:\n%s", strings.Join(d, "\n"))
+				t.Errorf("server card differs from the reference server's beyond the intended changes:\n%s", strings.Join(d, "\n"))
 			}
 		}},
 	"http-unknown-path":               {status: 404, body: rpcErrorJSON(-32600, "Invalid request: not found"), why: jsonNotFound, event: notFoundEvent},
@@ -245,9 +245,9 @@ var answers = map[string]goAnswer{
 		body:      fmt.Sprintf(`{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":%q}],"structuredContent":%s}}`, okText, okText),
 		toolLines: []string{`[Tool] find_station called: { query: "union square" }`, `[Tool] find_station completed: 3 trip(s), 1 alert(s)`}},
 	"http-empty-body": {status: 400, body: rpcErrorJSON(-32000, "POST requires a non-empty body"),
-		why: "same status and code; SDK streamable.go:1594-1597 (TypeScript: the session error, having read an empty body as {})"},
+		why: "same status and code; SDK streamable.go:1594-1597 (reference server: the session error, having read an empty body as {})"},
 	"http-gzip-body": {status: 415, body: rpcErrorJSON(-32600, "Invalid request: unsupported content encoding"),
-		why:   "decision 5: compressed request bodies are refused (TypeScript inflated them)",
+		why:   "decision 5: compressed request bodies are refused (the reference server inflated them)",
 		event: `{"mcpMethod":null,"mcpId":null,"statusCode":415,"success":false,"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`},
 	"http-unknown-content-encoding": {status: 415, body: rpcErrorJSON(-32600, "Invalid request: unsupported content encoding"),
 		why: "same status and code; the encoding's name is not repeated"},
@@ -270,7 +270,7 @@ var answers = map[string]goAnswer{
 			}
 		}},
 	"odd-params-string": {status: 200, event: failed(200, -32602),
-		why: "the Go SDK reads the message and refuses its params with -32602 (TypeScript: HTTP 400, -32700); it also answers the fractional id 1.5 as 1 (SDK jsonrpc2/messages.go:38-45)",
+		why: "the Go SDK reads the message and refuses its params with -32602 (reference server: HTTP 400, -32700); it also answers the fractional id 1.5 as 1 (SDK jsonrpc2/messages.go:38-45)",
 		check: func(t *testing.T, _ *exchange, resp *httpResponse) {
 			body := resp.JSON(t)
 			message, _ := at(t, body, "error", "message").(string)
@@ -306,7 +306,7 @@ var answers = map[string]goAnswer{
 			want := loadExchange(t, "tools-list").responseJSON(t)
 			want.(map[string]any)["id"] = float64(1)
 			if d := diffJSON("", want, undoSDKExtras(t, got)); d != nil {
-				t.Errorf("tools differ from the TypeScript tools/list:\n%s", strings.Join(d, "\n"))
+				t.Errorf("tools differ from the reference server's tools/list:\n%s", strings.Join(d, "\n"))
 			}
 		}},
 	"new-protocol-tools-call": {status: 200, why: "decision 1: the 2026-07-28 revision is served", event: succeeded,
@@ -314,9 +314,9 @@ var answers = map[string]goAnswer{
 		toolLines: []string{`[Tool] find_station called: { query: "union square" }`, `[Tool] find_station completed: 3 trip(s), 1 alert(s)`}},
 
 	// ---- rate limit ----
-	"rate-limit-request-1":    {elsewhere: "TestRateLimitHeadersMatchTypeScript"},
-	"rate-limit-request-100":  {elsewhere: "TestRateLimitHeadersMatchTypeScript"},
-	"rate-limit-request-101":  {elsewhere: "TestRateLimitHeadersMatchTypeScript"},
+	"rate-limit-request-1":    {elsewhere: "TestRateLimitHeadersMatchReference"},
+	"rate-limit-request-100":  {elsewhere: "TestRateLimitHeadersMatchReference"},
+	"rate-limit-request-101":  {elsewhere: "TestRateLimitHeadersMatchReference"},
 	"rate-limit-invalid-json": {elsewhere: "TestRateLimitComesBeforeTheBody"},
 	"rate-limit-options":      {same: true},
 	"rate-limit-other-paths":  versionAnswer,
@@ -336,7 +336,7 @@ var initializeAnswer = goAnswer{status: 200,
 		result := at(t, want, "result").(map[string]any)
 		result["serverInfo"].(map[string]any)["version"] = Version
 		if d := diffJSON("", mustJSON(t, `{"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}}`), result["capabilities"]); d != nil {
-			t.Fatalf("the TypeScript capabilities are not what this test assumes:\n%s", strings.Join(d, "\n"))
+			t.Fatalf("the recorded capabilities are not what this test assumes:\n%s", strings.Join(d, "\n"))
 		}
 		result["capabilities"] = mustJSON(t, noListChanges)
 		if d := diffJSON("", want, resp.JSON(t)); d != nil {
@@ -410,30 +410,30 @@ func normalizeEvent(line string) string {
 
 // expectedEvent is the recorded event with the given members replaced. The
 // order of the members is kept.
-func expectedEvent(t *testing.T, tsEvent, overrides string) string {
+func expectedEvent(t *testing.T, recordedEvent, overrides string) string {
 	t.Helper()
-	parsed, err := parseJS([]byte(tsEvent))
+	parsed, err := parseJSON([]byte(recordedEvent))
 	if err != nil {
 		t.Fatalf("recorded event is not JSON: %v", err)
 	}
-	event := parsed.(*jsx.Object)
+	event := parsed.(*compat.Object)
 	if overrides != "" {
-		changes, err := parseJS([]byte(overrides))
+		changes, err := parseJSON([]byte(overrides))
 		if err != nil {
 			t.Fatalf("bad event overrides %s: %v", overrides, err)
 		}
-		for _, k := range changes.(*jsx.Object).Keys() {
+		for _, k := range changes.(*compat.Object).Keys() {
 			if !event.Has(k) {
 				t.Fatalf("event has no member %q", k)
 			}
-			v, _ := changes.(*jsx.Object).Get(k)
+			v, _ := changes.(*compat.Object).Get(k)
 			event.Set(k, v)
 		}
 	}
-	return string(jsStringify(event))
+	return string(valJSON(event))
 }
 
-func TestExchangesAgainstTypeScript(t *testing.T) {
+func TestExchangesAgainstReference(t *testing.T) {
 	exchanges := loadExchanges(t)
 	for name := range exchanges {
 		if _, ok := answers[name]; !ok {
@@ -450,21 +450,21 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 			continue
 		}
 		if !want.same && want.why == "" && !want.sdkExtras {
-			t.Errorf("%s: the answer differs from the TypeScript server's without a reason", name)
+			t.Errorf("%s: the answer differs from the reference server's without a reason", name)
 		}
 		t.Run(name, func(t *testing.T) {
 			if name == "http-server-card" {
 				t.Setenv("PORT", "39302") // the recorded server's port, for the card's URLs
 			}
-			var tsBody any
+			var recordedBody any
 			if e.Response.Body != nil {
-				tsBody = e.responseJSON(t)
+				recordedBody = e.responseJSON(t)
 			}
 			// Resources answer what the reference server's did.
 			resourceText := func(fallback string) func(context.Context) (string, error) {
 				return func(context.Context) (string, error) {
-					if strings.HasPrefix(name, "resource-") && tsBody != nil {
-						if text, ok := at(t, tsBody, "result", "contents", 0, "text").(string); ok {
+					if strings.HasPrefix(name, "resource-") && recordedBody != nil {
+						if text, ok := at(t, recordedBody, "result", "contents", 0, "text").(string); ok {
 							return text, nil
 						}
 					}
@@ -479,8 +479,8 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 			// "called" line. The fake then answers what that handler answered.
 			handlerRan := len(e.Log.ToolLines) > 0
 			if handlerRan {
-				text := at(t, tsBody, "result", "content", 0, "text").(string)
-				isError, _ := at(t, tsBody, "result").(map[string]any)["isError"].(bool)
+				text := at(t, recordedBody, "result", "content", 0, "text").(string)
+				isError, _ := at(t, recordedBody, "result").(map[string]any)["isError"].(bool)
 				ts.tools.setAnswer(func(string, json.RawMessage) (tools.Result, error) {
 					return tools.Result{Text: text, IsError: isError}, nil
 				})
@@ -504,24 +504,24 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 					if want.sdkExtras {
 						got = undoSDKExtras(t, got)
 						if want.why != "" { // served where the reference server refused: compare with its tools/list
-							tsBody = loadExchange(t, "tools-list").responseJSON(t)
+							recordedBody = loadExchange(t, "tools-list").responseJSON(t)
 						}
 					}
-					if d := diffJSON("", tsBody, got); d != nil {
-						t.Errorf("body differs from the TypeScript server's:\n%s", strings.Join(d, "\n"))
+					if d := diffJSON("", recordedBody, got); d != nil {
+						t.Errorf("body differs from the reference server's:\n%s", strings.Join(d, "\n"))
 					}
 				case e.Response.BodyText != nil:
 					if string(resp.Body) != *e.Response.BodyText {
-						t.Errorf("body %q, TypeScript answered %q", resp.Body, *e.Response.BodyText)
+						t.Errorf("body %q, the reference server answered %q", resp.Body, *e.Response.BodyText)
 					}
 				default:
 					if len(resp.Body) != 0 {
-						t.Errorf("body %q, TypeScript sent none", resp.Body)
+						t.Errorf("body %q, the reference server sent none", resp.Body)
 					}
 				}
 				if want.why == "" {
 					if got, wantType := resp.Header.Get("Content-Type"), e.Response.Headers["content-type"]; got != wantType {
-						t.Errorf("Content-Type %q, TypeScript sent %q", got, wantType)
+						t.Errorf("Content-Type %q, the reference server sent %q", got, wantType)
 					}
 				}
 			default:
@@ -545,7 +545,7 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 			// ---- headers every answer carries ----
 			for _, h := range []string{"access-control-allow-origin", "access-control-allow-methods", "access-control-allow-headers", "access-control-expose-headers"} {
 				if got := resp.Header.Get(h); got != e.Response.Headers[h] {
-					t.Errorf("%s: %q, TypeScript sent %q", h, got, e.Response.Headers[h])
+					t.Errorf("%s: %q, the reference server sent %q", h, got, e.Response.Headers[h])
 				}
 			}
 			if id := resp.Header.Get("Mcp-Session-Id"); id != "" {
@@ -587,26 +587,26 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 			}
 			if e.Log.Event == nil { // a preflight: not logged
 				if len(events) != 0 {
-					t.Errorf("request logged, TypeScript logged none: %s", events)
+					t.Errorf("request logged, the reference server logged none: %s", events)
 				}
 				return
 			}
 			if len(events) != 1 {
 				t.Fatalf("%d request events logged, want 1", len(events))
 			}
-			tsEvent := *e.Log.Event
-			if !strings.HasSuffix(tsEvent, "}") {
+			recordedEvent := *e.Log.Event
+			if !strings.HasSuffix(recordedEvent, "}") {
 				// The recorder cut an event too long to keep (90 KB of tool
 				// arguments). Its start must match; the rest is the outcome.
-				if !strings.HasPrefix(events[0], tsEvent) {
-					t.Errorf("event starts\n     %s\nwant %s", truncate(events[0], 300), truncate(tsEvent, 300))
+				if !strings.HasPrefix(events[0], recordedEvent) {
+					t.Errorf("event starts\n     %s\nwant %s", truncate(events[0], 300), truncate(recordedEvent, 300))
 				}
 				if !strings.HasSuffix(events[0], `,"sessionId":"00000000","clientType":"unknown","statusCode":200,"success":false,"errorCode":null,"errorMessage":"Tool returned an error","durationMs":0,"activeSessions":0}`) {
 					t.Errorf("event ends %s", events[0][max(0, len(events[0])-220):])
 				}
 				return
 			}
-			if wantEvent := expectedEvent(t, tsEvent, want.event); events[0] != wantEvent {
+			if wantEvent := expectedEvent(t, recordedEvent, want.event); events[0] != wantEvent {
 				t.Errorf("request event:\n got %s\nwant %s", events[0], wantEvent)
 			}
 		})

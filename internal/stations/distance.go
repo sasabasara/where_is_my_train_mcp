@@ -10,7 +10,7 @@ import "math"
 // and get a different last bit than the recorded results.
 //
 // Sine, cosine and arctangent are not specified to the last bit, and the
-// recorded results come from another implementation (V8's), so the result is not
+// recorded results come from another implementation, so the result is not
 // always bit-for-bit the same. In the golden test nine values in ten are
 // identical, the largest difference is a tenth of a micrometre (on distances of
 // thousands of kilometres), and the distance rounded to a metre, which is what

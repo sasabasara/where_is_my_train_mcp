@@ -20,7 +20,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 func sha256Hex(b []byte) string {
@@ -168,8 +168,8 @@ func TestGoldenStops(t *testing.T) {
 		t.Errorf("%d routes, want %d", got, golden.Counts["routes"])
 	}
 	// Stop has every column of stops.txt in file order, so its JSON is that of the recorded rows
-	if got := sha256Hex(jsx.MustMarshal(s.GetStopsData())); got != golden.SHA256["stops"] {
-		t.Errorf("stops differ from the TypeScript's rows (sha256 %s, want %s)", got, golden.SHA256["stops"])
+	if got := sha256Hex(compat.MustMarshal(s.GetStopsData())); got != golden.SHA256["stops"] {
+		t.Errorf("stops differ from the reference server's rows (sha256 %s, want %s)", got, golden.SHA256["stops"])
 	}
 
 	f := &failures{t: t}
@@ -181,7 +181,7 @@ func TestGoldenStops(t *testing.T) {
 		info := s.GetStationInfo(id)
 		got := "null"
 		if info != nil {
-			got = string(jsx.MustMarshal(info))
+			got = string(compat.MustMarshal(info))
 		}
 		if got != string(want) {
 			f.add("GetStationInfo(%q) = %s, want %s", id, got, want)
@@ -476,8 +476,8 @@ func TestGoldenDistance(t *testing.T) {
 		maxUlps = math.Max(maxUlps, ulps(got, want))
 		maxMetres = math.Max(maxMetres, math.Abs(got-want))
 		// What the server shows: the distance rounded to a metre
-		if jsx.Round(got) != jsx.Round(want) {
-			f.add("Math.round(CalculateDistance(%v, %v, %v, %v)) = %v, want %v", lat1, lon1, lat2, lon2, jsx.Round(got), jsx.Round(want))
+		if compat.Round(got) != compat.Round(want) {
+			f.add("Round(CalculateDistance(%v, %v, %v, %v)) = %v, want %v", lat1, lon1, lat2, lon2, compat.Round(got), compat.Round(want))
 		}
 		// The raw value may differ in the last bits only (sin/cos/atan2 are not
 		// specified to the last bit; see CalculateDistance)
@@ -489,16 +489,16 @@ func TestGoldenDistance(t *testing.T) {
 	if len(golden.Distances) < 5000 {
 		t.Errorf("only %d distances in the golden file", len(golden.Distances))
 	}
-	t.Logf("%d distances: all equal after Math.round; %d of %d finite values bit-identical, largest difference %.0f ulp = %.3g m",
+	t.Logf("%d distances: all equal after rounding; %d of %d finite values bit-identical, largest difference %.0f ulp = %.3g m",
 		len(golden.Distances), identical, finite, maxUlps, maxMetres)
 }
 
-// jsRowsJSON is the rows of a CSV text as a JSON list of objects, keys in header order.
-func jsRowsJSON(content string) []byte {
+// csvRowsJSON is the rows of a CSV text as a JSON list of objects, keys in header order.
+func csvRowsJSON(content string) []byte {
 	table := parseCSVTable(content)
-	rows := make([]*jsx.Object, len(table.rows))
+	rows := make([]*compat.Object, len(table.rows))
 	for i, values := range table.rows {
-		row := jsx.NewObject()
+		row := compat.NewObject()
 		for index, header := range table.headers {
 			if header != "__proto__" {
 				row.Set(header, valueAt(values, index))
@@ -506,7 +506,7 @@ func jsRowsJSON(content string) []byte {
 		}
 		rows[i] = row
 	}
-	return jsx.MustMarshal(rows)
+	return compat.MustMarshal(rows)
 }
 
 func TestGoldenCSV(t *testing.T) {
@@ -533,8 +533,8 @@ func TestGoldenCSV(t *testing.T) {
 		if got == nil || len(got) != len(want) || (len(want) > 0 && !reflect.DeepEqual(got, want)) {
 			t.Errorf("ParseCSV(%q) =\n  %v, want\n  %v", content, got, want)
 		}
-		// Key order too: the JSON text is what JSON.stringify gives
-		if gotJSON := string(jsRowsJSON(content)); gotJSON != string(c[1]) {
+		// Key order too: the JSON text is the recorded one
+		if gotJSON := string(csvRowsJSON(content)); gotJSON != string(c[1]) {
 			t.Errorf("rows of %q as JSON =\n  %s, want\n  %s", content, gotJSON, c[1])
 		}
 	}
@@ -546,8 +546,8 @@ func TestGoldenCSV(t *testing.T) {
 			t.Errorf("%s: %d rows, want %d", file.File, len(rows), file.Rows)
 			continue
 		}
-		if got := sha256Hex(jsRowsJSON(content)); got != file.SHA256 {
-			t.Errorf("%s: rows differ from the TypeScript's (sha256 %s, want %s)", file.File, got, file.SHA256)
+		if got := sha256Hex(csvRowsJSON(content)); got != file.SHA256 {
+			t.Errorf("%s: rows differ from the reference server's (sha256 %s, want %s)", file.File, got, file.SHA256)
 		}
 		if !reflect.DeepEqual(rows[0], file.First) || !reflect.DeepEqual(rows[len(rows)-1], file.Last) {
 			t.Errorf("%s: first/last row = %v / %v, want %v / %v", file.File, rows[0], rows[len(rows)-1], file.First, file.Last)
@@ -555,7 +555,7 @@ func TestGoldenCSV(t *testing.T) {
 	}
 	for _, file := range golden.CRLF {
 		content := "\ufeff" + strings.ReplaceAll(string(mustRead(t, "testdata/gtfs/"+file.File)), "\n", "\r\n")
-		if got := sha256Hex(jsRowsJSON(content)); got != file.SHA256 {
+		if got := sha256Hex(csvRowsJSON(content)); got != file.SHA256 {
 			t.Errorf("%s with CRLF and BOM: sha256 %s, want %s", file.File, got, file.SHA256)
 		}
 	}
@@ -612,7 +612,7 @@ func assigned(cp rune) bool {
 	return !unicode.Is(unicode.Categories["Cn"], cp)
 }
 
-func TestGoldenJS(t *testing.T) {
+func TestGoldenConversions(t *testing.T) {
 	var golden struct {
 		Unicode     string              `json:"unicode"`
 		Lower       [][]json.RawMessage `json:"lower"`
@@ -624,7 +624,7 @@ func TestGoldenJS(t *testing.T) {
 		UTF8        [][]string          `json:"utf8"`
 		JSON        [][]json.RawMessage `json:"json"`
 	}
-	goldenFile(t, "js.json", &golden)
+	goldenFile(t, "conversions.json", &golden)
 
 	t.Run("toLowerCase and toUpperCase of every code point", func(t *testing.T) {
 		f := &failures{t: t}
@@ -707,7 +707,7 @@ func TestGoldenJS(t *testing.T) {
 		if x == 0 && math.Signbit(x) {
 			return "-0"
 		}
-		return jsx.NumStr(x)
+		return compat.NumStr(x)
 	}
 	t.Run("Number", func(t *testing.T) {
 		for _, c := range golden.Numbers {
@@ -743,7 +743,7 @@ func TestGoldenJS(t *testing.T) {
 		}
 	})
 
-	t.Run("JSON.parse and JSON.stringify", func(t *testing.T) {
+	t.Run("JSON parsing and writing", func(t *testing.T) {
 		throws := 0
 		for _, c := range golden.JSON {
 			text := decode[string](t, c[0])
@@ -751,7 +751,7 @@ func TestGoldenJS(t *testing.T) {
 			if strings.HasPrefix(string(c[1]), "{") { // {"throws":"SyntaxError"}
 				throws++
 				if err == nil {
-					t.Errorf("parseJSON(%q) = %v, JavaScript throws", text, value)
+					t.Errorf("parseJSON(%q) = %v, the reference server rejects it", text, value)
 				}
 				continue
 			}
@@ -768,7 +768,7 @@ func TestGoldenJS(t *testing.T) {
 		}
 	})
 
-	t.Logf("js.json was generated with Unicode %s", golden.Unicode)
+	t.Logf("conversions.json was generated with Unicode %s", golden.Unicode)
 }
 
 func TestGoldenSetStations(t *testing.T) {
@@ -784,7 +784,7 @@ func TestGoldenSetStations(t *testing.T) {
 		for i, id := range golden.Probes {
 			info := json.RawMessage("null")
 			if station := s.GetStationInfo(id); station != nil {
-				info = jsx.MustMarshal(station)
+				info = compat.MustMarshal(station)
 			}
 			complex := []string{}
 			for _, station := range s.GetComplexStations(id) {
@@ -796,7 +796,7 @@ func TestGoldenSetStations(t *testing.T) {
 			}
 			rows[i] = []any{info, complex, s.GetComplexRoutes(id), label}
 		}
-		return string(jsx.MustMarshal(rows))
+		return string(compat.MustMarshal(rows))
 	}
 
 	throws, viaPublic := 0, 0
@@ -813,7 +813,7 @@ func TestGoldenSetStations(t *testing.T) {
 		if strings.HasPrefix(string(c[1]), "{") { // {"throws":"TypeError"}
 			throws++
 			if err == nil {
-				t.Errorf("setStations(%s) succeeded, the TypeScript throws", text)
+				t.Errorf("setStations(%s) succeeded, the reference server throws", text)
 			}
 			if len(s.stationData().byStopID) != 0 {
 				t.Errorf("setStations(%s) failed but changed the station list", text)
@@ -825,7 +825,7 @@ func TestGoldenSetStations(t *testing.T) {
 			continue
 		}
 		if got := probe(s); got != string(c[1]) {
-			t.Errorf("after setStations(%s):\n  %s\nTypeScript:\n  %s", text, got, c[1])
+			t.Errorf("after setStations(%s):\n  %s\nreference:\n  %s", text, got, c[1])
 		}
 
 		// The exported SetStations takes the rows as encoding/json decodes them
@@ -838,7 +838,7 @@ func TestGoldenSetStations(t *testing.T) {
 		if err := public.SetStations(maps); err != nil {
 			t.Errorf("SetStations(%s): %v", text, err)
 		} else if got := probe(public); got != string(c[1]) {
-			t.Errorf("after SetStations(%s):\n  %s\nTypeScript:\n  %s", text, got, c[1])
+			t.Errorf("after SetStations(%s):\n  %s\nreference:\n  %s", text, got, c[1])
 		}
 	}
 	if len(golden.Cases) < 200 || throws < 8 || viaPublic < 180 {

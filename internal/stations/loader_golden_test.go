@@ -22,8 +22,8 @@ import (
 	"testing"
 	"testing/synctest"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 )
 
 type loaderStep struct {
@@ -219,7 +219,7 @@ func (r *scenarioRun) observe() loaderState {
 	for _, id := range []string{"R16", "635N", "D43", "Z99"} {
 		raw := json.RawMessage("null")
 		if info := s.GetStationInfo(id); info != nil {
-			raw = jsx.MustMarshal(info)
+			raw = compat.MustMarshal(info)
 		}
 		state.Stations = append(state.Stations, raw)
 	}
@@ -335,12 +335,12 @@ func TestGoldenLoaderScenarios(t *testing.T) {
 				}
 
 				if !reflect.DeepEqual(result, step.Result) {
-					t.Errorf("%s: result %v, TypeScript %v", label, result, step.Result)
+					t.Errorf("%s: result %v, reference server %v", label, result, step.Result)
 				}
 
 				logs := run.logs.take()
 				if len(logs) != len(step.Logs) {
-					t.Errorf("%s: logged %v, TypeScript %v", label, logs, step.Logs)
+					t.Errorf("%s: logged %v, reference server %v", label, logs, step.Logs)
 				} else {
 					for j, want := range step.Logs {
 						same := logs[j][0] == want[0] && logs[j][1] == want[1]
@@ -348,7 +348,7 @@ func TestGoldenLoaderScenarios(t *testing.T) {
 							same = logs[j][0] == want[0] && strings.HasPrefix(logs[j][1], want[1]) && len(logs[j][1]) > len(want[1])
 						}
 						if !same {
-							t.Errorf("%s: logged %q, TypeScript %q", label, logs[j], want)
+							t.Errorf("%s: logged %q, reference server %q", label, logs[j], want)
 						}
 					}
 				}
@@ -357,26 +357,26 @@ func TestGoldenLoaderScenarios(t *testing.T) {
 				fetches := all[seenFetches:]
 				seenFetches = len(all)
 				if len(fetches) != len(step.Fetches) || (len(fetches) > 0 && !reflect.DeepEqual(fetches, step.Fetches)) {
-					t.Errorf("%s: fetched %v, TypeScript %v", label, fetches, step.Fetches)
+					t.Errorf("%s: fetched %v, reference server %v", label, fetches, step.Fetches)
 				}
 
 				state := run.observe()
 				want := step.State
 				if state.Stops != want.Stops || state.Transfers != want.Transfers || state.Routes != want.Routes {
-					t.Errorf("%s: %d stops, %d transfers, routes %q; TypeScript %d, %d, %q", label,
+					t.Errorf("%s: %d stops, %d transfers, routes %q; reference server %d, %d, %q", label,
 						state.Stops, state.Transfers, state.Routes, want.Stops, want.Transfers, want.Routes)
 				}
 				if !reflect.DeepEqual(state.Names, want.Names) || !reflect.DeepEqual(state.Known, want.Known) {
-					t.Errorf("%s: names %q known %v; TypeScript %q %v", label, state.Names, state.Known, want.Names, want.Known)
+					t.Errorf("%s: names %q known %v; reference server %q %v", label, state.Names, state.Known, want.Names, want.Known)
 				}
 				if !sameStations(state.Stations, want.Stations) {
-					t.Errorf("%s: stations\n  %s\nTypeScript\n  %s", label, state.Stations, want.Stations)
+					t.Errorf("%s: stations\n  %s\nreference\n  %s", label, state.Stations, want.Stations)
 				}
 				if !reflect.DeepEqual(state.Complex, want.Complex) {
-					t.Errorf("%s: complex %q, TypeScript %q", label, state.Complex, want.Complex)
+					t.Errorf("%s: complex %q, reference server %q", label, state.Complex, want.Complex)
 				}
 				if !reflect.DeepEqual(state.Files, want.Files) {
-					t.Errorf("%s: cache files\n  %v\nTypeScript\n  %v", label, state.Files, want.Files)
+					t.Errorf("%s: cache files\n  %v\nreference\n  %v", label, state.Files, want.Files)
 				}
 				if t.Failed() {
 					t.FailNow()

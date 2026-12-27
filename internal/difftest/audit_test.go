@@ -516,7 +516,7 @@ func TestAuditChecker(t *testing.T) {
 					audit.check(step, *recorded.Text, nil)
 				}
 			}
-			audit.report(t, "TypeScript answers")
+			audit.report(t, "reference server's answers")
 			if err := audit.complete(); err != nil {
 				t.Error(err)
 			}

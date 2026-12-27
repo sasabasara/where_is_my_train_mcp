@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // Env is shared by all services of one server instance. Fields are set once,
@@ -55,7 +55,7 @@ func NewLogger(out, err io.Writer) *Logger { return &Logger{out: out, err: err} 
 func Discard() *Logger { return NewLogger(io.Discard, io.Discard) }
 
 // Event writes v as one compact JSON line to Out.
-// Use a struct or *jsx.Object so the field order is fixed.
+// Use a struct or *compat.Object so the field order is fixed.
 func (l *Logger) Event(v any) { l.write(l.out, v) }
 
 // ErrEvent writes v as one compact JSON line to Err.
@@ -68,7 +68,7 @@ func (l *Logger) Line(s string) { l.writeLine(l.out, s) }
 func (l *Logger) ErrLine(s string) { l.writeLine(l.err, s) }
 
 func (l *Logger) write(w io.Writer, v any) {
-	b, err := jsx.Marshal(v)
+	b, err := compat.Marshal(v)
 	if err != nil {
 		l.writeLine(l.err, "log marshal failed: "+err.Error())
 		return

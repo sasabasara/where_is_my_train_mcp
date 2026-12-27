@@ -1,7 +1,9 @@
 // Package nyctime gives New York local time on a server that runs in UTC.
 //
-// The strings have the form that JavaScript's Intl.DateTimeFormat gives for the
-// time zone "America/New_York"; the recorded reference answers depend on it.
+// The form of the strings for unusual dates, the range of valid times and the
+// way odd dates roll over are JavaScript's rules, kept because the recorded
+// reference answers came from a server written in TypeScript.
+//
 // The time zone database is carried by the binary itself (time/tzdata), so
 // nothing depends on the zone files of the host.
 package nyctime
@@ -15,7 +17,7 @@ import (
 	"time"
 	_ "time/tzdata" // the alpine image has no zoneinfo
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // nyc is America/New_York, loaded once.
@@ -29,11 +31,12 @@ func mustLoadNewYork() *time.Location {
 	return loc
 }
 
-// maxDateMs is the largest magnitude a JavaScript Date can hold (±8.64e15 ms).
+// maxDateMs is the largest magnitude of a valid time: 100 million days from the
+// Unix epoch in either direction (±8.64e15 ms).
 const maxDateMs = 8.64e15
 
-// ErrInvalidTime is the error for a timestamp that is not a valid JavaScript
-// Date: NaN, ±Infinity or beyond ±8.64e15 ms.
+// ErrInvalidTime is the error for a timestamp that is not a valid time: NaN,
+// ±Infinity or beyond ±8.64e15 ms.
 var ErrInvalidTime = errors.New("Invalid time value")
 
 // ErrOffsetWithSeconds is the error of MtaLocalTimeToIso for local times before
@@ -114,11 +117,10 @@ func NycIsoNumber(ms float64) (string, error) {
 	return iso, nil
 }
 
-// nycIso formats a valid Date value and also returns New York's offset from
-// UTC in seconds.
+// nycIso formats a valid time and also returns New York's offset from UTC in
+// seconds.
 //
-// The recorded reference answers fix the form for unusual dates too (it is that
-// of JavaScript's Intl.DateTimeFormat):
+// The recorded reference answers fix the form for unusual dates too:
 //   - the year is not padded ("999", "10000"), and years before 1 are shown as
 //     the year of the BC era without a sign (year 0 is "1", year -5 is "6");
 //   - the hour runs 00-23;
@@ -196,11 +198,11 @@ var mtaLocalTime = regexp.MustCompile(`(?i)^(\d{1,2})/(\d{1,2})/(\d{4}) (\d{1,2}
 //     (ErrOffsetWithSeconds). The tool handler that calls it fails as a whole
 //     in that case.
 //
-// Odd inputs follow the arithmetic of JavaScript's Date.UTC: years 0000-0099
-// mean 1900-1999, and out-of-range fields roll over ("13/45/2026 99:99:99 PM"
-// is 2027-02-14T16:40:39-05:00).
+// Odd dates in that format are not rejected: years 0000-0099 mean 1900-1999,
+// and out-of-range fields roll over ("13/45/2026 99:99:99 PM" is
+// 2027-02-14T16:40:39-05:00).
 func MtaLocalTimeToIso(text string) (iso string, ok bool, err error) {
-	m := mtaLocalTime.FindStringSubmatch(jsx.Trim(text))
+	m := mtaLocalTime.FindStringSubmatch(compat.Trim(text))
 	if m == nil {
 		return "", false, nil
 	}
@@ -214,7 +216,7 @@ func MtaLocalTimeToIso(text string) (iso string, ok bool, err error) {
 	if strings.ToUpper(m[7]) == "PM" {
 		hour += 12
 	}
-	// Date.UTC: a year from 0 to 99 is 1900 + year
+	// A year from 0 to 99 is 1900 + year
 	if year <= 99 {
 		year += 1900
 	}

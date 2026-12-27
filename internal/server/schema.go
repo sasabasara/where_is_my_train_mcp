@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // Tool arguments are validated here against the tool's published input schema:
@@ -50,16 +50,16 @@ type inputSchema struct {
 // JSON Schema keywords the validator implements and fails on any other, so a
 // schema change cannot silently go unchecked.
 func compileInputSchema(raw []byte) (*inputSchema, error) {
-	parsed, err := parseJS(raw)
+	parsed, err := parseJSON(raw)
 	if err != nil {
 		return nil, err
 	}
-	root, ok := parsed.(*jsx.Object)
+	root, ok := parsed.(*compat.Object)
 	if !ok {
 		return nil, fmt.Errorf("schema is not an object")
 	}
 	required := map[string]bool{}
-	var props *jsx.Object
+	var props *compat.Object
 	for _, key := range root.Keys() {
 		val, _ := root.Get(key)
 		switch key {
@@ -68,7 +68,7 @@ func compileInputSchema(raw []byte) (*inputSchema, error) {
 				return nil, fmt.Errorf(`schema type is %v, want "object"`, val)
 			}
 		case "properties":
-			if props, ok = val.(*jsx.Object); !ok {
+			if props, ok = val.(*compat.Object); !ok {
 				return nil, fmt.Errorf("properties is not an object")
 			}
 		case "required":
@@ -115,7 +115,7 @@ func compileInputSchema(raw []byte) (*inputSchema, error) {
 
 func compileProp(name string, def any) (propSchema, error) {
 	p := propSchema{name: name, maxLength: -1}
-	obj, ok := def.(*jsx.Object)
+	obj, ok := def.(*compat.Object)
 	if !ok {
 		return p, fmt.Errorf("not an object")
 	}
@@ -168,7 +168,7 @@ func compileProp(name string, def any) (propSchema, error) {
 				p.max = &n
 			}
 		case "items":
-			items, ok := val.(*jsx.Object)
+			items, ok := val.(*compat.Object)
 			if !ok || p.kind != kindStringArray || items.Len() != 1 {
 				return bad()
 			}
@@ -216,8 +216,8 @@ func (l *issueList) text() string {
 // validate checks args (the parsed "arguments" object) and returns the accepted
 // arguments: the schema's properties that are present, in schema order. When
 // the arguments are invalid it returns nil and the problems.
-func (s *inputSchema) validate(args *jsx.Object) (*jsx.Object, *issueList) {
-	out := jsx.NewObject()
+func (s *inputSchema) validate(args *compat.Object) (*compat.Object, *issueList) {
+	out := compat.NewObject()
 	issues := &issueList{}
 	for i := range s.props {
 		p := &s.props[i]
@@ -247,9 +247,9 @@ func (p *propSchema) check(val any, issues *issueList) {
 		s, ok := val.(string)
 		if !ok {
 			if p.enum != nil {
-				issues.add("Expected " + p.enumList() + ", received " + jsTypeName(val) + at)
+				issues.add("Expected " + p.enumList() + ", received " + valTypeName(val) + at)
 			} else {
-				issues.add("Expected string, received " + jsTypeName(val) + at)
+				issues.add("Expected string, received " + valTypeName(val) + at)
 			}
 			return
 		}
@@ -263,36 +263,36 @@ func (p *propSchema) check(val any, issues *issueList) {
 			issues.add("Invalid enum value. Expected " + p.enumList() + at)
 			return
 		}
-		if p.maxLength >= 0 && jsx.Len(s) > p.maxLength {
+		if p.maxLength >= 0 && compat.Len(s) > p.maxLength {
 			issues.add(fmt.Sprintf("String must contain at most %d character(s)%s", p.maxLength, at))
 		}
 	case kindNumber:
 		n, ok := val.(float64)
 		switch {
 		case !ok:
-			issues.add("Expected number, received " + jsTypeName(val) + at)
+			issues.add("Expected number, received " + valTypeName(val) + at)
 		case math.IsInf(n, 0) || math.IsNaN(n):
 			// A JSON number too large for a double is read as Infinity;
 			// nothing here can use it.
 			issues.add("Number must be finite" + at)
 		case p.min != nil && n < *p.min:
-			issues.add("Number must be greater than or equal to " + jsx.NumStr(*p.min) + at)
+			issues.add("Number must be greater than or equal to " + compat.NumStr(*p.min) + at)
 		case p.max != nil && n > *p.max:
-			issues.add("Number must be less than or equal to " + jsx.NumStr(*p.max) + at)
+			issues.add("Number must be less than or equal to " + compat.NumStr(*p.max) + at)
 		}
 	case kindBoolean:
 		if _, ok := val.(bool); !ok {
-			issues.add("Expected boolean, received " + jsTypeName(val) + at)
+			issues.add("Expected boolean, received " + valTypeName(val) + at)
 		}
 	case kindStringArray:
 		arr, ok := val.([]any)
 		if !ok {
-			issues.add("Expected array, received " + jsTypeName(val) + at)
+			issues.add("Expected array, received " + valTypeName(val) + at)
 			return
 		}
 		for i, item := range arr {
 			if _, ok := item.(string); !ok && issues.more() {
-				issues.kept = append(issues.kept, fmt.Sprintf("Expected string, received %s at %s[%d]", jsTypeName(item), p.name, i))
+				issues.kept = append(issues.kept, fmt.Sprintf("Expected string, received %s at %s[%d]", valTypeName(item), p.name, i))
 			}
 		}
 	}

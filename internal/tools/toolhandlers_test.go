@@ -9,8 +9,8 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/gtfsrt"
-	"whereismytrain/internal/jsx"
 	"whereismytrain/internal/stations"
 )
 
@@ -127,7 +127,7 @@ func TestServiceDisruptions(t *testing.T) {
 		}
 		equal(t, at(overview.Data, "descriptionsShortened"), true)
 		description, _ := at(twoFive, "description").(string)
-		if n := jsx.Len(description); n > 301 || n == 0 {
+		if n := compat.Len(description); n > 301 || n == 0 {
 			t.Errorf("shortened description has %d characters, want 1-301", n)
 		}
 		if !strings.HasSuffix(description, "…") {
@@ -138,8 +138,8 @@ func TestServiceDisruptions(t *testing.T) {
 		line := w.call("service_disruptions", obj{"line": "2"}).Data
 		equal(t, at(line, "descriptionsShortened"), false)
 		full, _ := at(line, "disruptions", 0, "description").(string)
-		if jsx.Len(full) <= 300 {
-			t.Errorf("full description has %d characters, want more than 300", jsx.Len(full))
+		if compat.Len(full) <= 300 {
+			t.Errorf("full description has %d characters, want more than 300", compat.Len(full))
 		}
 	})
 

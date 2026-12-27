@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // The typed structs must find every field the tools read, under the feed's own
@@ -30,7 +30,7 @@ func (r *typedReader) same(where string, got Value, object map[string]any, key s
 	if !present {
 		return
 	}
-	if gotJSON, wantJSON := jsx.MustMarshal(got), jsx.MustMarshal(want); string(gotJSON) != string(wantJSON) {
+	if gotJSON, wantJSON := compat.MustMarshal(got), compat.MustMarshal(want); string(gotJSON) != string(wantJSON) {
 		r.t.Errorf("%s.%s = %s, want %s", where, key, gotJSON, wantJSON)
 	}
 }

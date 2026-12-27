@@ -15,8 +15,8 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/gtfsrt"
-	"whereismytrain/internal/jsx"
 )
 
 // Decode parity with the reference server.
@@ -51,7 +51,7 @@ func camelCase(name string) string {
 //   - then the fields that are set, in field-number order
 //   - enums are their names, or the number when the schema has no name for it
 //   - 64-bit integers are decimal strings
-func toObject(m protoreflect.Message) *jsx.Object {
+func toObject(m protoreflect.Message) *compat.Object {
 	type field struct {
 		fd  protoreflect.FieldDescriptor
 		key string
@@ -73,7 +73,7 @@ func toObject(m protoreflect.Message) *jsx.Object {
 	})
 	slices.SortStableFunc(fields, func(a, b field) int { return int(a.fd.Number()) - int(b.fd.Number()) })
 
-	object := jsx.NewObject()
+	object := compat.NewObject()
 	for _, f := range fields {
 		if f.fd.IsList() {
 			list := m.Get(f.fd).List()
@@ -108,10 +108,10 @@ func toValue(fd protoreflect.FieldDescriptor, v protoreflect.Value) any {
 	case protoreflect.FloatKind, protoreflect.DoubleKind:
 		f := v.Float()
 		if math.IsNaN(f) || math.IsInf(f, 0) {
-			return nil // JSON.stringify
+			return nil // JSON has no NaN and no infinity: null
 		}
 		if f == 0 {
-			return 0 // JSON.stringify(-0) is "0"
+			return 0 // -0 is written as 0
 		}
 		return f
 	case protoreflect.BytesKind:
@@ -137,14 +137,14 @@ func parityFeeds(t *testing.T, set string) []string {
 
 // goDump is the Go side of a parity dump: the header, then every entity.
 func goDump(feed *gtfsrt.FeedMessage) []string {
-	dump := []string{string(jsx.MustMarshal(toObject(feed.Header.ProtoReflect())))}
+	dump := []string{string(compat.MustMarshal(toObject(feed.Header.ProtoReflect())))}
 	for _, e := range feed.Entity {
-		dump = append(dump, string(jsx.MustMarshal(toObject(e.ProtoReflect()))))
+		dump = append(dump, string(compat.MustMarshal(toObject(e.ProtoReflect()))))
 	}
 	return dump
 }
 
-func protobufjsDump(t *testing.T, set, name string) []string {
+func referenceDump(t *testing.T, set, name string) []string {
 	t.Helper()
 	return strings.Split(strings.TrimSuffix(string(readGzip(t, "parity", set+"--"+name+".jsonl.gz")), "\n"), "\n")
 }
@@ -167,7 +167,7 @@ func TestDecodeParity(t *testing.T) {
 		for _, name := range names {
 			t.Run(set.name+"/"+name, func(t *testing.T) {
 				feed := decodeFeed(t, readGzip(t, set.name, name+".pb.gz"))
-				got, want := goDump(feed), protobufjsDump(t, set.name, name)
+				got, want := goDump(feed), referenceDump(t, set.name, name)
 				if len(got) != len(want) {
 					t.Fatalf("%d entities, protobufjs decoded %d", len(got)-1, len(want)-1)
 				}
@@ -193,18 +193,18 @@ func TestDecodeRejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	protobufjs := map[string]string{}
+	rejections := map[string]string{}
 	for _, line := range strings.Split(strings.TrimSuffix(string(list), "\n"), "\n") {
 		name, message, _ := strings.Cut(line, "\t")
-		protobufjs[name] = message
+		rejections[name] = message
 	}
 	names := parityFeeds(t, "rejected")
-	if len(names) != 11 || len(protobufjs) != len(names) {
-		t.Errorf("%d rejected feeds, %d in rejected.txt, want 11 of each", len(names), len(protobufjs))
+	if len(names) != 11 || len(rejections) != len(names) {
+		t.Errorf("%d rejected feeds, %d in rejected.txt, want 11 of each", len(names), len(rejections))
 	}
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
-			message, ok := protobufjs[name]
+			message, ok := rejections[name]
 			if !ok {
 				t.Fatal("not in rejected.txt: protobufjs was not seen to reject it")
 			}
@@ -223,8 +223,8 @@ func TestDecodeRejected(t *testing.T) {
 func TestDecodeKnownDifferences(t *testing.T) {
 	cases := []struct {
 		name string
-		// goEntity and protobufjsEntity are the one entity as each side reads it.
-		goEntity, protobufjsEntity string
+		// goEntity and referenceEntity are the one entity as each side reads it.
+		goEntity, referenceEntity string
 	}{
 		// A non-repeated message field sent twice: Go merges the two as the
 		// protobuf encoding rules say, protobufjs keeps only the last.
@@ -243,7 +243,7 @@ func TestDecodeKnownDifferences(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			got := goDump(decodeFeed(t, readGzip(t, "divergent", c.name+".pb.gz")))
-			want := protobufjsDump(t, "divergent", c.name)
+			want := referenceDump(t, "divergent", c.name)
 			if len(got) != 2 || len(want) != 2 {
 				t.Fatalf("%d and %d lines, want a header and one entity", len(got), len(want))
 			}
@@ -253,8 +253,8 @@ func TestDecodeKnownDifferences(t *testing.T) {
 			if got[1] != c.goEntity {
 				t.Errorf("Go reads\n  %s\nwant\n  %s", got[1], c.goEntity)
 			}
-			if want[1] != c.protobufjsEntity {
-				t.Errorf("protobufjs read\n  %s\nwant\n  %s", want[1], c.protobufjsEntity)
+			if want[1] != c.referenceEntity {
+				t.Errorf("protobufjs read\n  %s\nwant\n  %s", want[1], c.referenceEntity)
 			}
 		})
 	}
@@ -269,7 +269,7 @@ func TestPresenceInGeneratedStructs(t *testing.T) {
 			t.Error("header timestamp 0 should be set")
 		}
 		if got := headerTime(feed.Header); got != 0 {
-			t.Errorf("headerTime = %v, want 0 (Number(\"0\") * 1000), not NaN", got)
+			t.Errorf("headerTime = %v, want 0, not NaN", got)
 		}
 		e := feed.Entity[0]
 		if e.IsDeleted == nil || *e.IsDeleted {

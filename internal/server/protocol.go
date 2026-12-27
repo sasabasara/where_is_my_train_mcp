@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // protocol.json holds the answers to tools/list, prompts/list and
@@ -121,14 +121,14 @@ func loadProtocol(data []byte) (*protocolDef, error) {
 // additionalProperties: false, for compatibility with version 1.x, so those
 // restrictions are dropped here; types, required members and enums are checked.
 func compileOutputSchema(raw []byte) (*jsonschema.Resolved, error) {
-	parsed, err := parseJS(raw)
+	parsed, err := parseJSON(raw)
 	if err != nil {
 		return nil, err
 	}
 	var relax func(v any)
 	relax = func(v any) {
 		switch t := v.(type) {
-		case *jsx.Object:
+		case *compat.Object:
 			if extra, ok := t.Get("additionalProperties"); ok && extra == false {
 				t.Delete("additionalProperties")
 			}
@@ -144,7 +144,7 @@ func compileOutputSchema(raw []byte) (*jsonschema.Resolved, error) {
 	}
 	relax(parsed)
 	var schema jsonschema.Schema
-	if err := json.Unmarshal(jsStringify(parsed), &schema); err != nil {
+	if err := json.Unmarshal(valJSON(parsed), &schema); err != nil {
 		return nil, err
 	}
 	return schema.Resolve(nil)

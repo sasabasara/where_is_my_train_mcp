@@ -37,6 +37,12 @@
 //
 // Log lines are written while the lock is held, so that they appear in the
 // order in which things happened.
+//
+// # Conversions
+//
+// How a leaf of a JSON feed is tested, compared and converted (Value) follows
+// JavaScript's rules, because the recorded reference answers came from a server
+// written in TypeScript.
 package feeds
 
 import (
@@ -55,9 +61,9 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
 	"whereismytrain/internal/gtfsrt"
-	"whereismytrain/internal/jsx"
 )
 
 // mtaFeeds are the feeds and their URLs. The order is the order of the merged
@@ -151,7 +157,7 @@ type lineKey struct {
 
 // lineCounts is the number of trips per line that are neither canceled nor
 // already finished, in first-seen order.
-type lineCounts = jsx.OMap[lineKey, int]
+type lineCounts = compat.OMap[lineKey, int]
 
 // refresh is one run of fetchAllFeeds that every waiting caller shares.
 type refresh struct {
@@ -178,7 +184,7 @@ type Service struct {
 	inFlight       *refresh
 	// Accepted snapshots remain separate from suspicious candidates until recovery or expiry.
 	lastGoodFeeds map[string]*feed
-	protections   *jsx.OMap[string, *protection]
+	protections   *compat.OMap[string, *protection]
 	feedErrors    map[string]bool
 	revisions     map[string]int
 	// drops counts the suspicious drops seen. The poller reads it to notice
@@ -205,7 +211,7 @@ func New(e *env.Env) *Service {
 		ctx:           ctx,
 		cancel:        cancel,
 		lastGoodFeeds: map[string]*feed{},
-		protections:   jsx.NewOMap[string, *protection](),
+		protections:   compat.NewOMap[string, *protection](),
 		feedErrors:    map[string]bool{},
 		revisions:     map[string]int{},
 	}
@@ -335,7 +341,7 @@ func sourceTime(f *feed) float64 {
 func tripKey(entity *gtfsrt.FeedEntity) string {
 	trip := entity.GetTripUpdate().GetTrip()
 	if trip.GetTripId() != "" {
-		return string(jsx.MustMarshal([]any{
+		return string(compat.MustMarshal([]any{
 			stringOrNull(trip.RouteId), trip.GetTripId(), stringOrNull(trip.StartDate), stringOrNull(trip.StartTime),
 		}))
 	}
@@ -372,7 +378,7 @@ func stopIs(stop *gtfsrt.TripUpdate_StopTimeUpdate, relationship gtfsrt.TripUpda
 }
 
 func tripCounts(f *feed, now float64) *lineCounts {
-	counts := jsx.NewOMap[lineKey, int]()
+	counts := compat.NewOMap[lineKey, int]()
 	seen := map[string]bool{}
 	for _, entity := range f.entity {
 		update := entity.GetTripUpdate()
@@ -529,7 +535,7 @@ func applyWithdrawals(previous, incoming *feed) *feed {
 // logProtection writes {"event":"feed_<event>","feed":<feed>, ...details} with
 // the details in the given order (key, value, key, value, ...).
 func (s *Service) logProtection(event, feed string, details ...any) {
-	line := jsx.NewObject().Set("event", "feed_"+event).Set("feed", feed)
+	line := compat.NewObject().Set("event", "feed_"+event).Set("feed", feed)
 	for i := 0; i+1 < len(details); i += 2 {
 		line.Set(details[i].(string), details[i+1])
 	}
@@ -539,8 +545,8 @@ func (s *Service) logProtection(event, feed string, details ...any) {
 // countsObject is the counts as a JSON object: integer-like line names first in
 // ascending order, then the others in first-seen order. Trips without route_id
 // are under "undefined", the key the recorded log events have for them.
-func countsObject(counts *lineCounts) *jsx.Object {
-	object := jsx.NewObject()
+func countsObject(counts *lineCounts) *compat.Object {
+	object := compat.NewObject()
 	counts.Each(func(line lineKey, n int) {
 		if line.set {
 			object.Set(line.id, n)

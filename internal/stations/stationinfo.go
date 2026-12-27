@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // MTA Subway Stations (data.ny.gov). One row per GTFS parent station; gtfs_stop_id matches
@@ -52,14 +52,14 @@ var adaLevels = map[string]string{"0": AccessibilityNone, "1": AccessibilityFull
 // of 2026-10).
 func text(value any) (string, bool) {
 	s, ok := value.(string)
-	if ok && jsx.Trim(s) != "" && s != "NaN" {
+	if ok && compat.Trim(s) != "" && s != "NaN" {
 		return s, true
 	}
 	return "", false
 }
 
 // typeError reports a row or a row list that does not have the expected shape.
-// Its text is what JavaScript says when such a value is used.
+// Its text is the one version 1.x of this server gave for such a value.
 type typeError string
 
 func (e typeError) Error() string { return string(e) }
@@ -68,20 +68,19 @@ func (e typeError) Error() string { return string(e) }
 // properties.
 //
 // The dataset holds strings. Anything else in the stop ID, complex ID, name and
-// borough is converted to text (JavaScript's String(value)), and null or missing
-// is "".
+// borough is converted to text (valString), and null or missing is "".
 func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 	str := func(key string) string {
 		value, ok := get(key)
-		if !ok || jsValue(value) == nil {
+		if !ok || plainValue(value) == nil {
 			return ""
 		}
-		return jsString(value)
+		return valString(value)
 	}
 
 	// Separated by spaces; empty items are dropped
 	routes := []string{}
-	if value, ok := get("daytime_routes"); ok && jsValue(value) != nil {
+	if value, ok := get("daytime_routes"); ok && plainValue(value) != nil {
 		list, isString := value.(string)
 		if !isString {
 			return nil, typeError("(row.daytime_routes ?? \"\").split is not a function")
@@ -107,7 +106,7 @@ func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 	// Accessibility is "none" for a missing or unknown ada value
 	adaKey := "undefined"
 	if value, ok := get("ada"); ok {
-		adaKey = jsString(value)
+		adaKey = valString(value)
 	}
 	accessibility, ok := adaLevels[adaKey]
 	if !ok {
@@ -133,8 +132,8 @@ func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 		SouthLabel:         southLabel,
 		Accessibility:      accessibility,
 		AccessibilityNotes: notes,
-		Lat:                jsNumber(lat, hasLat),
-		Lon:                jsNumber(lon, hasLon),
+		Lat:                valNumber(lat, hasLat),
+		Lon:                valNumber(lon, hasLon),
 	}, nil
 }
 
@@ -158,12 +157,12 @@ func (s *Service) SetStations(rows []map[string]any) error {
 func (s *Service) setStations(rows []any) error {
 	var stations []*StationInfo
 	for _, row := range rows {
-		if jsValue(row) == nil {
+		if plainValue(row) == nil {
 			return typeError("Cannot read properties of null (reading 'gtfs_stop_id')")
 		}
-		get := func(key string) (any, bool) { return jsProperty(row, key) }
+		get := func(key string) (any, bool) { return valProperty(row, key) }
 		// Rows without a gtfs_stop_id are skipped
-		if id, _ := get("gtfs_stop_id"); !jsTruthy(id) {
+		if id, _ := get("gtfs_stop_id"); !valTruthy(id) {
 			continue
 		}
 		station, err := toStationInfo(get)
@@ -198,7 +197,7 @@ func (s *Service) setStationsValue(rows any, present bool) error {
 		switch {
 		case !present:
 			return typeError("Cannot read properties of undefined (reading 'filter')")
-		case jsValue(rows) == nil:
+		case plainValue(rows) == nil:
 			return typeError("Cannot read properties of null (reading 'filter')")
 		}
 		return typeError("rows.filter is not a function")
@@ -224,10 +223,10 @@ func (s *Service) readCache() any {
 // else from the stale cache file.
 func (s *Service) loadStationInfo(ctx context.Context) error {
 	cached := s.readCache()
-	if jsTruthy(cached) {
-		fetchedAt := jsNumber(jsProperty(cached, "fetchedAt"))
+	if valTruthy(cached) {
+		fetchedAt := valNumber(valProperty(cached, "fetchedAt"))
 		if float64(s.env.NowMs())-fetchedAt < stationsCacheTTLMs {
-			if err := s.setStationsValue(jsProperty(cached, "rows")); err != nil {
+			if err := s.setStationsValue(valProperty(cached, "rows")); err != nil {
 				return err
 			}
 			s.setInfoLoadedAt(fetchedAt)
@@ -238,8 +237,8 @@ func (s *Service) loadStationInfo(ctx context.Context) error {
 	if err := s.fetchStations(ctx); err != nil {
 		s.env.Log.ErrLine("Failed to fetch MTA stations list: " + err.Error())
 		// Stale cache beats nothing; with neither, callers fall back to plain GTFS behaviour
-		if jsTruthy(cached) {
-			if err := s.setStationsValue(jsProperty(cached, "rows")); err != nil {
+		if valTruthy(cached) {
+			if err := s.setStationsValue(valProperty(cached, "rows")); err != nil {
 				return err
 			}
 		}
@@ -306,7 +305,7 @@ func (s *Service) fetchStations(ctx context.Context) error {
 	if err := os.MkdirAll(filepath.Dir(file), 0o777); err != nil {
 		return err
 	}
-	cache := jsx.NewObject().Set("fetchedAt", float64(loadedAt)).Set("rows", rows)
+	cache := compat.NewObject().Set("fetchedAt", float64(loadedAt)).Set("rows", rows)
 	return os.WriteFile(file, stringifyJSON(cache), 0o666)
 }
 
@@ -398,7 +397,7 @@ func (s *Service) GetComplexRoutes(stopID string) []string {
 	for _, station := range s.GetComplexStations(stopID) {
 		routes = append(routes, station.Routes...)
 	}
-	return SortRoutes(jsx.Unique(routes))
+	return SortRoutes(compat.Unique(routes))
 }
 
 // SortRoutes returns a sorted copy with the numbered lines first, then in
@@ -428,7 +427,7 @@ func RouteMatchesLine(routeID, line string) bool {
 	if routeID == "" {
 		return false
 	}
-	l := ToUpperCase(jsx.Trim(line))
+	l := ToUpperCase(compat.Trim(line))
 	r := ToUpperCase(routeID)
 	if r == l || r == l+"X" {
 		return true
@@ -448,7 +447,7 @@ var reExpressRoute = regexp.MustCompile(`^([0-9A-Z])X$`)
 // FS, H) are all "S", SI is "SIR", and the express variants 6X, 7X and FX are
 // their line with express true.
 func RiderLine(routeID string) (line string, express bool) {
-	r := ToUpperCase(jsx.Trim(routeID))
+	r := ToUpperCase(compat.Trim(routeID))
 	if r == "GS" || r == "FS" || r == "H" {
 		return "S", false
 	}
@@ -468,13 +467,13 @@ func RiderLines(routeIDs []string) []string {
 	for i, id := range routeIDs {
 		lines[i], _ = RiderLine(id)
 	}
-	return SortRoutes(jsx.Unique(lines))
+	return SortRoutes(compat.Unique(lines))
 }
 
 // StationServesLine reports whether a station's daytime routes include the line
 // (the dataset uses "S" for shuttles and "SIR").
 func StationServesLine(station *StationInfo, line string) bool {
-	l := strings.TrimSuffix(ToUpperCase(jsx.Trim(line)), "X")
+	l := strings.TrimSuffix(ToUpperCase(compat.Trim(line)), "X")
 	normalized := l
 	if l == "SI" {
 		normalized = "SIR"
@@ -522,20 +521,20 @@ func (d *stationSnapshot) directionLabel(stopID string) (string, bool) {
 }
 
 var (
-	reDirectionLead = regexp.MustCompile(`^((to|towards?|the)[` + jsx.Space + `]+)+`)
+	reDirectionLead = regexp.MustCompile(`^((to|towards?|the)[` + compat.Space + `]+)+`)
 	reInOutbound    = regexp.MustCompile(`^(in|out)bound$`)
-	reBoundSuffix   = regexp.MustCompile(`[` + jsx.Space + `\-]*bound$`)
+	reBoundSuffix   = regexp.MustCompile(`[` + compat.Space + `\-]*bound$`)
 )
 
 // NormalizeDirection reduces a rider's direction to its key words.
 // "Manhattan-bound", "to the Bronx", "northbound" → "manhattan", "bronx",
 // "north". "Inbound"/"outbound" are MTA platform labels and stay as they are.
 func NormalizeDirection(requested string) string {
-	q := replaceFirst(reDirectionLead, ToLowerCase(jsx.Trim(requested)), "")
+	q := replaceFirst(reDirectionLead, ToLowerCase(compat.Trim(requested)), "")
 	if !reInOutbound.MatchString(q) {
 		q = replaceFirst(reBoundSuffix, q, "")
 	}
-	return jsx.Trim(q)
+	return compat.Trim(q)
 }
 
 // replaceFirst replaces only the first match of re.

@@ -313,7 +313,7 @@ func TestFetchEquipmentList(t *testing.T) {
 		}
 	})
 
-	run("concurrent callers each make their own request, as in the TypeScript", func(t *testing.T, h *harness) {
+	run("concurrent callers each make their own request, as in the reference server", func(t *testing.T, h *harness) {
 		h.mta.answer(respondJSON(row))
 		h.mta.delay(100 * time.Millisecond)
 		var wg sync.WaitGroup

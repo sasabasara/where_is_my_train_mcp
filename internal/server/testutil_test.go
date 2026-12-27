@@ -278,7 +278,7 @@ func (ts *testServer) post(t *testing.T, body string, extraHeaders ...string) *h
 	return ts.do(t, httpRequest{Method: "POST", Path: "/mcp", Headers: headers, Body: []byte(body)})
 }
 
-// ---- what the reference server answered (testdata/ts-protocol, see exchange_test.go) ----
+// ---- what the reference server answered (testdata/protocol-exchanges, see exchange_test.go) ----
 
 type exchange struct {
 	Name    string `json:"name"`
@@ -348,7 +348,7 @@ func (e *exchange) request(t *testing.T) httpRequest {
 func (e *exchange) responseJSON(t *testing.T) any {
 	t.Helper()
 	if e.Response.Body == nil {
-		t.Fatalf("%s: the TypeScript answer is not JSON", e.Name)
+		t.Fatalf("%s: the recorded answer is not JSON", e.Name)
 	}
 	var v any
 	if err := json.Unmarshal(e.Response.Body, &v); err != nil {
@@ -359,9 +359,9 @@ func (e *exchange) responseJSON(t *testing.T) any {
 
 func loadExchanges(t *testing.T) map[string]*exchange {
 	t.Helper()
-	files, err := filepath.Glob(filepath.Join("testdata", "ts-protocol", "*.json"))
+	files, err := filepath.Glob(filepath.Join("testdata", "protocol-exchanges", "*.json"))
 	if err != nil || len(files) == 0 {
-		t.Fatalf("no recorded exchanges in testdata/ts-protocol (%v)", err)
+		t.Fatalf("no recorded exchanges in testdata/protocol-exchanges (%v)", err)
 	}
 	out := map[string]*exchange{}
 	for _, file := range files {

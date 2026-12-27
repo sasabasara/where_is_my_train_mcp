@@ -491,7 +491,7 @@ func TestThrowingHandlers(t *testing.T) {
 		}
 	})
 	if len(report.Mismatches) != 1 || report.Mismatches[0].Step != threw || report.Mismatches[0].Kind != "no-error" ||
-		!strings.Contains(report.Mismatches[0].Detail, `the TypeScript handler threw "GTFS data loading failed"`) {
+		!strings.Contains(report.Mismatches[0].Detail, `the reference handler threw "GTFS data loading failed"`) {
 		report.Write(t)
 		t.Errorf("want exactly one no-error mismatch at step %d", threw)
 	}

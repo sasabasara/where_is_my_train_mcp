@@ -17,9 +17,9 @@ import (
 	"slices"
 	"strings"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
 	"whereismytrain/internal/feeds"
-	"whereismytrain/internal/jsx"
 	"whereismytrain/internal/stations"
 )
 
@@ -71,7 +71,7 @@ var categoryByPriority = map[float64]string{
 }
 
 // TypeError reports a feed value that is not a string where text is needed. Its
-// text is what JavaScript says when a string method is called on such a value.
+// text is the one version 1.x of this server gave for such a value.
 type TypeError string
 
 func (e TypeError) Error() string { return string(e) }
@@ -215,7 +215,7 @@ func uniqueValues(values []feeds.Value) []feeds.Value {
 	out := make([]feeds.Value, 0, len(values))
 	seen := map[feeds.Value]bool{}
 	for _, v := range values {
-		if _, isObject := v.JS().(json.RawMessage); !isObject {
+		if _, isObject := v.Any().(json.RawMessage); !isObject {
 			if seen[v] {
 				continue
 			}
@@ -284,7 +284,7 @@ func ParseAlert(entity *feeds.AlertEntity, now float64) (*SubwayAlert, error) {
 
 	var alertType any
 	if !mercury.AlertType.Nullish() {
-		alertType = mercury.AlertType.JS()
+		alertType = mercury.AlertType.Any()
 	}
 
 	severity, ok := severityByPriority[priority]
@@ -370,7 +370,7 @@ var reSplitAlertID = regexp.MustCompile(`^(lmm:alert:\d+):\d+$`)
 // The alerts passed in are not modified. It fails with a TypeError for an alert
 // whose ID is not a string.
 func MergeSplitAlerts(alerts []*SubwayAlert) ([]*SubwayAlert, error) {
-	merged := jsx.NewOMap[string, *SubwayAlert]()
+	merged := compat.NewOMap[string, *SubwayAlert]()
 	for _, alert := range alerts {
 		id, ok := alert.ID.Str()
 		if !ok {
@@ -416,7 +416,7 @@ func (s *Service) GetSubwayAlerts(ctx context.Context, filters AlertFilters) ([]
 
 // filterAlerts parses, merges, filters and sorts the alerts of a feed.
 func filterAlerts(feed *feeds.AlertFeed, now float64, filters AlertFilters) ([]*SubwayAlert, error) {
-	line := jsx.Trim(filters.Line)
+	line := compat.Trim(filters.Line)
 
 	parsed := make([]*SubwayAlert, 0, len(feed.Entity))
 	for i := range feed.Entity {

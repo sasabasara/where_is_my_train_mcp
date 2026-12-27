@@ -105,7 +105,7 @@ func TestFetchSingleFeed(t *testing.T) {
 		})
 	}
 
-	inBubble(t, "the request is the TypeScript's: GET, the encoded path, one header", func(t *testing.T, h *harness) {
+	inBubble(t, "the request is the reference server's: GET, the encoded path, one header", func(t *testing.T, h *harness) {
 		h.fetch()
 		if len(h.mta.seen) != 8 {
 			t.Fatalf("%d requests, want 8", len(h.mta.seen))

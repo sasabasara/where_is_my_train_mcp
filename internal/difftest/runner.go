@@ -362,7 +362,7 @@ func Run(t testing.TB, lib *Library, c *Case, h *Harness, newCaller func() tools
 		if compareFetches {
 			if d := multisetDiff(wantFetched, gotFetched); d != "" {
 				add(Mismatch{Step: windowStart, Kind: "fetch",
-					Detail: fmt.Sprintf("upstream requests during steps %d-%d differ (key: TypeScript/Go): %s", windowStart, end, d)})
+					Detail: fmt.Sprintf("upstream requests during steps %d-%d differ (key: reference/Go): %s", windowStart, end, d)})
 			}
 		}
 		wantFetched, gotFetched = nil, nil
@@ -458,7 +458,7 @@ func Run(t testing.TB, lib *Library, c *Case, h *Harness, newCaller func() tools
 			// compared or not: both spoil the steps that follow.
 			mismatchesBefore := len(r.Mismatches)
 			if after := h.NowMs(); after != before {
-				mismatch("clock", fmt.Sprintf("the clock moved %d ms during the call: a handler must not wait on time (the TypeScript handlers never do)", after-before))
+				mismatch("clock", fmt.Sprintf("the clock moved %d ms during the call: a handler must not wait on time (the reference handlers never do)", after-before))
 				h.SetClock(time.UnixMilli(before))
 			}
 			checkUpstream(i, step)
@@ -470,7 +470,7 @@ func Run(t testing.TB, lib *Library, c *Case, h *Harness, newCaller func() tools
 			case panicked != "":
 				mismatch("panic", panicked)
 			case exp.Threw != nil && err == nil:
-				mismatch("no-error", fmt.Sprintf("the TypeScript handler threw %q, so Call must return an error; it returned isError=%v text %s",
+				mismatch("no-error", fmt.Sprintf("the reference handler threw %q, so Call must return an error; it returned isError=%v text %s",
 					*exp.Threw, res.IsError, strconv.Quote(clip(res.Text, diffValueLimit))))
 			case exp.Threw != nil:
 				// Both failed. The messages are not compared: the MCP layer replaces them.
@@ -619,7 +619,7 @@ func compareLogs(want []ExpectedLog, got []LogLine, opt Options) (diff string, i
 		case i >= len(gotEvents):
 			diff = fmt.Sprintf("feed event %d of %d is missing: want %s", i+1, len(wantEvents), compactJSON(wantEvents[i]))
 		case i >= len(wantEvents):
-			diff = fmt.Sprintf("unexpected feed event %d (TypeScript logged %d): got %s", i+1, len(wantEvents), compactJSON(gotEvents[i]))
+			diff = fmt.Sprintf("unexpected feed event %d (reference logged %d): got %s", i+1, len(wantEvents), compactJSON(gotEvents[i]))
 		case !reflect.DeepEqual(wantEvents[i], gotEvents[i]):
 			diff = fmt.Sprintf("feed event %d: want %s, got %s", i+1, compactJSON(wantEvents[i]), compactJSON(gotEvents[i]))
 		}
@@ -628,7 +628,7 @@ func compareLogs(want []ExpectedLog, got []LogLine, opt Options) (diff string, i
 		}
 	}
 	if !reflect.DeepEqual(wantOther, gotOther) || opt.Verbose {
-		info = append(info, describeLines("TypeScript", wantOther)...)
+		info = append(info, describeLines("reference", wantOther)...)
 		info = append(info, describeLines("Go", gotOther)...)
 		if opt.Verbose {
 			for _, event := range gotEvents {

@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 )
 
 // requestEvent is the "wide event": one JSON line per HTTP request. The fields
@@ -63,24 +63,24 @@ func emptyRequestBody() requestBody {
 // is missing or null is logged as null; so is an empty method or name.
 func describeRequestBody(body any) requestBody {
 	rb := emptyRequestBody()
-	if method := jsGet(body, "method"); jsTruthy(method) {
-		rb.mcpMethod = jsStringify(method)
+	if method := valGet(body, "method"); valTruthy(method) {
+		rb.mcpMethod = valJSON(method)
 		if s, ok := method.(string); ok {
 			rb.method = s
 		}
 	}
-	if id := jsGet(body, "id"); !jsNullish(id) {
-		rb.mcpID = jsStringify(id)
+	if id := valGet(body, "id"); !valNullish(id) {
+		rb.mcpID = valJSON(id)
 		rb.hasID = true
 		rb.id = rb.mcpID
 	}
-	params := jsGet(body, "params")
-	name := jsGet(params, "name")
-	if jsTruthy(name) {
-		rb.toolName = jsStringify(name)
+	params := valGet(body, "params")
+	name := valGet(params, "name")
+	if valTruthy(name) {
+		rb.toolName = valJSON(name)
 	}
-	if safe := redactToolArgs(name, jsGet(params, "arguments")); safe != nil {
-		rb.toolArgs = jsStringify(safe)
+	if safe := redactToolArgs(name, valGet(params, "arguments")); safe != nil {
+		rb.toolArgs = valJSON(safe)
 	}
 	return rb
 }
@@ -146,17 +146,17 @@ func (r *responseRecorder) Flush() {
 // Messages are generic on purpose: results can contain user input.
 func (r *responseRecorder) outcome() (isError bool, errorCode json.RawMessage, errorMessage *string) {
 	errorCode = jsonNull
-	body, err := parseJS(r.body)
+	body, err := parseJSON(r.body)
 	if err != nil {
 		return false, errorCode, nil // empty, a stream, or too large to keep
 	}
-	rpcError := jsGet(body, "error")
-	toolFailed := jsGet(jsGet(body, "result"), "isError") == true
-	if code := jsGet(rpcError, "code"); !jsNullish(code) {
-		errorCode = jsStringify(code)
+	rpcError := valGet(body, "error")
+	toolFailed := valGet(valGet(body, "result"), "isError") == true
+	if code := valGet(rpcError, "code"); !valNullish(code) {
+		errorCode = valJSON(code)
 	}
 	switch {
-	case jsTruthy(rpcError):
+	case valTruthy(rpcError):
 		msg := "JSON-RPC request failed"
 		return true, errorCode, &msg
 	case toolFailed:
@@ -181,7 +181,7 @@ func sessionIDPrefix(h http.Header) *string {
 	if len(values) == 0 {
 		return nil
 	}
-	prefix := jsx.Slice(strings.Join(values, ", "), 0, 8)
+	prefix := compat.Slice(strings.Join(values, ", "), 0, 8)
 	if prefix == "" {
 		return nil
 	}

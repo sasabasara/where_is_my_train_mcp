@@ -15,7 +15,7 @@ const pingBody = `{"jsonrpc":"2.0","id":1,"method":"ping"}`
 // The headers and the 429 are those of the reference server (see
 // exchange_test.go): recorded from requests 1, 100 and 101 of one client within
 // a minute.
-func TestRateLimitHeadersMatchTypeScript(t *testing.T) {
+func TestRateLimitHeadersMatchReference(t *testing.T) {
 	first := loadExchange(t, "rate-limit-request-1")
 	last := loadExchange(t, "rate-limit-request-100")
 	over := loadExchange(t, "rate-limit-request-101")
@@ -34,7 +34,7 @@ func TestRateLimitHeadersMatchTypeScript(t *testing.T) {
 		if i == 1 || i == 100 {
 			for _, name := range []string{"RateLimit", "RateLimit-Policy"} {
 				if got, sent := resp.Header.Get(name), want.Response.Headers[strings.ToLower(name)]; got != sent || sent == "" {
-					t.Errorf("request %d: %s = %q, TypeScript sent %q", i, name, got, sent)
+					t.Errorf("request %d: %s = %q, the reference server sent %q", i, name, got, sent)
 				}
 			}
 			if resp.Header.Get("Retry-After") != "" {
@@ -67,19 +67,19 @@ func TestRateLimitHeadersMatchTypeScript(t *testing.T) {
 		t.Fatalf("request 101: %d %s", resp.Status, resp.Body)
 	}
 	if d := diffJSON("", over.responseJSON(t), resp.JSON(t)); d != nil {
-		t.Errorf("429 body differs from the TypeScript server's:\n%s", strings.Join(d, "\n"))
+		t.Errorf("429 body differs from the reference server's:\n%s", strings.Join(d, "\n"))
 	}
 	for _, name := range []string{"ratelimit", "ratelimit-policy", "retry-after", "content-type",
 		"access-control-allow-origin", "access-control-allow-methods", "access-control-allow-headers", "access-control-expose-headers"} {
 		if got, want := resp.Header.Get(name), over.Response.Headers[name]; got != want || want == "" {
-			t.Errorf("429 %s = %q, TypeScript sent %q", name, got, want)
+			t.Errorf("429 %s = %q, the reference server sent %q", name, got, want)
 		}
 	}
 	// The request was not handled, and its body not read: the event has no
 	// MCP method. The path is the request's; the recorded event has "/", the
 	// path relative to /mcp.
 	if !strings.Contains(*over.Log.Event, `"path":"/"`) {
-		t.Fatalf("the TypeScript event is not what this test assumes: %s", *over.Log.Event)
+		t.Fatalf("the recorded event is not what this test assumes: %s", *over.Log.Event)
 	}
 	got := normalizeEvent(eventLine(t, ts))
 	want := expectedEvent(t, *over.Log.Event, `{"path":"/mcp","mcpMethod":null,"mcpId":null}`)
@@ -135,7 +135,7 @@ func TestRateLimitCoversOnlyMCP(t *testing.T) {
 func TestRateLimitComesBeforeTheBody(t *testing.T) {
 	recorded := loadExchange(t, "rate-limit-invalid-json")
 	if recorded.Response.Status != 400 {
-		t.Fatalf("the TypeScript server answered %d", recorded.Response.Status)
+		t.Fatalf("the reference server answered %d", recorded.Response.Status)
 	}
 	ts := newTestServer(t)
 	for i := 1; i <= 100; i++ {

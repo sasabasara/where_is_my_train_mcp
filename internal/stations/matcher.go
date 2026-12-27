@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 var majorHubs = map[string]bool{
@@ -38,7 +38,7 @@ var ordinalWords = map[string]string{
 }
 
 // The replacements of NormalizeStationName, in order. \b and \d are ASCII;
-// whitespace is "[" + jsx.Space + "]", which is more than Go's \s.
+// whitespace is "[" + compat.Space + "]", which is more than Go's \s.
 var (
 	rePunctuation  = regexp.MustCompile(`[.'’]`)
 	reOrdinalWords = regexp.MustCompile(`\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b`)
@@ -48,7 +48,7 @@ var (
 	reLeadingE     = regexp.MustCompile(`^e\b`)
 	reDashSlash    = regexp.MustCompile(`[\-/]`)
 	reParens       = regexp.MustCompile(`[()]`)
-	reSpaces       = regexp.MustCompile(`[` + jsx.Space + `]+`)
+	reSpaces       = regexp.MustCompile(`[` + compat.Space + `]+`)
 
 	abbreviations = []struct {
 		re   *regexp.Regexp
@@ -74,7 +74,7 @@ var (
 // Periods, apostrophes (straight or curly) and spelled-out ordinals don't matter: "St. George",
 // "Princes Bay" and "Fifth Avenue" find "St George", "Prince's Bay" and "5 Av".
 func NormalizeStationName(name string) string {
-	s := jsx.Trim(ToLowerCase(name))
+	s := compat.Trim(ToLowerCase(name))
 	s = rePunctuation.ReplaceAllLiteralString(s, "")
 	s = reOrdinalWords.ReplaceAllStringFunc(s, func(word string) string { return ordinalWords[word] })
 	s = reStreetRange.ReplaceAllString(s, "${1} street ${2} street")
@@ -87,7 +87,7 @@ func NormalizeStationName(name string) string {
 	s = reDashSlash.ReplaceAllLiteralString(s, " ")
 	s = reParens.ReplaceAllLiteralString(s, "")
 	s = reSpaces.ReplaceAllLiteralString(s, " ")
-	return jsx.Trim(s)
+	return compat.Trim(s)
 }
 
 // stopIndex is what findBestMatches needs to know about the parent stations of
@@ -112,14 +112,14 @@ func newStopIndex(stops []Stop) *stopIndex {
 		if stop.LocationType != "1" {
 			continue
 		}
-		nameLower := jsx.Trim(ToLowerCase(stop.StopName))
+		nameLower := compat.Trim(ToLowerCase(stop.StopName))
 		normalized := NormalizeStationName(stop.StopName)
 		index.parents = append(index.parents, indexedStop{
 			stop:       stop,
 			nameLower:  nameLower,
 			normalized: normalized,
 			words:      strings.Split(normalized, " "),
-			nameLength: jsx.Len(stop.StopName),
+			nameLength: compat.Len(stop.StopName),
 			isHub:      majorHubs[nameLower],
 		})
 	}
@@ -134,19 +134,19 @@ func FindBestMatches(query string, stops []Stop) []StationMatch {
 }
 
 func (index *stopIndex) findBestMatches(query string) []StationMatch {
-	alias := jsx.Trim(ToLowerCase(query))
+	alias := compat.Trim(ToLowerCase(query))
 	if full, ok := queryAliases[alias]; ok {
 		query = full
 	}
 	normalizedQuery := NormalizeStationName(query)
-	originalQuery := jsx.Trim(ToLowerCase(query))
+	originalQuery := compat.Trim(ToLowerCase(query))
 
 	if originalQuery == "" {
 		return []StationMatch{}
 	}
 
 	// Partial matching needs 4+ chars, or 3 letters ("jfk"); bare numbers like "23" would match everything
-	queryLength := jsx.Len(normalizedQuery)
+	queryLength := compat.Len(normalizedQuery)
 	partial := queryLength > 3 || (queryLength == 3 && strings.ContainsFunc(normalizedQuery, isASCIILower))
 
 	type scored struct {
@@ -241,7 +241,7 @@ func GroupByComplex(matches []StationMatch, complexOf func(stopID string) (strin
 }
 
 func groupBy(matches []StationMatch, keyOf func(match StationMatch) string) []StationGroup {
-	groups := jsx.NewOMap[string, *StationGroup]()
+	groups := compat.NewOMap[string, *StationGroup]()
 
 	for _, match := range matches {
 		key := keyOf(match)
@@ -267,7 +267,7 @@ func groupBy(matches []StationMatch, keyOf func(match StationMatch) string) []St
 	}
 	ordered := make([]sized, 0, groups.Len())
 	groups.Each(func(_ string, group *StationGroup) {
-		ordered = append(ordered, sized{group: *group, nameLength: jsx.Len(group.Name)})
+		ordered = append(ordered, sized{group: *group, nameLength: compat.Len(group.Name)})
 	})
 	slices.SortStableFunc(ordered, func(a, b sized) int {
 		if a.group.Score != b.group.Score {

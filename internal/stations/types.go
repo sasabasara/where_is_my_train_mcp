@@ -3,7 +3,7 @@ package stations
 import (
 	"math"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // Rows of the static GTFS files, with the columns the server reads. A value is
@@ -90,8 +90,8 @@ type StationInfo struct {
 	Lon float64 `json:"lon"`
 }
 
-// MarshalJSON writes the station as JSON.stringify would: a latitude or
-// longitude that is NaN or infinite is null.
+// MarshalJSON writes the station as compat.Marshal does, except that a latitude
+// or longitude that is NaN or infinite is null.
 func (s StationInfo) MarshalJSON() ([]byte, error) {
 	type plain StationInfo // no MarshalJSON: the fields as tagged
 	wire := struct {
@@ -102,7 +102,7 @@ func (s StationInfo) MarshalJSON() ([]byte, error) {
 	if wire.Routes == nil {
 		wire.Routes = []string{}
 	}
-	return jsx.Marshal(wire)
+	return compat.Marshal(wire)
 }
 
 func jsonNumber(x float64) any {
@@ -110,7 +110,7 @@ func jsonNumber(x float64) any {
 		return nil
 	}
 	if x == 0 {
-		return 0 // JSON.stringify(-0) is "0"
+		return 0 // -0 is written as 0
 	}
 	return x
 }

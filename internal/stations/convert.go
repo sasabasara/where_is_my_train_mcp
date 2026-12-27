@@ -1,9 +1,8 @@
 package stations
 
-// JavaScript behaviour that the station code depends on and that
-// internal/jsx does not cover: case conversion, Number(), parseInt(),
-// UTF-8 decoding of files and HTTP bodies, and JSON.parse/JSON.stringify
-// with JavaScript's object key order.
+// Conversions that the station code depends on and that internal/compat does not
+// cover: upper and lower case, text to number, UTF-8 decoding of files and HTTP
+// bodies, and reading and writing JSON with its key order.
 
 import (
 	"bytes"
@@ -16,13 +15,14 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
-// ToLowerCase is String.prototype.toLowerCase. It differs from
-// strings.ToLower in the two places where Unicode's default case conversion
-// is not one letter to one letter: "İ" (U+0130) becomes "i" followed by a
-// combining dot above, and a capital sigma at the end of a word becomes "ς".
+// ToLowerCase converts s to lower case by Unicode's default case conversion. It
+// differs from strings.ToLower in the two places where Unicode's default case
+// conversion is not one letter to one letter: "İ" (U+0130) becomes "i" followed
+// by a combining dot above, and a capital sigma at the end of a word becomes
+// "ς".
 func ToLowerCase(s string) string {
 	i := 0
 	for i < len(s) && s[i] < utf8.RuneSelf && (s[i] < 'A' || s[i] > 'Z') {
@@ -107,9 +107,9 @@ func isCaseIgnorable(r rune) bool {
 	return unicode.In(r, unicode.Mn, unicode.Me, unicode.Cf, unicode.Lm, unicode.Sk)
 }
 
-// ToUpperCase is String.prototype.toUpperCase. It differs from
-// strings.ToUpper for the letters whose capital form is more than one letter:
-// "ß" becomes "SS", "ﬁ" becomes "FI", and so on (specialUpper).
+// ToUpperCase converts s to upper case by Unicode's default case conversion. It
+// differs from strings.ToUpper for the letters whose capital form is more than
+// one letter: "ß" becomes "SS", "ﬁ" becomes "FI", and so on (specialUpper).
 func ToUpperCase(s string) string {
 	i := 0
 	for i < len(s) && s[i] < utf8.RuneSelf && (s[i] < 'a' || s[i] > 'z') {
@@ -145,7 +145,7 @@ func ToUpperCase(s string) string {
 }
 
 // specialUpper holds the unconditional one-to-many uppercase mappings of
-// Unicode's SpecialCasing.txt, as String.prototype.toUpperCase applies them.
+// Unicode's SpecialCasing.txt.
 var specialUpper = map[rune]string{
 	0x00DF: "\u0053\u0053", 0x0149: "\u02BC\u004E", 0x01F0: "\u004A\u030C", 0x0390: "\u0399\u0308\u0301",
 	0x03B0: "\u03A5\u0308\u0301", 0x0587: "\u0535\u0552", 0x1E96: "\u0048\u0331", 0x1E97: "\u0054\u0308",
@@ -176,11 +176,11 @@ var specialUpper = map[rune]string{
 	0xFB17: "\u0544\u053D",
 }
 
-// ToNumber is Number(s) for a string: surrounding whitespace is ignored, ""
-// is 0, "0x1F"/"0o17"/"0b11" are integers, and anything that is not a complete
-// numeric literal is NaN ("12abc", "1,5", "1_000").
+// ToNumber is the number that a whole string stands for: surrounding whitespace
+// is ignored, "" is 0, "0x1F"/"0o17"/"0b11" are integers, and anything that is
+// not a complete numeric literal is NaN ("12abc", "1,5", "1_000").
 func ToNumber(s string) float64 {
-	s = jsx.Trim(s)
+	s = compat.Trim(s)
 	if s == "" {
 		return 0
 	}
@@ -210,12 +210,12 @@ func ToNumber(s string) float64 {
 	if !isDecimalLiteral(s) {
 		return math.NaN()
 	}
-	f, _ := strconv.ParseFloat(s, 64) // out of range gives ±Inf or 0, as in JavaScript
+	f, _ := strconv.ParseFloat(s, 64) // out of range gives ±Inf or 0
 	return f
 }
 
 // isDecimalLiteral reports whether s is [+-] digits [. digits] [e [+-] digits]
-// with digits on at least one side of the point (StrDecimalLiteral).
+// with digits on at least one side of the point.
 func isDecimalLiteral(s string) bool {
 	i := 0
 	if i < len(s) && (s[i] == '+' || s[i] == '-') {
@@ -289,11 +289,11 @@ func digitValue(c byte) int {
 	return 99
 }
 
-// parseInt is parseInt(s) without a radix: leading whitespace and a sign are
-// accepted, "0x" switches to hexadecimal, and reading stops at the first
-// character that is not a digit. No digits at all is NaN.
+// parseInt is the integer that a string starts with: leading whitespace and a
+// sign are accepted, "0x" switches to hexadecimal, and reading stops at the
+// first character that is not a digit. No digits at all is NaN.
 func parseInt(s string) float64 {
-	s = strings.TrimLeftFunc(s, jsx.IsSpace)
+	s = strings.TrimLeftFunc(s, compat.IsSpace)
 	negative := false
 	if s != "" && (s[0] == '+' || s[0] == '-') {
 		negative = s[0] == '-'
@@ -391,12 +391,12 @@ func stripBOM(b []byte) []byte {
 // errJSONSyntax is the error of parseJSON for text that is not JSON.
 var errJSONSyntax = errors.New("Unexpected token in JSON")
 
-// parseJSON is JSON.parse(text). The result is made of nil, bool, float64,
-// string, []any and *jsx.Object, so that objects keep JavaScript's key order
-// when they are written back with stringifyJSON.
+// parseJSON parses a JSON text. The result is made of nil, bool, float64,
+// string, []any and *compat.Object, so that objects keep their key order when
+// they are written back with stringifyJSON.
 //
-// Not the same as JavaScript: an escaped lone surrogate ("\ud800") becomes
-// U+FFFD, because a Go string cannot hold it.
+// An escaped lone surrogate ("\ud800") becomes U+FFFD, because a Go string
+// cannot hold it.
 func parseJSON(text string) (any, error) {
 	data := []byte(text)
 	if !json.Valid(data) {
@@ -431,7 +431,7 @@ func readJSONValue(dec *json.Decoder) (any, error) {
 			_, err := dec.Token() // ]
 			return list, err
 		case '{':
-			obj := jsx.NewObject()
+			obj := compat.NewObject()
 			for dec.More() {
 				key, err := dec.Token()
 				if err != nil {
@@ -452,14 +452,14 @@ func readJSONValue(dec *json.Decoder) (any, error) {
 		}
 		return nil, errJSONSyntax
 	case json.Number:
-		f, _ := strconv.ParseFloat(string(t), 64) // 1e400 is Infinity in JavaScript too
+		f, _ := strconv.ParseFloat(string(t), 64) // out of range (1e400) gives ±Inf
 		return f, nil
 	default: // string, bool, nil
 		return tok, nil
 	}
 }
 
-// stringifyJSON is JSON.stringify(v) for a value made by parseJSON (and
+// stringifyJSON writes a value made by parseJSON as compact JSON (and
 // map[string]any, whose keys have no order and are written sorted).
 func stringifyJSON(v any) []byte {
 	var buf bytes.Buffer
@@ -468,7 +468,7 @@ func stringifyJSON(v any) []byte {
 }
 
 func writeJSON(buf *bytes.Buffer, v any) {
-	switch x := jsValue(v).(type) {
+	switch x := plainValue(v).(type) {
 	case nil:
 		buf.WriteString("null")
 	case bool:
@@ -478,12 +478,12 @@ func writeJSON(buf *bytes.Buffer, v any) {
 		case math.IsNaN(x) || math.IsInf(x, 0):
 			buf.WriteString("null")
 		case x == 0:
-			buf.WriteString("0") // JSON.stringify(-0) is "0"
+			buf.WriteString("0") // -0 is written as 0
 		default:
-			buf.Write(jsx.MustMarshal(x))
+			buf.Write(compat.MustMarshal(x))
 		}
 	case string:
-		buf.Write(jsx.MustMarshal(x))
+		buf.Write(compat.MustMarshal(x))
 	case []any:
 		buf.WriteByte('[')
 		for i, item := range x {
@@ -493,27 +493,27 @@ func writeJSON(buf *bytes.Buffer, v any) {
 			writeJSON(buf, item)
 		}
 		buf.WriteByte(']')
-	case *jsx.Object:
+	case *compat.Object:
 		buf.WriteByte('{')
 		for i, key := range x.Keys() {
 			if i > 0 {
 				buf.WriteByte(',')
 			}
-			buf.Write(jsx.MustMarshal(key))
+			buf.Write(compat.MustMarshal(key))
 			buf.WriteByte(':')
 			item, _ := x.Get(key)
 			writeJSON(buf, item)
 		}
 		buf.WriteByte('}')
 	default:
-		buf.Write(jsx.MustMarshal(x))
+		buf.Write(compat.MustMarshal(x))
 	}
 }
 
-// jsValue brings a decoded JSON value to the forms the helpers below handle:
-// nil, bool, float64, string, []any, *jsx.Object or map[string]any. Go numbers
+// plainValue brings a decoded JSON value to the forms the helpers below handle:
+// nil, bool, float64, string, []any, *compat.Object or map[string]any. Go numbers
 // of other types (hand-written rows in tests, json.Number) become float64.
-func jsValue(v any) any {
+func plainValue(v any) any {
 	switch x := v.(type) {
 	case json.Number:
 		f, _ := strconv.ParseFloat(string(x), 64)
@@ -526,7 +526,7 @@ func jsValue(v any) any {
 		return float64(x)
 	case float32:
 		return float64(x)
-	case *jsx.Object:
+	case *compat.Object:
 		if x == nil {
 			return nil
 		}
@@ -538,9 +538,10 @@ func jsValue(v any) any {
 	return v
 }
 
-// jsTruthy is the truthiness of a decoded JSON value.
-func jsTruthy(v any) bool {
-	switch x := jsValue(v).(type) {
+// valTruthy is the truth value of a decoded JSON value: false for null, false, 0,
+// NaN and "".
+func valTruthy(v any) bool {
+	switch x := plainValue(v).(type) {
 	case nil:
 		return false
 	case bool:
@@ -553,22 +554,23 @@ func jsTruthy(v any) bool {
 	return true // objects and arrays
 }
 
-// jsString is String(v) for a decoded JSON value.
-func jsString(v any) string {
-	switch x := jsValue(v).(type) {
+// valString is a decoded JSON value as text: a string as it is, the elements of
+// an array joined with "," (null is empty), and "[object Object]" for an object.
+func valString(v any) string {
+	switch x := plainValue(v).(type) {
 	case nil:
 		return "null"
 	case bool:
 		return strconv.FormatBool(x)
 	case float64:
-		return jsx.NumStr(x)
+		return compat.NumStr(x)
 	case string:
 		return x
 	case []any:
 		parts := make([]string, len(x))
 		for i, item := range x {
-			if jsValue(item) != nil {
-				parts[i] = jsString(item)
+			if plainValue(item) != nil {
+				parts[i] = valString(item)
 			}
 		}
 		return strings.Join(parts, ",")
@@ -576,13 +578,14 @@ func jsString(v any) string {
 	return "[object Object]"
 }
 
-// jsNumber is Number(v) for a decoded JSON value; present is false for a
-// missing property (undefined, which is NaN where null is 0).
-func jsNumber(v any, present bool) float64 {
+// valNumber is a decoded JSON value as a number: false, null and "" are 0, true is
+// 1, and what is not a number is NaN. present is false for a missing property,
+// which is NaN.
+func valNumber(v any, present bool) float64 {
 	if !present {
 		return math.NaN()
 	}
-	switch x := jsValue(v).(type) {
+	switch x := plainValue(v).(type) {
 	case nil:
 		return 0
 	case bool:
@@ -595,16 +598,16 @@ func jsNumber(v any, present bool) float64 {
 	case string:
 		return ToNumber(x)
 	case []any:
-		return ToNumber(jsString(x))
+		return ToNumber(valString(x))
 	}
 	return math.NaN()
 }
 
-// jsProperty is v[key] for a decoded JSON value: only objects have the
-// properties this package reads; for anything else the result is undefined.
-func jsProperty(v any, key string) (any, bool) {
-	switch x := jsValue(v).(type) {
-	case *jsx.Object:
+// valProperty is the property key of a decoded JSON value and whether it is
+// present: only objects have the properties this package reads.
+func valProperty(v any, key string) (any, bool) {
+	switch x := plainValue(v).(type) {
+	case *compat.Object:
 		return x.Get(key)
 	case map[string]any:
 		item, ok := x[key]

@@ -200,7 +200,7 @@ func TestStationRowsOutsideTheDataset(t *testing.T) {
 		{"gtfs_stop_id": "X2", "complex_id": nil, "stop_name": nil, "borough": nil},
 		// Numbers and booleans: their text
 		{"gtfs_stop_id": 101.0, "complex_id": 611.0, "stop_name": 42.0, "borough": true},
-		// ada values that every JavaScript object has as a property: "none", like any unknown value
+		// ada values that a lookup table may treat specially: "none", like any unknown value
 		{"gtfs_stop_id": "X3", "complex_id": "c3", "ada": "constructor"},
 		{"gtfs_stop_id": "X4", "complex_id": "c4", "ada": "__proto__"},
 	})

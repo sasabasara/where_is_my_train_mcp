@@ -5,7 +5,7 @@ package tools
 // The JSON a handler returns is compared byte for byte with recorded reference
 // answers (internal/difftest): the keys and their order, null or a key left out,
 // [] for an empty list. Structs below list their fields in the key order of the
-// JSON; jsx.Object is used where keys come and go.
+// JSON; compat.Object is used where keys come and go.
 
 import (
 	"context"
@@ -19,10 +19,10 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"whereismytrain/internal/alerts"
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
 	"whereismytrain/internal/feeds"
 	"whereismytrain/internal/gtfsrt"
-	"whereismytrain/internal/jsx"
 	"whereismytrain/internal/nyctime"
 	"whereismytrain/internal/stations"
 )
@@ -109,7 +109,7 @@ func (h *Handlers) createStandardResponse(data any, message string, isError bool
 		},
 	}
 	// Compact: the client's model reads this, and indentation costs tokens
-	text, err := jsx.Marshal(response)
+	text, err := compat.Marshal(response)
 	if err != nil {
 		return Result{}, err
 	}
@@ -200,8 +200,8 @@ func (h *Handlers) loadStaticData(ctx context.Context) error {
 	return err
 }
 
-// num is a number in the tool output. As in JavaScript's JSON.stringify, NaN and
-// ±Infinity are written as null and -0 as 0.
+// num is a number in the tool output. NaN and ±Infinity are written as null and
+// -0 as 0.
 type num float64
 
 func (n num) MarshalJSON() ([]byte, error) {
@@ -215,8 +215,8 @@ func (n num) MarshalJSON() ([]byte, error) {
 	return json.Marshal(f)
 }
 
-// String is the number as text, in JavaScript's number format.
-func (n num) String() string { return jsx.NumStr(float64(n)) }
+// String is the number as text, in the format of compat.NumStr.
+func (n num) String() string { return compat.NumStr(float64(n)) }
 
 // The protobuf feeds: an optional field that the feed did not send is a nil
 // pointer, which is not the same as the field's default value.
@@ -378,7 +378,7 @@ func (h *Handlers) handleServiceDisruptions(ctx context.Context, a arguments) (R
 		if err != nil {
 			return Result{}, err
 		}
-		result := jsx.NewObject().
+		result := compat.NewObject().
 			Set("timestamp", analysis.Timestamp).
 			Set("timezone", analysis.Timezone).
 			Set("filteredLine", analysis.FilteredLine).
@@ -801,7 +801,7 @@ func (h *Handlers) trainPosition(vehicle *gtfsrt.VehiclePosition, calls []*gtfsr
 			Status:     status,
 			Station:    h.stationName(*vehicle.StopId),
 			AsOf:       asOf,
-			SecondsAgo: num(math.Max(0, jsx.Round((now-reportedAt)/1000))),
+			SecondsAgo: num(math.Max(0, compat.Round((now-reportedAt)/1000))),
 		},
 		stopsAway: stopsAway,
 	}, nil
@@ -817,8 +817,8 @@ func (h *Handlers) stationName(stopID string) string {
 
 // ambiguousResponse is the answer when a name fits several stations. extra
 // keys follow the three standard ones.
-func (h *Handlers) ambiguousResponse(query string, options []stationSummary, extra ...func(*jsx.Object)) (Result, error) {
-	data := jsx.NewObject().Set("query", query).Set("ambiguous", true).Set("options", options)
+func (h *Handlers) ambiguousResponse(query string, options []stationSummary, extra ...func(*compat.Object)) (Result, error) {
+	data := compat.NewObject().Set("query", query).Set("ambiguous", true).Set("options", options)
 	for _, add := range extra {
 		add(data)
 	}
@@ -946,7 +946,7 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 			return h.errorResponse(queryData{query}, resolved.message)
 		}
 		if resolved.kind == "ambiguous" {
-			return h.ambiguousResponse(stationQuery, resolved.options, func(data *jsx.Object) {
+			return h.ambiguousResponse(stationQuery, resolved.options, func(data *compat.Object) {
 				data.Set("arrivals", []*arrival{}).Set("count", 0)
 			})
 		}
@@ -1109,8 +1109,8 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 						if err != nil {
 							return Result{}, err
 						}
-						minutesAway := num(math.Max(0, jsx.Round((at-now)/60000)))
-						rideMinutes := num(jsx.Round((at - arrivalTimestamp) / 60000))
+						minutesAway := num(math.Max(0, compat.Round((at-now)/60000)))
+						rideMinutes := num(compat.Round((at - arrivalTimestamp) / 60000))
 						to.ArrivalTime, to.MinutesAway, to.RideMinutes = &iso, &minutesAway, &rideMinutes
 					}
 				}
@@ -1140,7 +1140,7 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 					Express:          express,
 					Destination:      "Unknown destination",
 					ArrivalTime:      arrivalTime,
-					MinutesAway:      num(math.Max(0, jsx.Round((arrivalTimestamp-now)/60000))),
+					MinutesAway:      num(math.Max(0, compat.Round((arrivalTimestamp-now)/60000))),
 					ArrivalTimestamp: num(arrivalTimestamp),
 					Station:          stationName,
 					StopID:           stopID,
@@ -1194,13 +1194,13 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 				}
 			}
 		}
-		availableDirections := nonNil(jsx.Unique(labelsSeen))
+		availableDirections := nonNil(compat.Unique(labelsSeen))
 
 		var notes []string
 		shown := arrivals
 		direction := ""
 		if directionArg.is == given {
-			direction = jsx.Trim(directionArg.value)
+			direction = compat.Trim(directionArg.value)
 		}
 		wanted := stations.NormalizeDirection(direction)
 		if wanted != "" {
@@ -1359,7 +1359,7 @@ func (h *Handlers) handleServiceStatus(ctx context.Context, a arguments) (Result
 		// "" when the rider gave no line
 		line := ""
 		if lineArg.is == given {
-			line = stations.ToUpperCase(jsx.Trim(lineArg.value))
+			line = stations.ToUpperCase(compat.Trim(lineArg.value))
 		}
 		data, activeAlerts, err := both(
 			func() (*feeds.Data, error) { return h.feeds.FetchMTAData(ctx, false) },
@@ -1387,7 +1387,7 @@ func (h *Handlers) handleServiceStatus(ctx context.Context, a arguments) (Result
 			}
 			topAlerts[i] = topAlert{Header: alert.Header, Severity: alert.Severity, AlertType: alert.AlertType, AffectedLines: lines}
 		}
-		result := jsx.NewObject()
+		result := compat.NewObject()
 		if line != "" {
 			result.Set("line", line)
 		} else {
@@ -1597,7 +1597,7 @@ func (h *Handlers) handleStationTransfers(ctx context.Context, a arguments) (Res
 		}
 
 		// Everything in the complex, plus any transfers.txt partners outside it
-		connectedIDs := jsx.NewOSet(resolved.parentIDs...)
+		connectedIDs := compat.NewOSet(resolved.parentIDs...)
 		for _, t := range h.stations.GetTransfersData() {
 			if connectedIDs.Has(t.FromStopID) {
 				connectedIDs.Add(t.ToStopID)
@@ -1620,7 +1620,7 @@ func (h *Handlers) handleStationTransfers(ctx context.Context, a arguments) (Res
 
 		result := stationTransfersResult{
 			Station:     resolved.name,
-			Lines:       stations.SortRoutes(jsx.Unique(allLines)),
+			Lines:       stations.SortRoutes(compat.Unique(allLines)),
 			Connections: connections,
 		}
 
@@ -1702,14 +1702,14 @@ func (h *Handlers) handleNearestStation(ctx context.Context, a arguments) (Resul
 		accessibleOnly := accessibleOnlyArg.truthy()
 
 		// Nearest platform per complex, so Union Sq shows up once, not three times
-		byComplex := jsx.NewOMap[string, nearestCandidate]()
+		byComplex := compat.NewOMap[string, nearestCandidate]()
 		for i := range stopsData {
 			stop := &stopsData[i]
 			if stop.LocationType != "1" || stop.StopLat == "" || stop.StopLon == "" {
 				continue
 			}
 			lat, lon := stations.ToNumber(stop.StopLat), stations.ToNumber(stop.StopLon)
-			distance := jsx.Round(stations.CalculateDistance(latArg.value, lonArg.value, lat, lon))
+			distance := compat.Round(stations.CalculateDistance(latArg.value, lonArg.value, lat, lon))
 
 			key, ok := h.stations.ComplexOf(stop.StopID)
 			if !ok {
@@ -1772,7 +1772,7 @@ func (h *Handlers) handleNearestStation(ctx context.Context, a arguments) (Resul
 			}
 			if closest.distance > 50000 {
 				hint = fmt.Sprintf(". The closest station is %s km away — check the coordinates (New York City is around lat 40.7, lon -74.0)",
-					num(jsx.Round(closest.distance/1000)))
+					num(compat.Round(closest.distance/1000)))
 			} else {
 				hint = fmt.Sprintf(". The closest is %s (stopId %s), %sm away", name, closest.stopID, num(closest.distance))
 			}
@@ -1895,7 +1895,7 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 		}
 
 		const maxOutages = 25
-		outages := make([]*jsx.Object, 0, min(len(filtered), maxOutages))
+		outages := make([]*compat.Object, 0, min(len(filtered), maxOutages))
 		for i := range filtered[:min(len(filtered), maxOutages)] {
 			item := &filtered[i]
 			equipment := "Escalator"
@@ -1915,27 +1915,27 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 			if err != nil {
 				return Result{}, err
 			}
-			outage := jsx.NewObject().
-				Set("station", item.Station.JS()).
-				Set("lines", item.TrainNo.JS()).
+			outage := compat.NewObject().
+				Set("station", item.Station.Any()).
+				Set("lines", item.TrainNo.Any()).
 				Set("equipment", equipment).
-				Set("equipmentId", item.Equipment.JS()).
-				Set("serving", item.Serving.JS()).
+				Set("equipmentId", item.Equipment.Any()).
+				Set("serving", item.Serving.Any()).
 				Set("ada", item.ADA.Is("Y")).
 				Set("status", status).
-				Set("reason", item.Reason.JS())
+				Set("reason", item.Reason.Any())
 			// A date in another format is shown as the feed has it
 			if startOK {
 				outage.Set("outageStart", outageStart)
 			} else {
-				outage.Set("outageStart", item.OutageDate.JS())
+				outage.Set("outageStart", item.OutageDate.Any())
 			}
 			// The same, but a missing or empty date is null
 			switch {
 			case returnOK:
 				outage.Set("estimatedReturn", estimatedReturn)
 			case item.EstimatedReturnToService.Truthy():
-				outage.Set("estimatedReturn", item.EstimatedReturnToService.JS())
+				outage.Set("estimatedReturn", item.EstimatedReturnToService.Any())
 			default:
 				outage.Set("estimatedReturn", nil)
 			}
@@ -1943,13 +1943,13 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 			outage.Set("alternativeRoute", nil)
 			if isPrimitive(item.Equipment) {
 				if listed := equipmentByID[item.Equipment]; listed != nil && listed.AlternativeRoute.Truthy() {
-					outage.Set("alternativeRoute", listed.AlternativeRoute.JS())
+					outage.Set("alternativeRoute", listed.AlternativeRoute.Any())
 				}
 			}
 			outages = append(outages, outage)
 		}
 
-		result := jsx.NewObject().Set("total", len(filtered)).Set("returned", len(outages)).Set("outages", outages)
+		result := compat.NewObject().Set("total", len(filtered)).Set("returned", len(outages)).Set("outages", outages)
 		message := fmt.Sprintf("Found %d equipment outages", len(filtered))
 		if len(filtered) > len(outages) {
 			message += fmt.Sprintf(" (showing %d)", len(outages))
@@ -1958,7 +1958,7 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 		// What the MTA has at the matching stations, so "no outages" isn't mistaken for "elevators
 		// working" at a station that has none (skipped if the equipment list couldn't be fetched)
 		if hasStationQuery && len(equipmentList) > 0 {
-			listed := jsx.NewOMap[string, *listedEquipment]()
+			listed := compat.NewOMap[string, *listedEquipment]()
 			for i := range equipmentList {
 				e := &equipmentList[i]
 				if !e.IsActive.Is("Y") {
@@ -1982,11 +1982,11 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 					entry.escalators++
 				}
 			}
-			equipmentListed := make([]*jsx.Object, 0, listed.Len())
+			equipmentListed := make([]*compat.Object, 0, listed.Len())
 			for _, entry := range listed.Values() {
-				equipmentListed = append(equipmentListed, jsx.NewObject().
-					Set("station", entry.station.JS()).
-					Set("lines", entry.lines.JS()).
+				equipmentListed = append(equipmentListed, compat.NewObject().
+					Set("station", entry.station.Any()).
+					Set("lines", entry.lines.Any()).
 					Set("elevators", entry.elevators).
 					Set("escalators", entry.escalators))
 			}
@@ -2005,7 +2005,7 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 // isPrimitive reports whether a feed value is anything but a JSON object or
 // array. Only such values are compared by value.
 func isPrimitive(v feeds.Value) bool {
-	_, isObject := v.JS().(json.RawMessage)
+	_, isObject := v.Any().(json.RawMessage)
 	return !isObject
 }
 

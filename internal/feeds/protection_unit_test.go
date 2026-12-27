@@ -5,15 +5,15 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/gtfsrt"
-	"whereismytrain/internal/jsx"
 )
 
 // Small direct tests of the pure functions. Their behaviour as a whole is
 // compared with the reference server in TestProtectionCases.
 
 func counts(pairs ...any) *lineCounts {
-	c := jsx.NewOMap[lineKey, int]()
+	c := compat.NewOMap[lineKey, int]()
 	for i := 0; i < len(pairs); i += 2 {
 		c.Set(lineKey{id: pairs[i].(string), set: true}, pairs[i+1].(int))
 	}
@@ -111,7 +111,7 @@ func TestTripCounts(t *testing.T) {
 		canceledTrip, deleted, notDeleted, scheduled, // GS: only the last two count
 		{Id: proto.String("v"), Vehicle: &gtfsrt.VehiclePosition{}}, // not a trip update
 	}}
-	got := string(jsx.MustMarshal(countsObject(tripCounts(f, now))))
+	got := string(compat.MustMarshal(countsObject(tripCounts(f, now))))
 	// Number-like keys first, then first-seen order; the trip without route_id is
 	// under "undefined".
 	if want := `{"6":3,"GS":3,"undefined":1,"":1}`; got != want {

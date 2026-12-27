@@ -5,7 +5,7 @@ package tools
 import (
 	"context"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // majorStationIDs are the major transfer complexes, each by one of its GTFS stop IDs (Times Sq,
@@ -52,7 +52,7 @@ func (h *Handlers) LinesJSON(ctx context.Context) (string, error) {
 			TextColor: color(route.RouteTextColor),
 		}
 	}
-	text, err := jsx.Marshal(subwayLines{Description: "NYC Subway Lines Reference (MTA static GTFS)", Lines: lines})
+	text, err := compat.Marshal(subwayLines{Description: "NYC Subway Lines Reference (MTA static GTFS)", Lines: lines})
 	return string(text), err
 }
 
@@ -82,9 +82,9 @@ func (h *Handlers) MajorStationsJSON(ctx context.Context) (string, error) {
 		}
 		list[i] = majorStation{
 			stationSummary: h.describeComplex(stopID, h.stations.GetStopName(stopID)),
-			Stations:       nonNil(jsx.Unique(names)),
+			Stations:       nonNil(compat.Unique(names)),
 		}
 	}
-	text, err := jsx.Marshal(majorStations{Description: "Major NYC Subway Transfer Stations", Stations: list})
+	text, err := compat.Marshal(majorStations{Description: "Major NYC Subway Transfer Stations", Stations: list})
 	return string(text), err
 }

@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 )
 
-// testdata/ts-logging.json holds what the reference server's logging functions
+// testdata/logging.json holds what the reference server's logging functions
 // wrote for a set of inputs (see exchange_test.go).
 type loggingGolden struct {
 	ToolResults []struct {
@@ -37,9 +37,9 @@ func loggingApp() (*app, *lockedBuffer) {
 	return newApp(Deps{Env: &env.Env{Log: env.NewLogger(out, out)}}), out
 }
 
-func TestToolResultLinesMatchTypeScript(t *testing.T) {
+func TestToolResultLinesMatchReference(t *testing.T) {
 	var golden loggingGolden
-	readGolden(t, "ts-logging.json", &golden)
+	readGolden(t, "logging.json", &golden)
 	if len(golden.ToolResults) < 60 {
 		t.Fatalf("only %d cases", len(golden.ToolResults))
 	}
@@ -53,29 +53,29 @@ func TestToolResultLinesMatchTypeScript(t *testing.T) {
 	}
 }
 
-func TestToolCallLinesMatchTypeScript(t *testing.T) {
+func TestToolCallLinesMatchReference(t *testing.T) {
 	var golden loggingGolden
-	readGolden(t, "ts-logging.json", &golden)
+	readGolden(t, "logging.json", &golden)
 	if len(golden.ToolCalls) < 10 {
 		t.Fatalf("only %d cases", len(golden.ToolCalls))
 	}
 	a, out := loggingApp()
 	for _, c := range golden.ToolCalls {
-		args, err := parseJS(c.Args)
+		args, err := parseJSON(c.Args)
 		if err != nil {
 			t.Fatal(err)
 		}
 		out.Reset()
-		a.logToolCall(c.Tool, args.(*jsx.Object))
+		a.logToolCall(c.Tool, args.(*compat.Object))
 		if got := strings.TrimSuffix(out.String(), "\n"); got != c.Line {
 			t.Errorf("call %s %s:\n got %q\nwant %q", c.Tool, c.Args, got, c.Line)
 		}
 	}
 }
 
-func TestClientTypesMatchTypeScript(t *testing.T) {
+func TestClientTypesMatchReference(t *testing.T) {
 	var golden loggingGolden
-	readGolden(t, "ts-logging.json", &golden)
+	readGolden(t, "logging.json", &golden)
 	if len(golden.ClientTypes) < 10 {
 		t.Fatalf("only %d cases", len(golden.ClientTypes))
 	}
@@ -90,36 +90,36 @@ func TestClientTypesMatchTypeScript(t *testing.T) {
 	}
 }
 
-func TestRedactionMatchesTypeScript(t *testing.T) {
+func TestRedactionMatchesReference(t *testing.T) {
 	var golden loggingGolden
-	readGolden(t, "ts-logging.json", &golden)
+	readGolden(t, "logging.json", &golden)
 	if len(golden.Redactions) < 10 {
 		t.Fatalf("only %d cases", len(golden.Redactions))
 	}
 	for _, c := range golden.Redactions {
-		tool, err1 := parseJS(c.Tool)
-		args, err2 := parseJS(c.Args)
-		want, err3 := parseJS(c.Result)
+		tool, err1 := parseJSON(c.Tool)
+		args, err2 := parseJSON(c.Args)
+		want, err3 := parseJSON(c.Result)
 		if err1 != nil || err2 != nil || err3 != nil {
 			t.Fatal(err1, err2, err3)
 		}
 		got := "null"
 		if safe := redactToolArgs(tool, args); safe != nil {
-			got = string(jsStringify(safe))
+			got = string(valJSON(safe))
 		}
-		if got != string(jsStringify(want)) {
-			t.Errorf("redactToolArgs(%s, %s) = %s, want %s", c.Tool, c.Args, got, jsStringify(want))
+		if got != string(valJSON(want)) {
+			t.Errorf("redactToolArgs(%s, %s) = %s, want %s", c.Tool, c.Args, got, valJSON(want))
 		}
 		// The argument is not changed.
-		if after := string(jsStringify(args)); after != string(jsStringify(mustParseJS(t, c.Args))) {
+		if after := string(valJSON(args)); after != string(valJSON(mustParseJSON(t, c.Args))) {
 			t.Errorf("redactToolArgs changed its argument to %s", after)
 		}
 	}
 }
 
-func mustParseJS(t *testing.T, raw []byte) any {
+func mustParseJSON(t *testing.T, raw []byte) any {
 	t.Helper()
-	v, err := parseJS(raw)
+	v, err := parseJSON(raw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -270,7 +270,7 @@ func TestValidateArguments(t *testing.T) {
 			"Expected string, received number at service_filter[0]\nExpected string, received number at service_filter[1]\nExpected string, received number at service_filter[2]\nExpected string, received number at service_filter[3]\nExpected string, received number at service_filter[4]\n(and 3 more)"},
 	}
 	for _, c := range cases {
-		args := mustParseJS(t, []byte(c.args)).(*jsx.Object)
+		args := mustParseJSON(t, []byte(c.args)).(*compat.Object)
 		accepted, issues := schemaOf(t, c.tool).validate(args)
 		switch {
 		case c.problems != "":
@@ -284,7 +284,7 @@ func TestValidateArguments(t *testing.T) {
 		case issues != nil:
 			t.Errorf("%s %s: refused: %s", c.tool, truncate(c.args, 100), issues.text())
 		default:
-			if got := string(jsStringify(accepted)); got != c.accepted {
+			if got := string(valJSON(accepted)); got != c.accepted {
 				t.Errorf("%s %s:\n got %s\nwant %s", c.tool, truncate(c.args, 100), got, c.accepted)
 			}
 		}

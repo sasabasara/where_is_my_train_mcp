@@ -15,8 +15,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
-	"whereismytrain/internal/jsx"
 )
 
 // maxRequestBody is the largest request body accepted on /mcp: 100 KB.
@@ -230,22 +230,22 @@ func parseJSONRPCBody(raw []byte) (any, bool) {
 	if len(trimmed) == 0 || (trimmed[0] != '{' && trimmed[0] != '[') || !json.Valid(raw) {
 		return nil, false
 	}
-	parsed, err := parseJS(raw)
+	parsed, err := parseJSON(raw)
 	if err != nil {
 		return nil, true
 	}
 	// The envelope JSON-RPC 2.0 prescribes: the version tag, a string method
 	// if there is one, and an id that is a string, a number or null.
 	isMessage := func(v any) bool {
-		if jsGet(v, "jsonrpc") != "2.0" {
+		if valGet(v, "jsonrpc") != "2.0" {
 			return false
 		}
-		switch jsGet(v, "method").(type) {
+		switch valGet(v, "method").(type) {
 		case string, undefinedValue:
 		default:
 			return false
 		}
-		switch jsGet(v, "id").(type) {
+		switch valGet(v, "id").(type) {
 		case string, float64, nil, undefinedValue:
 			return true
 		}
@@ -340,7 +340,7 @@ func (s *sdkWriter) finish(req *requestBody, log *env.Logger) {
 				return
 			}
 			status = http.StatusOK
-			body = jsx.MustMarshal(struct {
+			body = compat.MustMarshal(struct {
 				JSONRPC string          `json:"jsonrpc"`
 				ID      json.RawMessage `json:"id"`
 				Error   rpcError        `json:"error"`
@@ -387,7 +387,7 @@ func boundRPCError(body []byte) []byte {
 	if len(envelope.ID) == 0 {
 		envelope.ID = jsonNull
 	}
-	out, err := jsx.Marshal(envelope)
+	out, err := compat.Marshal(envelope)
 	if err != nil {
 		return body
 	}
@@ -410,7 +410,7 @@ type rpcError struct {
 // rpcErrorBody is a JSON-RPC error for a request that could not be tied to an
 // id. The order of the members is that of the recorded answers.
 func rpcErrorBody(code int, message string) []byte {
-	return jsx.MustMarshal(struct {
+	return compat.MustMarshal(struct {
 		JSONRPC string   `json:"jsonrpc"`
 		Error   rpcError `json:"error"`
 		ID      any      `json:"id"`
@@ -426,7 +426,7 @@ func writeNotFound(w http.ResponseWriter) {
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
-	writeBody(w, status, "application/json; charset=utf-8", jsx.MustMarshal(v))
+	writeBody(w, status, "application/json; charset=utf-8", compat.MustMarshal(v))
 }
 
 func writeBody(w http.ResponseWriter, status int, contentType string, body []byte) {
@@ -457,7 +457,7 @@ func (a *app) logRequest(rec *responseRecorder, r *http.Request, start time.Time
 	now := a.d.Env.Now()
 	a.d.Env.Log.Event(requestEvent{
 		RequestID: newRequestID(),
-		Timestamp: jsx.ISOString(now),
+		Timestamp: compat.ISOString(now),
 
 		Method:    r.Method,
 		Path:      r.URL.EscapedPath(),

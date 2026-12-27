@@ -2,8 +2,8 @@ package stations
 
 import "unicode/utf8"
 
-// localeCompareEnNumeric is JavaScript's a.localeCompare(b, 'en', { numeric: true }),
-// the comparison SortRoutes uses: negative, zero or positive.
+// localeCompareEnNumeric compares two strings in English order with numbers by
+// value, the comparison SortRoutes uses: negative, zero or positive.
 //
 // It follows ICU's collation for English (CLDR root order, tertiary strength,
 // numeric ordering) and is exact for ASCII strings:

@@ -62,8 +62,8 @@ func TestOversizedBodyIsAJSONRPCError(t *testing.T) {
 	}
 }
 
-// The server keeps no table of sessions, so an id named like a member that
-// every JavaScript object inherits is like any other id: it is not read.
+// The server keeps no table of sessions, so an id with a name that a lookup table
+// may treat specially is like any other id: it is not read.
 func TestSessionIDsNamedLikeObjectMembers(t *testing.T) {
 	ts := newTestServer(t)
 	for _, session := range []string{"constructor", "__proto__", "toString"} {
@@ -996,8 +996,8 @@ func (c contextRecorder) Call(ctx context.Context, name string, args json.RawMes
 	return result, err
 }
 
-// A tool named like a member that every JavaScript object inherits is unknown,
-// like any other.
+// A tool with a name that a lookup table may treat specially is unknown, like any
+// other.
 func TestUnknownToolNamedLikeAnObjectMember(t *testing.T) {
 	ts := newTestServer(t)
 	for _, name := range []string{"toString", "constructor", "__proto__"} {

@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 )
 
 // The poller keeps the 30-second cache warm so that riders' requests find it
@@ -51,7 +51,7 @@ func (s *Service) StartPolling(ctx context.Context) {
 			next = next.Add(pollingInterval)
 			if metDrop {
 				next = next.Add(-pollingShiftAfterDrop)
-				s.env.Log.Event(jsx.NewObject().Set("event", "poll_shifted").
+				s.env.Log.Event(compat.NewObject().Set("event", "poll_shifted").
 					Set("earlierByMs", int(pollingShiftAfterDrop/time.Millisecond)))
 			}
 			wait := time.Until(next)

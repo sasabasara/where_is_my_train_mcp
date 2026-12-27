@@ -9,7 +9,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"whereismytrain/internal/jsx"
+	"whereismytrain/internal/compat"
 	"whereismytrain/internal/tools"
 )
 
@@ -45,10 +45,10 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 		// "arguments" may be left out (it then counts as {}), but when present
 		// it must be an object. Anything else is a protocol error, before the
 		// tool is looked at.
-		args := jsx.NewObject()
+		args := compat.NewObject()
 		if raw := req.Params.Arguments; len(raw) > 0 {
-			parsed, err := parseJS(raw)
-			obj, ok := parsed.(*jsx.Object)
+			parsed, err := parseJSON(raw)
+			obj, ok := parsed.(*compat.Object)
 			if err != nil || !ok {
 				return nil, &jsonrpc.Error{
 					Code:    jsonrpc.CodeInvalidParams,
@@ -64,7 +64,7 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 		}
 
 		a.logToolCall(def.Name, accepted)
-		result, err := a.callTool(ctx, def.Name, jsStringify(accepted))
+		result, err := a.callTool(ctx, def.Name, valJSON(accepted))
 		if err != nil {
 			// The reason is logged; the arguments never are. (A tool must not put
 			// rider coordinates into its errors.)
@@ -123,7 +123,7 @@ func (a *app) callTool(ctx context.Context, name string, args json.RawMessage) (
 }
 
 // jsonTextTruthy reports whether valid JSON text is anything but null, false, 0
-// and "" (JavaScript's truthiness).
+// and "".
 func jsonTextTruthy(text string) bool {
 	trimmed := strings.TrimLeft(text, " \t\r\n")
 	if trimmed == "" {
@@ -132,18 +132,18 @@ func jsonTextTruthy(text string) bool {
 	if trimmed[0] == '{' || trimmed[0] == '[' {
 		return true
 	}
-	v, err := parseJS([]byte(text))
-	return err == nil && jsTruthy(v)
+	v, err := parseJSON([]byte(text))
+	return err == nil && valTruthy(v)
 }
 
 // logToolCall writes "[Tool] <name> called: { key: value, ... }" for the
 // accepted arguments, with GPS coordinates left out.
-func (a *app) logToolCall(name string, args *jsx.Object) {
+func (a *app) logToolCall(name string, args *compat.Object) {
 	var parts []string
 	if safe := redactToolArgs(name, args); safe != nil {
 		for _, k := range safe.Keys() {
 			v, _ := safe.Get(k)
-			parts = append(parts, k+": "+string(jsStringify(v)))
+			parts = append(parts, k+": "+string(valJSON(v)))
 		}
 	}
 	a.d.Env.Log.Line("[Tool] " + name + " called: { " + strings.Join(parts, ", ") + " }")
@@ -167,52 +167,52 @@ func (a *app) logToolResult(name, text string) {
 // resultSummary reports false when there is nothing to summarize: text that is
 // not JSON or is null, or a list that is missing or null.
 func resultSummary(text string) (string, bool) {
-	parsed, err := parseJS([]byte(text))
+	parsed, err := parseJSON([]byte(text))
 	if err != nil || parsed == nil {
 		return "", false // not JSON, or null
 	}
-	data := jsGet(parsed, "data")
-	// length is x.length as text; it fails when x is null or missing.
+	data := valGet(parsed, "data")
+	// length is the length of x as text; it fails when x is null or missing.
 	length := func(x any) (string, bool) {
-		if jsNullish(x) {
+		if valNullish(x) {
 			return "", false
 		}
-		return jsString(jsLength(x)), true
+		return valString(valLength(x)), true
 	}
-	if jsGet(parsed, "status") == "error" {
-		return "error: " + jsString(jsGet(parsed, "message")), true
+	if valGet(parsed, "status") == "error" {
+		return "error: " + valString(valGet(parsed, "message")), true
 	}
 	if arr, isArray := data.([]any); isArray {
 		return fmt.Sprintf("%d result(s)", len(arr)), true
 	}
-	if jsTruthy(jsGet(data, "ambiguous")) {
-		n, ok := length(jsGet(data, "options"))
+	if valTruthy(valGet(data, "ambiguous")) {
+		n, ok := length(valGet(data, "options"))
 		return "ambiguous: " + n + " station(s)", ok
 	}
-	if v := jsGet(data, "stations"); jsTruthy(v) {
+	if v := valGet(data, "stations"); valTruthy(v) {
 		n, ok := length(v)
 		return n + " station(s)", ok
 	}
-	if v := jsGet(data, "arrivals"); jsTruthy(v) {
+	if v := valGet(data, "arrivals"); valTruthy(v) {
 		n, ok := length(v)
 		return n + " arrival(s)", ok
 	}
-	if jsTruthy(jsGet(data, "alerts")) {
-		return jsString(jsGet(data, "total")) + " alert(s)", true
+	if valTruthy(valGet(data, "alerts")) {
+		return valString(valGet(data, "total")) + " alert(s)", true
 	}
-	if v := jsGet(data, "disruptions"); jsTruthy(v) {
+	if v := valGet(data, "disruptions"); valTruthy(v) {
 		n, ok := length(v)
-		return jsString(jsGet(data, "systemStatus")) + ", " + n + " disruption(s)", ok
+		return valString(valGet(data, "systemStatus")) + ", " + n + " disruption(s)", ok
 	}
-	if jsTruthy(jsGet(data, "outages")) {
-		return jsString(jsGet(data, "total")) + " outage(s)", true
+	if valTruthy(valGet(data, "outages")) {
+		return valString(valGet(data, "total")) + " outage(s)", true
 	}
-	if jsTruthy(jsGet(data, "connections")) {
-		n, ok := length(jsGet(data, "lines"))
+	if valTruthy(valGet(data, "connections")) {
+		n, ok := length(valGet(data, "lines"))
 		return n + " line(s)", ok
 	}
-	if v := jsGet(data, "activeTrips"); v != jsUndefined {
-		return jsString(v) + " trip(s), " + jsString(jsGet(data, "activeAlerts")) + " alert(s)", true
+	if v := valGet(data, "activeTrips"); v != undefined {
+		return valString(v) + " trip(s), " + valString(valGet(data, "activeAlerts")) + " alert(s)", true
 	}
 	return "ok", true
 }
@@ -220,12 +220,12 @@ func resultSummary(text string) (string, bool) {
 // redactToolArgs keeps rider GPS coordinates out of the logs: a copy of args
 // without lat and lon for nearest_station. Anything but an object gives nil
 // (logged as null). tool is the request's params.name, of any JSON type.
-func redactToolArgs(tool any, args any) *jsx.Object {
-	obj, ok := args.(*jsx.Object)
+func redactToolArgs(tool any, args any) *compat.Object {
+	obj, ok := args.(*compat.Object)
 	if !ok || obj == nil {
 		return nil
 	}
-	safe := jsx.NewObject()
+	safe := compat.NewObject()
 	for _, k := range obj.Keys() {
 		v, _ := obj.Get(k)
 		safe.Set(k, v)
