@@ -116,8 +116,9 @@ func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Anal
 		mentions := func(text string) bool {
 			return strings.Contains(" "+stations.NormalizeStationName(text), q)
 		}
+		borough, isBorough := stations.BoroughCode(params.Location)
 		kept := make([]DisruptionInfo, 0, len(disruptions))
-		for _, d := range disruptions {
+		for i, d := range disruptions {
 			found := false
 			for _, station := range d.AffectedStations {
 				name, ok := station.Str()
@@ -129,7 +130,7 @@ func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Anal
 					break
 				}
 			}
-			if found || mentions(d.Title) || mentions(deref(d.Description)) {
+			if found || mentions(d.Title) || mentions(deref(d.Description)) || (isBorough && s.inBorough(alerts[i], borough)) {
 				kept = append(kept, d)
 			}
 		}
@@ -187,6 +188,28 @@ func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Anal
 		DescriptionsShortened: descriptionsShortened,
 		ServiceNote:           orNull(serviceContext.ServiceNote),
 	}, nil
+}
+
+// inBorough reports whether an alert is about a borough (a code as in StationInfo.Borough): one of
+// the stops it names is there or, when it names none, one of its lines runs there. It goes by stop
+// ID, because station names repeat across boroughs. False when the station list is not loaded.
+func (s *Service) inBorough(alert *SubwayAlert, borough string) bool {
+	for _, stopID := range alert.AffectedStopIDs {
+		if id, ok := stopID.Str(); ok {
+			if station := s.stations.GetStationInfo(id); station != nil && station.Borough == borough {
+				return true
+			}
+		}
+	}
+	if len(alert.AffectedStopIDs) > 0 {
+		return false
+	}
+	for _, route := range alert.AffectedLines {
+		if id, ok := route.Str(); ok && s.stations.LineServesBorough(id, borough) {
+			return true
+		}
+	}
+	return false
 }
 
 // toDisruption converts one alert into its form in the output.

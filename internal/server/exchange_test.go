@@ -199,7 +199,7 @@ var answers = map[string]goAnswer{
 	"http-root":       versionAnswer,
 	"http-root-query": versionAnswer,
 	"http-head-root":  {same: true},
-	"http-server-card": {status: 200, why: "decision 5: the two descriptions no longer say \"real-time\"/\"live\"; version 2.1.0",
+	"http-server-card": {status: 200, why: "decision 5: the two descriptions no longer say \"real-time\"/\"live\"; version 2.1.1",
 		check: func(t *testing.T, e *exchange, resp *httpResponse) {
 			want := e.responseJSON(t).(map[string]any)
 			want["description"] = "NYC Subway MCP server providing train arrivals, service alerts, and station information from MTA data feeds (may not be real time)."
@@ -329,7 +329,7 @@ const noListChanges = `{"prompts":{},"resources":{},"tools":{}}`
 // initializeAnswer: the recorded result with the new version and without
 // listChanged. No session is created, so there is no Mcp-Session-Id to log.
 var initializeAnswer = goAnswer{status: 200,
-	why:   "decision 8: version 2.1.0; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
+	why:   "decision 8: version 2.1.1; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
 	event: `{"sessionId":null}`,
 	check: func(t *testing.T, e *exchange, resp *httpResponse) {
 		want := e.responseJSON(t)
@@ -345,7 +345,7 @@ var initializeAnswer = goAnswer{status: 200,
 	}}
 
 // versionAnswer: the recorded body with the new version.
-var versionAnswer = goAnswer{status: 200, why: "decision 8: version 2.1.0",
+var versionAnswer = goAnswer{status: 200, why: "decision 8: version 2.1.1",
 	check: func(t *testing.T, e *exchange, resp *httpResponse) {
 		want := e.responseJSON(t)
 		want.(map[string]any)["version"] = Version

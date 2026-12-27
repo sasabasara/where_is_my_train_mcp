@@ -483,6 +483,30 @@ func StationServesLine(station *StationInfo, line string) bool {
 	return slices.Contains(station.Routes, normalized)
 }
 
+// boroughCodes are the boroughs as a rider writes them, normalized like station names, with the
+// dataset's code for each.
+var boroughCodes = map[string]string{
+	"manhattan": "M", "brooklyn": "Bk", "queens": "Q", "bronx": "Bx", "the bronx": "Bx", "staten island": "SI",
+}
+
+// BoroughCode returns the borough (as in StationInfo.Borough) that a rider's location names. ok is
+// false for any other location.
+func BoroughCode(location string) (code string, ok bool) {
+	code, ok = boroughCodes[NormalizeStationName(location)]
+	return code, ok
+}
+
+// LineServesBorough reports whether the line stops at a station in the borough (a code as in
+// StationInfo.Borough) during the day. False when the station list is not loaded.
+func (s *Service) LineServesBorough(line, borough string) bool {
+	for _, station := range s.stationData().byStopID {
+		if station.Borough == borough && StationServesLine(station, line) {
+			return true
+		}
+	}
+	return false
+}
+
 const lastStop = "Last Stop"
 
 // DirectionLabel returns the platform direction label for a stop ID ending in N

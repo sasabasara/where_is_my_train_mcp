@@ -4,6 +4,7 @@ package tools
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -23,7 +24,7 @@ func routeTrip(routeID string) *gtfsrt.FeedEntity {
 }
 
 // toolWorld is a world with the alert, outage and equipment fixtures, one
-// station and two routes of static GTFS, and feeds with two L trips, an A trip
+// station and the routes of static GTFS, and feeds with two L trips, an A trip
 // and a 42 St shuttle trip while the G feed is down. With trips given, those are
 // the feed instead and every feed is up.
 func toolWorld(t *testing.T, trips ...[]*gtfsrt.FeedEntity) *world {
@@ -32,14 +33,18 @@ func toolWorld(t *testing.T, trips ...[]*gtfsrt.FeedEntity) *world {
 	w.serveJSON(alertsURL, fixture(t, "subway-alerts.json"))
 	w.serveJSON(outagesURL, fixture(t, "ene-outages.json"))
 	w.serveJSON(equipmentURL, fixture(t, "ene-equipments.json"))
+	// Every route ID of routes.txt; two with their real rows (2026-10-11)
+	var routes []stations.Route
+	for _, id := range strings.Fields("A C E D F FX M G J Z N Q R W GS FS H 1 2 3 4 5 6 6X 7 7X SI") {
+		routes = append(routes, stations.Route{RouteID: id})
+	}
 	w.stations.SetGTFSData(
 		[]stations.Stop{{StopID: "S22", StopName: "New Dorp", LocationType: "1", StopLat: "0", StopLon: "0"}},
 		nil,
-		// Real routes.txt rows (2026-10-11)
-		[]stations.Route{
+		append(routes, []stations.Route{
 			{RouteID: "B", RouteShortName: "B", RouteLongName: "6 Avenue Express", RouteDesc: "Trains operate, weekdays only, between 145 St, Manhattan, and Brighton Beach, Brooklyn."},
 			{RouteID: "L", RouteShortName: "L", RouteLongName: "14 St-Canarsie Local", RouteDesc: "Trains operate between 8 Av, Manhattan, and Canarsie-Rockaway Pkwy, Brooklyn."},
-		},
+		}...),
 	)
 	w.stations.MarkStationInfoLoaded()
 	if len(trips) > 0 {
@@ -217,6 +222,134 @@ func TestServiceDisruptions(t *testing.T) {
 	t.Run("is normal when a line has no active alerts", func(t *testing.T) {
 		data := toolWorld(t).call("service_disruptions", obj{"line": "G"}).Data
 		equal(t, at(data, "systemStatus"), "normal")
+	})
+}
+
+// boroughWorld has one alert in effect per entry: its ID and the lines and stops it names. The
+// station list has a few stations of each borough; two of them are called "86 St".
+func boroughWorld(t *testing.T, alerts map[string][2][]string) *world {
+	t.Helper()
+	w := toolWorld(t)
+	row := func(id, name, borough, routes string) map[string]any {
+		return obj{"gtfs_stop_id": id, "complex_id": id, "stop_name": name, "borough": borough, "daytime_routes": routes}
+	}
+	if err := w.stations.SetStations([]map[string]any{
+		row("626", "86 St", "M", "4 5 6"),
+		row("613", "Hunts Point Av", "Bx", "6"),
+		row("R44", "86 St", "Bk", "R"),
+		row("R24", "City Hall", "M", "R W"),
+		row("G08", "Forest Hills-71 Av", "Q", "E F M R"),
+		row("S22", "New Dorp", "SI", "SIR"),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	entities := list{}
+	for id, names := range alerts {
+		informed := list{}
+		for _, line := range names[0] {
+			informed = append(informed, obj{"route_id": line})
+		}
+		for _, stop := range names[1] {
+			informed = append(informed, obj{"stop_id": stop})
+		}
+		entities = append(entities, obj{"id": id, "alert": obj{
+			"informed_entity": informed,
+			"header_text":     obj{"translation": list{obj{"language": "en", "text": id}}},
+		}})
+	}
+	w.serveJSON(alertsURL, obj{"entity": entities})
+	return w
+}
+
+func TestServiceDisruptionsInABorough(t *testing.T) {
+	w := boroughWorld(t, map[string][2][]string{
+		"SIR delays":             {{"SI"}, nil},
+		"New Dorp exit closed":   {{"SI"}, {"S22"}},
+		"Forest Hills stairs":    {{"R"}, {"G08N"}},
+		"6 delays":               {{"6"}, nil},
+		"Bay Ridge stop skipped": {{"R"}, {"R44"}},
+		"R to Manhattan skips":   {{"R"}, {"R44"}},
+		"unknown stop":           {{"6"}, {"X99"}},
+	})
+	for location, want := range map[string][]string{
+		"staten island": {"New Dorp exit closed", "SIR delays"},
+		"Queens":        {"Forest Hills stairs"},
+		"bronx":         {"6 delays"},
+		"The Bronx":     {"6 delays"},
+		" MANHATTAN ":   {"6 delays", "R to Manhattan skips"}, // the second one says so
+		"brooklyn":      {"Bay Ridge stop skipped", "R to Manhattan skips"},
+	} {
+		result := w.call("service_disruptions", obj{"location": location})
+		equal(t, result.IsError, false)
+		if got := sorted(strs(t, pluck(t, at(result.Data, "disruptions"), "title"))); !slices.Equal(got, want) {
+			t.Errorf("%q: %q, want %q", location, got, want)
+		}
+		match(t, result.Data, obj{"systemStatus": "service_changes", "filteredLocation": location})
+		equal(t, result.Message, "Service disruption analysis for "+location)
+	}
+
+	t.Run("goes by the words alone without the station list", func(t *testing.T) {
+		data := toolWorld(t).call("service_disruptions", obj{"location": "staten island"}).Data
+		equal(t, at(data, "counts", "total"), 0)
+	})
+}
+
+func TestUnknownLine(t *testing.T) {
+	const lines = "1 2 3 4 5 6 7 A B C D E F G J L M N Q R S SIR W Z"
+	calls := map[string]obj{
+		"service_disruptions": {}, "service_status": {}, "subway_alerts": {},
+		"next_trains": {"station": "new dorp"}, "station_transfers": {"station": "new dorp"},
+	}
+	ask := func(w *world, tool, line string) answer {
+		args := obj{"line": line}
+		for k, v := range calls[tool] {
+			args[k] = v
+		}
+		return w.call(tool, args)
+	}
+	for tool := range calls {
+		t.Run(tool, func(t *testing.T) {
+			w := toolWorld(t)
+			for _, line := range []string{"X", "ZZ", "8", " x "} {
+				result := ask(w, tool, line)
+				equal(t, result.IsError, true)
+				equal(t, result.Status, "error")
+				equal(t, result.Data, obj{"query": line})
+				equal(t, result.Message, `"`+line+`" isn't a subway line. Lines: `+lines+".")
+			}
+			if n := len(w.upstream.requests); n != 0 {
+				t.Errorf("%d upstream requests before refusing the line", n)
+			}
+			for _, line := range []string{"l", " SIR ", "6x", "S", "GS", "si", "FS", "h", "7X", "fx", "6"} {
+				if result := ask(w, tool, line); result.IsError {
+					t.Errorf("line %q is refused: %s", line, result.Message)
+				}
+			}
+			// A blank line is no line
+			for _, line := range []string{"", "  "} {
+				if result := ask(w, tool, line); result.IsError {
+					t.Errorf("line %q is refused: %s", line, result.Message)
+				}
+			}
+		})
+	}
+
+	t.Run("is not refused without route data", func(t *testing.T) {
+		w := toolWorld(t)
+		w.stations.SetGTFSData(w.stations.GetStopsData(), nil, nil)
+		for tool := range calls {
+			if result := ask(w, tool, "X"); result.IsError {
+				t.Errorf("%s: %s", tool, result.Message)
+			}
+		}
+	})
+
+	t.Run("comes after a missing station and before an unknown one", func(t *testing.T) {
+		w := toolWorld(t)
+		for _, tool := range []string{"next_trains", "station_transfers"} {
+			equal(t, w.call(tool, obj{"line": "X"}).Message, "Please provide a station name or stop_id.")
+			mustMatch(t, `^"X" isn't a subway line`, w.call(tool, obj{"line": "X", "station": "asdfgh"}).Message)
+		}
 	})
 }
 

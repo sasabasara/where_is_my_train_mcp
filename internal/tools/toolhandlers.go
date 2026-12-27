@@ -312,6 +312,23 @@ func lineName(line string) string {
 	return name
 }
 
+// unknownLine returns the message for a line that is not a subway line. ok is false when there is
+// nothing to say: no line was given, the line exists, or no route data is loaded to tell.
+func (h *Handlers) unknownLine(line string) (message string, ok bool) {
+	routes := h.stations.GetRoutesData()
+	if compat.Trim(line) == "" || len(routes) == 0 {
+		return "", false
+	}
+	ids := make([]string, len(routes))
+	for i, route := range routes {
+		if stations.RouteMatchesLine(route.RouteID, line) {
+			return "", false
+		}
+		ids[i] = route.RouteID
+	}
+	return `"` + line + `" isn't a subway line. Lines: ` + strings.Join(stations.RiderLines(ids), " ") + ".", true
+}
+
 // servicePattern says when a line normally runs, in the MTA's words (routes.txt), e.g. the B:
 // "Trains operate, weekdays only, ...". Lets a rider hear why there are no trains instead of
 // "all normal". ok is false (null) when routes.txt has no description for the line.
@@ -335,15 +352,12 @@ func (h *Handlers) servicePattern(line string) (pattern string, ok bool) {
 	return strings.Join(descriptions, " "), true
 }
 
-// boroughNames are the boroughs as a rider writes them, normalized like station names.
-var boroughNames = []string{"manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island"}
-
 // knownLocation reports whether a service_disruptions location is a borough or part of a station
 // name, by the rule that finds locations in alerts: normalized, and matched at a word start. It
 // looks at the station data that is loaded.
 func (h *Handlers) knownLocation(location string) bool {
 	normalized := stations.NormalizeStationName(location)
-	if slices.Contains(boroughNames, normalized) {
+	if _, isBorough := stations.BoroughCode(location); isBorough {
 		return true
 	}
 	return slices.ContainsFunc(h.stations.GetStopsData(), func(stop stations.Stop) bool {
@@ -370,6 +384,9 @@ func (h *Handlers) handleServiceDisruptions(ctx context.Context, a arguments) (R
 			return Result{}, errors.New("Cannot read properties of null (reading 'line')")
 		}
 		line, location, severity := lineArg.orEmpty(), locationArg.orEmpty(), severityArg.orEmpty()
+		if message, unknown := h.unknownLine(line); unknown {
+			return h.errorResponse(queryData{line}, message)
+		}
 
 		activeAlerts, data, err := both(
 			func() ([]*alerts.SubwayAlert, error) {
@@ -971,6 +988,9 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 	line := lineArg.orEmpty()
 
 	return h.attempt("next_trains", "Train arrival data temporarily unavailable.", func() (Result, error) {
+		if message, unknown := h.unknownLine(line); unknown {
+			return h.errorResponse(queryData{line}, message)
+		}
 		resolved := h.resolveStation(stationQuery, stopIDArg, line)
 		if resolved.kind == "not_found" {
 			query := stopIDArg
@@ -1390,6 +1410,9 @@ func (h *Handlers) handleServiceStatus(ctx context.Context, a arguments) (Result
 		if a.null {
 			return Result{}, errors.New("Cannot read properties of null (reading 'line')")
 		}
+		if message, unknown := h.unknownLine(lineArg.orEmpty()); unknown {
+			return h.errorResponse(queryData{lineArg.value}, message)
+		}
 		// "" when the rider gave no line
 		line := ""
 		if lineArg.is == given {
@@ -1528,6 +1551,9 @@ func (h *Handlers) handleSubwayAlerts(ctx context.Context, a arguments) (Result,
 		if a.null {
 			return Result{}, errors.New("Cannot read properties of null (reading 'line')")
 		}
+		if message, unknown := h.unknownLine(lineArg.orEmpty()); unknown {
+			return h.errorResponse(queryData{lineArg.value}, message)
+		}
 		found, err := h.alerts.GetSubwayAlerts(ctx, alerts.AlertFilters{
 			Line:       lineArg.orEmpty(),
 			ActiveOnly: activeOnlyArg.is != given || activeOnlyArg.value, // active alerts only, unless false is given
@@ -1622,6 +1648,9 @@ func (h *Handlers) handleStationTransfers(ctx context.Context, a arguments) (Res
 	}
 
 	return h.attempt("station_transfers", "Transfer information temporarily unavailable.", func() (Result, error) {
+		if message, unknown := h.unknownLine(lineArg.orEmpty()); unknown {
+			return h.errorResponse(queryData{lineArg.value}, message)
+		}
 		resolved := h.resolveStation(stationQuery, stopID, lineArg.orEmpty())
 		if resolved.kind == "not_found" {
 			return h.errorResponse(queryData{stationQuery}, resolved.message)

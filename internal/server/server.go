@@ -33,7 +33,7 @@ const (
 	// ServerName is the MCP server name clients see.
 	ServerName = "where-is-my-train-mta"
 	// Version is the server version.
-	Version = "2.1.0"
+	Version = "2.1.1"
 
 	defaultPort = "3000"
 )
