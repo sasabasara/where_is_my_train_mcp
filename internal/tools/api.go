@@ -1,4 +1,4 @@
-// Package tools implements the MCP tools (the port of src/handlers/toolHandlers.ts).
+// Package tools implements the MCP tools and the text of the MCP resources.
 package tools
 
 import (
@@ -14,8 +14,8 @@ type Result struct {
 }
 
 // Caller runs one tool by name with its raw JSON arguments. A returned error
-// (the TypeScript handler threw) makes the server answer with the tool's
-// generic "temporarily unavailable" text.
+// makes the server answer with the tool's generic "temporarily unavailable"
+// text.
 type Caller interface {
 	Call(ctx context.Context, name string, args json.RawMessage) (Result, error)
 }

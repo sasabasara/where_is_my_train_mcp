@@ -17,7 +17,7 @@ import (
 
 // Transport is an http.RoundTripper that answers every request from the active corpus.
 // A request for a URL the corpus does not have fails and is remembered: it means the code under
-// test asked upstream for something the TypeScript server never asks for (or spelled a URL
+// test asked upstream for something the reference server never asks for (or spelled a URL
 // differently, e.g. "nyct/gtfs" for "nyct%2Fgtfs"), which is a test failure, not a network call.
 type Transport struct {
 	mu       sync.Mutex
@@ -102,8 +102,8 @@ func (t *Transport) Unknown() []string {
 	return append([]string(nil), t.unknown...)
 }
 
-// LogLine is one line the server logged. Stream is "out" (console.log / console.info) or
-// "err" (console.error / console.warn).
+// LogLine is one line the server logged. Stream is "out" (events and plain lines) or "err"
+// (errors).
 type LogLine struct {
 	Stream string
 	Text   string
@@ -152,7 +152,7 @@ func (b *LogBuffer) Take() []LogLine {
 // The clock is the synctest bubble's fake time.Now plus a fixed offset, chosen when the first
 // corpus becomes active so that Env.Now() equals that corpus's capture time. Timers the code
 // under test creates (time.AfterFunc, time.NewTimer, context.WithTimeout, time.Sleep) run on the
-// same fake clock, so advancing it in the test fires them exactly when the TypeScript server's
+// same fake clock, so advancing it in the test fires them exactly when the reference server's
 // timers fired. A Harness must therefore be created and used inside one synctest bubble.
 type Harness struct {
 	Env       *env.Env
@@ -180,7 +180,7 @@ func (h *Harness) Now() time.Time {
 	return time.Now().Add(time.Duration(h.offset.Load()))
 }
 
-// NowMs is Now in Unix milliseconds (what Date.now() was for the TypeScript server).
+// NowMs is Now in Unix milliseconds.
 func (h *Harness) NowMs() int64 { return h.Now().UnixMilli() }
 
 // SetClock makes Now return at this moment. Only the offset changes: timers already set keep

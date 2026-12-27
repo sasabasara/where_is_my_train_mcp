@@ -162,7 +162,7 @@ func compareEquipment(t testing.TB, body []byte) []Equipment {
 	return rows
 }
 
-// The saved fixtures of the TypeScript tests (src/__fixtures__).
+// The typed structs on the saved fixtures of the three JSON feeds.
 func TestJSONTypesReadTheFeeds(t *testing.T) {
 	read := func(name string) []byte {
 		b, err := os.ReadFile(filepath.Join("testdata", "json", name))
@@ -209,7 +209,7 @@ func TestJSONTypesReadTheFeeds(t *testing.T) {
 		}
 	})
 
-	// Shapes the feeds do not have today but the TypeScript tolerated.
+	// Shapes the feeds do not have today but that must be read without an error.
 	t.Run("absent, null and odd values", func(t *testing.T) {
 		feed, err := decodeAlerts([]byte(`{"entity":[
 			{"id":"no alert"},

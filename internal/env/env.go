@@ -16,8 +16,7 @@ import (
 // Env is shared by all services of one server instance. Fields are set once,
 // before the services start, and never changed afterwards.
 type Env struct {
-	// Now is the wall clock. Everything that the TypeScript server read with
-	// Date.now() or new Date() goes through this.
+	// Now is the wall clock. All code that needs the current time reads it here.
 	Now func() time.Time
 	// HTTP performs every upstream request (MTA feeds, data.ny.gov, GTFS zip).
 	// Per-request timeouts are set by the callers with context deadlines.
@@ -39,11 +38,11 @@ func Default() *Env {
 	}
 }
 
-// NowMs is Date.now(): Unix time in milliseconds.
+// NowMs is the current Unix time in milliseconds.
 func (e *Env) NowMs() int64 { return e.Now().UnixMilli() }
 
-// Logger writes one line per call. Out is where console.log went, Err where
-// console.error went. Safe for concurrent use.
+// Logger writes one line per call: events and plain lines to Out, errors to Err.
+// Safe for concurrent use.
 type Logger struct {
 	mu  sync.Mutex
 	out io.Writer
@@ -55,7 +54,7 @@ func NewLogger(out, err io.Writer) *Logger { return &Logger{out: out, err: err} 
 // Discard drops everything; handy in tests.
 func Discard() *Logger { return NewLogger(io.Discard, io.Discard) }
 
-// Event writes v as one compact JSON line to Out (console.log(JSON.stringify(v))).
+// Event writes v as one compact JSON line to Out.
 // Use a struct or *jsx.Object so the field order is fixed.
 func (l *Logger) Event(v any) { l.write(l.out, v) }
 

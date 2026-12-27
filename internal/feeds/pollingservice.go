@@ -8,12 +8,10 @@ import (
 )
 
 // The poller keeps the 30-second cache warm so that riders' requests find it
-// filled: it refreshes a little before the cache would expire, and forces the
-// refresh so that the cache never lapses between two polls.
-//
-// This is the one deliberate change from src/services/pollingService.ts, which
-// polled every 45 seconds without forcing. There, about a third of the time a
-// request found the cache expired and waited for the MTA.
+// filled: every 25 seconds, a little before the cache would expire, it forces a
+// refresh, so that the cache never lapses between two polls. With a longer
+// interval, or without forcing, some requests would find the cache expired and
+// wait for the MTA.
 //
 // A forced refresh is an ordinary refresh that does not look at the cache
 // first. It joins a refresh that is already in flight, compares each feed with
@@ -24,13 +22,13 @@ const (
 	pollingForceRefresh = true
 )
 
-// StartPolling is startPolling: it fetches once right away and then on every
-// tick, in the background, until ctx is done.
+// StartPolling fetches once right away and then on every tick, in the
+// background, until ctx is done.
 func (s *Service) StartPolling(ctx context.Context) {
 	s.env.Log.Line("Starting MTA background polling service...")
 
 	go func() {
-		// The ticker starts with the initial fetch, as setInterval did, not after it.
+		// The ticker starts with the initial fetch, not after it.
 		ticker := time.NewTicker(pollingInterval)
 		defer ticker.Stop()
 

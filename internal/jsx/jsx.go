@@ -1,8 +1,8 @@
 // Package jsx holds the small pieces of JavaScript behaviour that the tool
 // output depends on: JSON.stringify formatting, object key order, Map/Set
 // insertion order, Math.round, String.prototype.trim and UTF-16 string slicing.
-// The server's JSON is read by a language model, so the Go output is kept
-// identical to what the TypeScript server produced.
+// The server's JSON is compared byte for byte with recorded reference answers
+// (internal/difftest), which were written by JavaScript.
 package jsx
 
 import (
@@ -305,7 +305,7 @@ func NumStr(x float64) string {
 
 // Space is the body of a regexp character class matching what JavaScript's \s
 // matches. Go's \s is ASCII only, so write "[" + jsx.Space + "]" instead of \s
-// (and "[^" + jsx.Space + "]" instead of \S) when porting a regular expression.
+// (and "[^" + jsx.Space + "]" instead of \S) where that set is meant.
 const Space = `\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
 
 // IsSpace reports whether r is whitespace for JavaScript's \s and trim().

@@ -1,11 +1,11 @@
-// Package server is the MCP protocol and HTTP layer of the NYC subway server:
-// the port of src/index.ts, src/app.ts and src/server.ts.
+// Package server is the MCP protocol and HTTP layer of the NYC subway server.
 //
 // It serves MCP over stateless Streamable HTTP (POST /mcp, one JSON response
-// per request, no sessions) with the official Go SDK. What a client and the
-// model see is unchanged from the TypeScript server: the tools, prompts and
-// resources are served from protocol.json, recorded from that server. The tool
-// logic itself lives behind tools.Caller.
+// per request, no sessions) with the official Go SDK. The tools, prompts and
+// resources that a client and the model see are served from protocol.json, which
+// was recorded from the previous TypeScript implementation of this server
+// (version 1.x, last present at commit c9a6b19). The tool logic itself lives
+// behind tools.Caller.
 package server
 
 import (
@@ -27,8 +27,7 @@ import (
 const (
 	// ServerName is the MCP server name clients see.
 	ServerName = "where-is-my-train-mta"
-	// Version is the server version (the TypeScript server read it from
-	// package.json; 1.2.0 was its last).
+	// Version is the server version.
 	Version = "2.0.0"
 
 	defaultPort = "3000"
@@ -78,9 +77,9 @@ func Run(ctx context.Context, d Deps) error {
 // shutdownGrace is how long requests in flight may take after a stop signal.
 const shutdownGrace = 10 * time.Second
 
-// newHTTPServer sets the timeouts Express did not have: a client that sends
-// its request slowly, or does not read the answer, or keeps an idle connection
-// open, is cut off.
+// newHTTPServer sets timeouts, which net/http leaves off by default: a client
+// that sends its request slowly, or does not read the answer, or keeps an idle
+// connection open, is cut off.
 func newHTTPServer(handler http.Handler) *http.Server {
 	return &http.Server{
 		Handler:           handler,
@@ -96,8 +95,8 @@ func serve(ctx context.Context, d Deps, ln net.Listener) error {
 	log, now := a.d.Env.Log, a.d.Env.Now
 	srv := newHTTPServer(a)
 
-	// The TypeScript server logged PORT as it was given: a string from the
-	// environment, the number 3000 by default.
+	// PORT is logged as it was given: a string from the environment, the
+	// number 3000 by default.
 	var port any = 3000
 	if p := os.Getenv("PORT"); p != "" {
 		port = p
@@ -118,8 +117,8 @@ func serve(ctx context.Context, d Deps, ln net.Listener) error {
 	}
 	if d.LoadStationInfo != nil {
 		go func() {
-			// Not waited for and, as in the TypeScript server, not fatal: the
-			// tools work without the station list.
+			// Not waited for and not fatal: the tools work without the station
+			// list.
 			if err := d.LoadStationInfo(work); err != nil {
 				log.Event(loadEvent("station_info_loaded", now(), err))
 			}

@@ -2,19 +2,19 @@ package stations
 
 import "math"
 
-// CalculateDistance is calculateDistance from src/utils/index.ts: the
-// great-circle distance in metres between two points (haversine formula).
+// CalculateDistance returns the great-circle distance in metres between two
+// points (haversine formula).
 //
-// The float64() conversions keep every product rounded on its own, as in
-// JavaScript; without them the Go compiler may fuse a multiply and an add
-// into one instruction on arm64 and get a different last bit.
+// The float64() conversions keep every product rounded on its own; without them
+// the Go compiler may fuse a multiply and an add into one instruction on arm64
+// and get a different last bit than the recorded results.
 //
-// Math.sin, Math.cos and Math.atan2 are not specified to the last bit, and
-// V8's and Go's implementations can differ in the last place, so the result is
-// not always bit-for-bit the same as in Node. In the golden test nine values
-// in ten are identical, the largest difference is a tenth of a micrometre (on
-// distances of thousands of kilometres), and Math.round of the distance, which
-// is what the server shows, is the same every time.
+// Sine, cosine and arctangent are not specified to the last bit, and the
+// recorded results come from another implementation (V8's), so the result is not
+// always bit-for-bit the same. In the golden test nine values in ten are
+// identical, the largest difference is a tenth of a micrometre (on distances of
+// thousands of kilometres), and the distance rounded to a metre, which is what
+// the server shows, is the same every time.
 func CalculateDistance(lat1, lon1, lat2, lon2 float64) float64 {
 	const R = 6371000
 	dLat := float64((lat2-lat1)*math.Pi) / 180

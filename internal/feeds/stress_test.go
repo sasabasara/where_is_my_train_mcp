@@ -360,7 +360,7 @@ func TestStress(t *testing.T) {
 				limit = 2
 			}
 			if name == "nyct_ene_equipments.json" {
-				continue // not single-flight, as in the TypeScript
+				continue // not single-flight: concurrent callers each make a request
 			}
 			if n > limit {
 				t.Errorf("%d requests for %s were in flight at once, want at most %d", n, name, limit)

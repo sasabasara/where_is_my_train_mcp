@@ -14,12 +14,12 @@ import (
 )
 
 // The independent audit checks a server against the raw MTA data rather than against the
-// TypeScript server's answers. oracle/audit.mjs works out, with protobufjs and a few lines of its
+// reference server's answers. oracle/audit.mjs works out, with protobufjs and a few lines of its
 // own (no server code), which arrivals the recorded feeds predict at every station; the checks
-// below (those of scripts/audit-live.mjs) hold any server's answers against that.
+// below hold any server's answers against that.
 //
 //   - TestIndependentAudit runs them on the Go server (newCaller).
-//   - TestAuditChecker runs the very same checks on the TypeScript server's recorded answers:
+//   - TestAuditChecker runs the very same checks on the reference server's recorded answers:
 //     that is what shows the checker itself is right.
 //   - TestAuditCheckerCatches feeds it wrong answers, to show it is not passing by default.
 
@@ -108,7 +108,7 @@ func loadAudit(t testing.TB, corpus string) (*auditFile, []auditStep) {
 	return &file, steps
 }
 
-// auditCounts are the checks that passed, counted as scripts/audit-live.mjs counts them.
+// auditCounts are the checks that passed.
 type auditCounts struct {
 	Stations          int // stations whose arrivals were asked for
 	Arrivals          int // arrivals listed in those answers
@@ -318,7 +318,7 @@ func (a *auditor) checkDirection(station *auditStation, direction, text string) 
 		}
 		a.counts.DirectionChecks++
 	}
-	// Beyond audit-live.mjs: the list must be the raw feeds' arrivals at those platforms.
+	// The list must also be the raw feeds' arrivals at those platforms.
 	var expected []auditArrival
 	for _, e := range station.Arrivals {
 		if strings.HasSuffix(e.StopID, direction) {
@@ -445,7 +445,7 @@ func (a *auditor) complete() error {
 }
 
 // TestIndependentAudit holds the Go server (newCaller in wire_test.go) against the raw MTA data
-// of four corpora, station by station, without the TypeScript server's answers: next_trains for
+// of four corpora, station by station, without the reference server's answers: next_trains for
 // every station must list exactly the first arrivals the decoded feeds predict there, and
 // find_station, station_transfers, nearest_station and elevator_and_escalator_status must find
 // every station and every recorded outage. It skips while newCaller skips.
@@ -493,8 +493,8 @@ func TestIndependentAudit(t *testing.T) {
 	}
 }
 
-// TestAuditChecker runs the audit's checks over the TypeScript server's recorded answers to the
-// same calls. They must all pass: a failure here is a bug in the checker or in the TypeScript
+// TestAuditChecker runs the audit's checks over the reference server's recorded answers to the
+// same calls. They must all pass: a failure here is a bug in the checker or in the reference
 // server, and either way has to be understood before the audit is trusted on the Go server.
 func TestAuditChecker(t *testing.T) {
 	for _, corpus := range auditCorpora {

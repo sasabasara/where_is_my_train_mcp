@@ -10,7 +10,7 @@ import (
 )
 
 // Small direct tests of the pure functions. Their behaviour as a whole is
-// compared with the TypeScript in TestProtectionCases.
+// compared with the reference server in TestProtectionCases.
 
 func counts(pairs ...any) *lineCounts {
 	c := jsx.NewOMap[lineKey, int]()
@@ -54,7 +54,7 @@ func TestTripKey(t *testing.T) {
 	}
 	cases := []struct {
 		entity *gtfsrt.FeedEntity
-		want   string // what the TypeScript tripKey returns
+		want   string // the trip's key
 	}{
 		{entity("000001", &gtfsrt.TripDescriptor{RouteId: proto.String("3"), TripId: proto.String("075950_3..S"), StartDate: proto.String("20261011"), StartTime: proto.String("12:39:30")}),
 			`["3","075950_3..S","20261011","12:39:30"]`},
@@ -112,8 +112,8 @@ func TestTripCounts(t *testing.T) {
 		{Id: proto.String("v"), Vehicle: &gtfsrt.VehiclePosition{}}, // not a trip update
 	}}
 	got := string(jsx.MustMarshal(countsObject(tripCounts(f, now))))
-	// Object.fromEntries of the TypeScript Map: number-like keys first, then
-	// first-seen order; the trip without route_id is under "undefined".
+	// Number-like keys first, then first-seen order; the trip without route_id is
+	// under "undefined".
 	if want := `{"6":3,"GS":3,"undefined":1,"":1}`; got != want {
 		t.Errorf("counts = %s, want %s", got, want)
 	}

@@ -18,15 +18,14 @@ import (
 	"whereismytrain/internal/gtfsrt"
 )
 
-// TestProtectionLogParity replays the script of
-// testdata/gen/protection-logs.mjs, which ran the TypeScript service through a
-// drop, a short retry, a recovery, a failed retry, an expiry and an unprotected
-// drop, and saved every line it logged. The Go service must log the same
-// events with the same fields in the same order.
+// TestProtectionLogParity replays the script of testdata/gen/protection-logs.mjs:
+// a drop, a short retry, a recovery, a failed retry, an expiry and an
+// unprotected drop. The service must log the same events as the reference server
+// (see parity_test.go), with the same fields in the same order.
 func TestProtectionLogParity(t *testing.T) {
 	var typescript struct {
-		Info  []string `json:"info"`  // console.info: the feed_* events
-		Error []string `json:"error"` // console.error
+		Info  []string `json:"info"`  // the feed_* events
+		Error []string `json:"error"` // the error log
 	}
 	saved, err := os.ReadFile(filepath.Join("testdata", "parity", "protection-logs.json"))
 	if err != nil {

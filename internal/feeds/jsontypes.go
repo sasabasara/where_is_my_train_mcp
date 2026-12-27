@@ -9,15 +9,14 @@ import (
 // The MTA JSON feeds, typed. The structs list the fields the server reads
 // today; to read another one, add a field with the feed's key as its json tag.
 //
-// Shape rules, chosen so that the TypeScript reads port one to one:
+// Shape rules:
 //
 //   - A leaf (string, number) is a Value: it remembers whether the key was
 //     absent, null, a string or a number. See Value for the reads.
-//   - A nested object the TypeScript read with `?.` or `?? {}` is a plain
-//     struct: absent and null both leave it zero, and every Value in it is
-//     then absent, which is what the TypeScript saw.
-//   - A nested object whose presence the TypeScript tested is a pointer.
-//   - An array read with `?? []` is a slice; absent and null leave it nil.
+//   - A nested object is a plain struct when only its fields matter: absent and
+//     null both leave it zero, and every Value in it is then absent.
+//   - A nested object whose presence matters is a pointer.
+//   - An array is a slice; absent and null leave it nil.
 //
 // The values returned by the Fetch functions are cached and shared between
 // callers: read-only.
@@ -33,18 +32,18 @@ type AlertFeed struct {
 // AlertEntity is one feed entity.
 type AlertEntity struct {
 	ID Value `json:"id"`
-	// Alert is nil when the entity has no alert (absent or null); the
-	// TypeScript skipped such entities.
+	// Alert is nil when the entity has no alert (absent or null); such entities
+	// are skipped.
 	Alert *Alert `json:"alert"`
 }
 
-// Alert is entity.alert.
+// Alert is the alert of a feed entity.
 type Alert struct {
 	ActivePeriod    []AlertPeriod   `json:"active_period"`
 	InformedEntity  []AlertSelector `json:"informed_entity"`
 	HeaderText      AlertText       `json:"header_text"`
 	DescriptionText AlertText       `json:"description_text"`
-	// Mercury is alert['transit_realtime.mercury_alert'] ?? {}.
+	// Mercury is the MTA's extension; its fields are absent when the alert has none.
 	Mercury MercuryAlert `json:"transit_realtime.mercury_alert"`
 }
 
@@ -59,7 +58,7 @@ type AlertPeriod struct {
 type AlertSelector struct {
 	RouteID Value `json:"route_id"`
 	StopID  Value `json:"stop_id"`
-	// Mercury is ie['transit_realtime.mercury_entity_selector'].
+	// Mercury is the MTA's extension of the entry.
 	Mercury MercurySelector `json:"transit_realtime.mercury_entity_selector"`
 }
 
@@ -116,13 +115,9 @@ type Equipment struct {
 }
 
 // decodeAlerts parses the alerts feed. It fails with a *json.SyntaxError when
-// the body is not JSON (the TypeScript res.json() threw), and with "Invalid
-// alerts feed structure" when it is JSON without an entity array.
-//
-// One thing is stricter than the TypeScript, which kept any payload that had
-// an entity array: a nested field of the wrong JSON type (say, active_period
-// as an object) is rejected here. The TypeScript threw later, when a tool
-// read that field; either way the tool answers "temporarily unavailable".
+// the body is not JSON, and with "Invalid alerts feed structure" when it is JSON
+// without an entity array or with a nested field of the wrong JSON type (say,
+// active_period as an object). The tools then answer "temporarily unavailable".
 func decodeAlerts(body []byte) (*AlertFeed, error) {
 	var data struct {
 		Entity *[]AlertEntity `json:"entity"`
@@ -137,7 +132,7 @@ func decodeAlerts(body []byte) (*AlertFeed, error) {
 }
 
 // decodeRows parses a feed that is a JSON array of rows; invalid is the error
-// for anything else (Array.isArray(data) was false). The result is never nil.
+// for any other JSON. The result is never nil.
 func decodeRows[T any](body []byte, invalid string) ([]T, error) {
 	var rows []T
 	if err := json.Unmarshal(body, &rows); err != nil {
@@ -150,7 +145,7 @@ func decodeRows[T any](body []byte, invalid string) ([]T, error) {
 }
 
 // structureError keeps a JSON syntax error as it is and reports everything
-// else (valid JSON of the wrong shape) under the TypeScript's message.
+// else (valid JSON of the wrong shape) under the message invalid.
 func structureError(invalid string, err error) error {
 	var syntax *json.SyntaxError
 	if errors.As(err, &syntax) {

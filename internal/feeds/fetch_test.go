@@ -15,9 +15,8 @@ import (
 	"whereismytrain/internal/gtfsrt"
 )
 
-// Go-only tests of the request layer and of the things that Node's single
-// thread gave the TypeScript for free: single-flight, callers that give up,
-// and shutting down.
+// Tests of the request layer and of what concurrent callers rely on:
+// single-flight, callers that give up, and shutting down.
 
 var testStart = time.Date(2026, time.October, 11, 18, 59, 0, 0, time.UTC)
 
@@ -27,7 +26,7 @@ func inBubble(t *testing.T, name string, test func(t *testing.T, h *harness)) {
 	})
 }
 
-// Every branch of fetchSingleFeed, with the TypeScript's error messages.
+// Every branch of fetchSingleFeed, with its error messages.
 func TestFetchSingleFeed(t *testing.T) {
 	const url = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l"
 	stamped := func(h *harness, age int64) responder {

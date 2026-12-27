@@ -14,7 +14,7 @@ func respondJSON(body string) responder {
 	return func(*http.Request) (*http.Response, error) { return respondBytes([]byte(body)), nil }
 }
 
-// Port of src/services/jsonFeeds.test.ts, case for case.
+// Caching and sharing of the JSON feeds.
 func TestJSONFeeds(t *testing.T) {
 	start := time.Date(2026, time.October, 11, 18, 0, 0, 0, time.UTC)
 
@@ -114,7 +114,7 @@ func TestJSONFeeds(t *testing.T) {
 	}
 }
 
-// The rest of this file is not in the TypeScript suite.
+// Errors, odd bodies and callers that give up.
 
 func TestJSONFeedErrors(t *testing.T) {
 	start := time.Date(2026, time.October, 11, 18, 0, 0, 0, time.UTC)

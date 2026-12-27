@@ -180,13 +180,14 @@ func (o Options) selected(i int, step Step) bool {
 	return true
 }
 
-// Mismatch is one difference between the Go server and the TypeScript server.
+// Mismatch is one difference between the Go server and the reference server.
 type Mismatch struct {
 	// Step is the index of the script step (the line number in the script file minus one).
 	Step int
-	// Kind is "text" (the answer differs), "isError", "error" (Go returned an error where
-	// TypeScript answered), "no-error" (TypeScript threw, Go answered), "panic", "clock", "logs",
-	// "fetch" (different upstream requests) or "upstream" (a request no corpus can answer).
+	// Kind is "text" (the answer differs), "isError", "error" (Go returned an error where the
+	// reference server answered), "no-error" (the reference server threw, Go answered), "panic",
+	// "clock", "logs", "fetch" (different upstream requests) or "upstream" (a request no corpus can
+	// answer).
 	Kind   string
 	Tool   string
 	Tag    string
@@ -338,7 +339,7 @@ func (r *Report) tally(table map[string]*Tally, key string) *Tally {
 }
 
 // Run executes the script of c against the server that newCaller builds and compares each step
-// with the TypeScript server's.
+// with the reference server's.
 //
 // It must be called inside a synctest bubble (testing/synctest.Test), with h created in the same
 // bubble: "advance" steps sleep on the bubble's fake clock, which fires the server's timers, and

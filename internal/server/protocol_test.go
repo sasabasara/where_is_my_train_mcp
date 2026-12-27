@@ -12,8 +12,9 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// What the model sees must not change: the tools, prompts and resources the Go
-// server lists are compared with what the TypeScript server listed.
+// What the model sees must not change: the tools, prompts and resources the
+// server lists are compared with the recorded lists of the reference server
+// (see exchange_test.go).
 
 // ordered renders decoded JSON keeping the order of object members, so that two
 // values can be compared including that order (which a model reads too).
@@ -219,9 +220,9 @@ func TestOlderProtocolVersions(t *testing.T) {
 	}
 }
 
-// A client that connected to the TypeScript server keeps the session id it was
-// given and sends it with every request. After the switch its requests are
-// served as they are: no "session not found", no new initialize needed.
+// A client that connected to version 1.x keeps the session id it was given and
+// sends it with every request. Its requests are served as they are: no "session
+// not found", no new initialize needed.
 func TestClientWithASessionFromTheOldServer(t *testing.T) {
 	ts := newTestServer(t)
 	session := []string{"Mcp-Session-Id", "f792f443-e90b-4945-bde0-7100de316fe8", "MCP-Protocol-Version", "2025-06-18"}

@@ -14,9 +14,9 @@ import (
 	"whereismytrain/internal/gtfsrt"
 )
 
-// Port of src/services/mtaService.test.ts, case for case.
+// Caching, staleness and failures of the combined feeds.
 
-// plainMTA is that file's fetch mock. By default every feed has one trip whose
+// plainMTA is an upstream where by default every feed has one trip whose
 // route is the resource name ("gtfs-l") and a header without a timestamp.
 type plainMTA struct {
 	clock *testClock
@@ -62,7 +62,7 @@ func TestMTAService(t *testing.T) {
 	start := time.Date(2026, time.September, 24, 1, 0, 0, 0, time.UTC)
 	const allUnavailable = "All MTA real-time feeds unavailable"
 
-	// run is beforeEach: a fresh service whose feeds come from a plainMTA.
+	// run starts each case with a fresh service whose feeds come from a plainMTA.
 	run := func(t *testing.T, name string, test func(t *testing.T, h *harness, mta *plainMTA)) {
 		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

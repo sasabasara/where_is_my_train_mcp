@@ -17,7 +17,7 @@ import (
 // active: e.Now() already returns the corpus's capture time and e.HTTP answers from the corpus.
 // What the handlers need to respect:
 //   - Read the clock only through e.Now (never time.Now directly), make every upstream request
-//     through e.HTTP with the exact URLs the TypeScript server uses, keep the disk caches under
+//     through e.HTTP with the exact URLs the reference server uses, keep the disk caches under
 //     e.CacheDir and log through e.Log.
 //   - Timers (the 5 s feed retry, request timeouts) must be ordinary time.AfterFunc / time.NewTimer /
 //     context.WithTimeout created from the calling goroutine or its children, so they live in the
@@ -25,14 +25,14 @@ import (
 //   - No goroutine may outlive the test: stop background work (polling, pending retries) in
 //     t.Cleanup, which runs inside the bubble. synctest.Test waits for every goroutine of the
 //     bubble to exit and fails the test with a deadlock if one stays blocked.
-//   - A handler must not wait on time during a call (time.Sleep, a timer): the TypeScript handlers
+//   - A handler must not wait on time during a call (time.Sleep, a timer): the reference handlers
 //     never do, and the runner reports it as a "clock" mismatch.
-//   - Build the handlers only, without the server's 45 s background poller: the expected answers
-//     come from the TypeScript handlers called directly, where data is fetched when a call needs it.
+//   - Build the handlers only, without the server's background poller: the expected answers come
+//     from the reference handlers called directly, where data is fetched when a call needs it.
 //     Loading static data eagerly here is fine (the clock does not move before the first call),
 //     except in the cold-start and fault-startup-* scripts, which are about the first load.
-//   - Call returns the handler's JSON text and isError; it returns an error where the TypeScript
-//     handler's promise rejected (expected lines with "threw"), whatever the message.
+//   - Call returns the handler's JSON text and isError; it returns an error where the reference
+//     handler failed (expected lines with "threw"), whatever the message.
 func newCaller(t *testing.T, e *env.Env) tools.Caller {
 	t.Helper()
 	stationService := stations.New(e)

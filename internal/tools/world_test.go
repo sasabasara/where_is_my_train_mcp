@@ -1,10 +1,9 @@
 package tools
 
 // Test scaffolding: a whole server stack (stations, feeds, alerts, handlers)
-// on a fixed clock, with upstream answered from memory. The TypeScript tests
-// replaced fetchMTAData & co. with canned values; here the same values are
-// served as the MTA would serve them (protobuf feeds, JSON), so the handlers
-// are tested on what the real feed layer hands them.
+// on a fixed clock, with upstream answered from memory. Values are served as the
+// MTA would serve them (protobuf feeds, JSON), so the handlers are tested on what
+// the real feed layer hands them.
 
 import (
 	"bytes"
@@ -35,7 +34,7 @@ import (
 
 const mtaBase = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/"
 
-// The upstream URLs, as in src/services/mtaService.ts.
+// The upstream URLs.
 var (
 	feedNames = []string{"nqrw", "1234567s", "g", "ace", "bdfm", "jz", "l", "si"}
 	feedURLs  = map[string]string{
@@ -322,7 +321,7 @@ func at(v any, path ...any) any {
 
 type missing_ struct{}
 
-// missingValue is what at returns for a key that is not there (undefined).
+// missingValue is what at returns for a key that is not there.
 var missingValue = missing_{}
 
 // items is a JSON list as a slice; anything else is a test failure.
@@ -335,7 +334,7 @@ func items(t *testing.T, v any) []any {
 	return l
 }
 
-// pluck is list.map(item => item[key...]).
+// pluck is the value at path of every item of a list.
 func pluck(t *testing.T, v any, path ...any) []any {
 	t.Helper()
 	out := []any{}
@@ -395,7 +394,7 @@ func norm(v any) any {
 	return v
 }
 
-// equal is expect(got).toEqual(want).
+// equal requires got and want to be the same JSON value.
 func equal(t *testing.T, got, want any) {
 	t.Helper()
 	if want = norm(want); !reflect.DeepEqual(norm(got), want) {
@@ -403,7 +402,7 @@ func equal(t *testing.T, got, want any) {
 	}
 }
 
-// match is expect(got).toMatchObject(want): objects may have more keys than
+// match requires got to contain want: objects may have more keys than
 // want, lists must have the same length, everything else must be equal.
 func match(t *testing.T, got, want any) {
 	t.Helper()
@@ -476,7 +475,7 @@ func fixtureJSON(t *testing.T, name string, v any) {
 	}
 }
 
-// Feed entities, built as the TypeScript tests build them.
+// Feed entities.
 
 // stopAt is one stop of a trip: a platform and the predicted arrival in
 // minutes from the world's time.

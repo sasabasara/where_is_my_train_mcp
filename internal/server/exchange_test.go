@@ -12,16 +12,17 @@ import (
 	"whereismytrain/internal/tools"
 )
 
-// Every request recorded against the TypeScript server (testdata/ts-protocol,
-// see testdata/record-ts.mjs) is replayed against the Go server. For each one
-// this table says what the Go server answers: the same as the TypeScript
-// server, or something else, and then why. The request log is compared too.
+// Every request recorded against the reference server (testdata/ts-protocol,
+// see testdata/record-ts.mjs) is replayed against the Go server. The reference
+// server is version 1.x of this server (see the package comment). For each request
+// this table says what the Go server answers: the same as the reference server, or
+// something else, and then why. The request log is compared too.
 //
 // A recorded exchange without an entry fails the test, so does an entry
 // without a recording.
 
 type goAnswer struct {
-	// same: status and JSON body are those of the TypeScript server.
+	// same: status and JSON body are those of the reference server.
 	same bool
 	// sdkExtras: same, after undoing what the Go SDK always does to list and
 	// read results (see undoSDKExtras).
@@ -36,10 +37,10 @@ type goAnswer struct {
 	// makes it so.
 	why string
 
-	// event: members of the request log event that differ from the TypeScript
+	// event: members of the request log event that differ from the reference
 	// server's, as a JSON object. Everything else must be identical.
 	event string
-	// toolLines: the "[Tool] ..." lines logged, when not the TypeScript ones.
+	// toolLines: the "[Tool] ..." lines logged, when not the reference server's.
 	toolLines []string
 	// elsewhere names the test that covers the exchange instead.
 	elsewhere string
@@ -279,7 +280,7 @@ var answers = map[string]goAnswer{
 		}},
 	"odd-argument-keys": {same: true},
 
-	// ---- what a 2026-07-28 client sends (the TypeScript server refused it: no session) ----
+	// ---- what a 2026-07-28 client sends (the reference server refused it: no session) ----
 	"new-protocol-discover": {status: 200, why: "decision 1: the 2026-07-28 revision is served", event: succeeded,
 		check: func(t *testing.T, _ *exchange, resp *httpResponse) {
 			want := mustJSON(t, `{"jsonrpc":"2.0","id":1,"result":{
@@ -322,10 +323,10 @@ var answers = map[string]goAnswer{
 }
 
 // noListChanges is what the server announces: its three features, without
-// listChanged (the TypeScript server said listChanged: true for each).
+// listChanged (the reference server said listChanged: true for each).
 const noListChanges = `{"prompts":{},"resources":{},"tools":{}}`
 
-// initializeAnswer: the TypeScript result with the new version and without
+// initializeAnswer: the recorded result with the new version and without
 // listChanged. No session is created, so there is no Mcp-Session-Id to log.
 var initializeAnswer = goAnswer{status: 200,
 	why:   "decision 8: version 2.0.0; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
@@ -343,7 +344,7 @@ var initializeAnswer = goAnswer{status: 200,
 		}
 	}}
 
-// versionAnswer: the TypeScript body with the new version.
+// versionAnswer: the recorded body with the new version.
 var versionAnswer = goAnswer{status: 200, why: "decision 8: version 2.0.0",
 	check: func(t *testing.T, e *exchange, resp *httpResponse) {
 		want := e.responseJSON(t)
@@ -355,12 +356,12 @@ var versionAnswer = goAnswer{status: 200, why: "decision 8: version 2.0.0",
 
 // undoSDKExtras takes what the Go SDK always adds to or leaves out of list and
 // read results back out of a decoded Go answer, checking each such difference
-// exactly, so that the rest can be compared with the TypeScript answer:
+// exactly, so that the rest can be compared with the recorded answer:
 //
 //   - results carry ttlMs: 0 and cacheScope: "public" (protocol.go:1264-1273,
 //     written for every protocol version);
 //   - a tool has no "execution" member (the Tool type has none); the
-//     TypeScript server sent the default, {"taskSupport":"forbidden"};
+//     recorded lists have the default, {"taskSupport":"forbidden"};
 //   - a prompt argument's "required": false is omitted (protocol.go:1631).
 func undoSDKExtras(t *testing.T, body any) any {
 	t.Helper()
@@ -401,13 +402,13 @@ var (
 )
 
 // normalizeEvent zeroes what is random or timed in a logged request event, as
-// the recorder did for the TypeScript events.
+// the recorder did for the recorded events.
 func normalizeEvent(line string) string {
 	line = requestIDPattern.ReplaceAllString(line, `"requestId":"00000000"`)
 	return timestampPattern.ReplaceAllString(line, `"timestamp":"2000-01-01T00:00:00.000Z"`)
 }
 
-// expectedEvent is the TypeScript event with the given members replaced. The
+// expectedEvent is the recorded event with the given members replaced. The
 // order of the members is kept.
 func expectedEvent(t *testing.T, tsEvent, overrides string) string {
 	t.Helper()
@@ -459,7 +460,7 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 			if e.Response.Body != nil {
 				tsBody = e.responseJSON(t)
 			}
-			// Resources answer what the TypeScript server's did.
+			// Resources answer what the reference server's did.
 			resourceText := func(fallback string) func(context.Context) (string, error) {
 				return func(context.Context) (string, error) {
 					if strings.HasPrefix(name, "resource-") && tsBody != nil {
@@ -474,7 +475,7 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 				d.LinesJSON = resourceText(linesText)
 				d.MajorStationsJSON = resourceText(majorStationsText)
 			})
-			// The tool handler ran in TypeScript exactly when it logged a
+			// The reference server ran the tool handler exactly when it logged a
 			// "called" line. The fake then answers what that handler answered.
 			handlerRan := len(e.Log.ToolLines) > 0
 			if handlerRan {
@@ -491,7 +492,7 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 			switch {
 			case want.same || want.sdkExtras:
 				wantStatus := e.Response.Status
-				if want.why != "" { // served where TypeScript refused
+				if want.why != "" { // served where the reference server refused
 					wantStatus = 200
 				}
 				if resp.Status != wantStatus {
@@ -502,7 +503,7 @@ func TestExchangesAgainstTypeScript(t *testing.T) {
 					got := resp.JSON(t)
 					if want.sdkExtras {
 						got = undoSDKExtras(t, got)
-						if want.why != "" { // served where TypeScript refused: compare with its tools/list
+						if want.why != "" { // served where the reference server refused: compare with its tools/list
 							tsBody = loadExchange(t, "tools-list").responseJSON(t)
 						}
 					}

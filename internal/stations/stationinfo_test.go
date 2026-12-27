@@ -1,6 +1,6 @@
 package stations
 
-// Port of src/services/stationInfoService.test.ts, case by case (same names).
+// The station list: loading rows, line names, directions and complexes.
 
 import (
 	"maps"
@@ -8,8 +8,7 @@ import (
 	"testing"
 )
 
-// fixtureService is the beforeAll of the TypeScript test: setStations(rows)
-// with src/__fixtures__/stations.json.
+// fixtureService is a Service with the rows of testdata/fixtures/stations.json.
 func fixtureService(t *testing.T) (*Service, []map[string]any) {
 	t.Helper()
 	rows := fixtureStationRows(t)
@@ -21,7 +20,6 @@ func fixtureService(t *testing.T) (*Service, []map[string]any) {
 }
 
 func TestSetStations(t *testing.T) {
-	// describe('setStations')
 	t.Run(`treats the dataset's "NaN" text as missing`, func(t *testing.T) {
 		s, rows := fixtureService(t)
 		changed := make([]map[string]any, len(rows))
@@ -50,7 +48,6 @@ func TestSetStations(t *testing.T) {
 }
 
 func TestRouteMatchesLine(t *testing.T) {
-	// describe('routeMatchesLine')
 	t.Run("matches express variants and shuttles", func(t *testing.T) {
 		for _, c := range []struct {
 			route, line string
@@ -61,7 +58,7 @@ func TestRouteMatchesLine(t *testing.T) {
 			{"GS", "s", true},
 			{"SI", "SIR", true},
 			{"5", "6", false},
-			{"", "6", false}, // routeMatchesLine(undefined, '6')
+			{"", "6", false}, // a trip without a route
 		} {
 			if got := RouteMatchesLine(c.route, c.line); got != c.want {
 				t.Errorf("RouteMatchesLine(%q, %q) = %v, want %v", c.route, c.line, got, c.want)
@@ -71,7 +68,6 @@ func TestRouteMatchesLine(t *testing.T) {
 }
 
 func TestRiderLine(t *testing.T) {
-	// describe('riderLine')
 	t.Run("uses the names riders see, not feed route IDs", func(t *testing.T) {
 		for _, c := range []struct {
 			route, line string
@@ -96,7 +92,6 @@ func TestRiderLine(t *testing.T) {
 }
 
 func TestStationServesLine(t *testing.T) {
-	// describe('stationServesLine')
 	t.Run("uses daytime routes, normalizing feed route IDs", func(t *testing.T) {
 		s, _ := fixtureService(t)
 		timesSqShuttle := s.GetStationInfo("902")
@@ -116,7 +111,6 @@ func TestStationServesLine(t *testing.T) {
 }
 
 func TestDirections(t *testing.T) {
-	// describe('directions')
 	s, _ := fixtureService(t)
 	label := func(t *testing.T, stopID, want string) {
 		t.Helper()
@@ -135,7 +129,7 @@ func TestDirections(t *testing.T) {
 		label(t, "725N", "Queens")
 		label(t, "725S", "Hudson Yards")
 		label(t, "L03S", "Brooklyn")
-		if got, ok := s.DirectionLabel("725"); ok || got != "" { // toBeNull()
+		if got, ok := s.DirectionLabel("725"); ok || got != "" { // no label
 			t.Errorf("DirectionLabel(725) = %q, %v; want null", got, ok)
 		}
 	})
@@ -173,7 +167,7 @@ func TestDirections(t *testing.T) {
 		if got := CompassDirection("southbound"); got != "S" {
 			t.Errorf("CompassDirection(southbound) = %q", got)
 		}
-		if got := CompassDirection("uptown"); got != "" { // toBeNull()
+		if got := CompassDirection("uptown"); got != "" { // not a compass direction
 			t.Errorf("CompassDirection(uptown) = %q, want null", got)
 		}
 		matches(t, "725N", "Queens-bound", true)
@@ -183,7 +177,6 @@ func TestDirections(t *testing.T) {
 }
 
 func TestGetComplexRoutes(t *testing.T) {
-	// describe('getComplexRoutes')
 	t.Run("unions routes across a complex, numbers first", func(t *testing.T) {
 		s, _ := fixtureService(t)
 		want := []string{"1", "2", "3", "7", "A", "C", "E", "N", "Q", "R", "S", "W"}
@@ -194,22 +187,20 @@ func TestGetComplexRoutes(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Beyond the TypeScript tests
+// Unusual rows, JSON and an empty Service
 // ---------------------------------------------------------------------------
 
-// Rows that the dataset does not produce and that cannot be the same as in the
-// TypeScript, where the fields simply hold whatever JSON value arrived. These
-// pin down what the port does instead (see toStationInfo).
+// Rows that the dataset does not produce (see toStationInfo).
 func TestStationRowsOutsideTheDataset(t *testing.T) {
 	s := New(newTestEnv(t).env)
 	err := s.SetStations([]map[string]any{
-		// No complex_id, stop_name, borough: undefined in the TypeScript, "" here
+		// No complex_id, stop_name, borough: ""
 		{"gtfs_stop_id": "X1"},
 		// null: the same
 		{"gtfs_stop_id": "X2", "complex_id": nil, "stop_name": nil, "borough": nil},
-		// Numbers: kept as numbers in the TypeScript, their text here
+		// Numbers and booleans: their text
 		{"gtfs_stop_id": 101.0, "complex_id": 611.0, "stop_name": 42.0, "borough": true},
-		// ada values that are properties of every JavaScript object: a function in the TypeScript, "none" here
+		// ada values that every JavaScript object has as a property: "none", like any unknown value
 		{"gtfs_stop_id": "X3", "complex_id": "c3", "ada": "constructor"},
 		{"gtfs_stop_id": "X4", "complex_id": "c4", "ada": "__proto__"},
 	})
@@ -221,7 +212,7 @@ func TestStationRowsOutsideTheDataset(t *testing.T) {
 	if x1 == nil || x1.ComplexID != "" || x1.Name != "" || x1.Borough != "" || len(x1.Routes) != 0 || x1.Accessibility != "none" {
 		t.Errorf("X1 = %+v", x1)
 	}
-	// Stations without a complex are one group by complex ID, as in the TypeScript (Map key undefined)...
+	// Stations without a complex are one group by complex ID...
 	if got := s.GetComplexStations("X1"); len(got) != 2 || got[0].StopID != "X1" || got[1].StopID != "X2" {
 		t.Errorf("complex of X1 = %v", got)
 	}
@@ -240,25 +231,23 @@ func TestStationRowsOutsideTheDataset(t *testing.T) {
 		}
 	}
 
-	// A StationInfo without coordinates is written like JSON.stringify writes NaN
+	// A StationInfo without coordinates has null for them
 	want := `{"stopId":"X1","complexId":"","name":"","borough":"","routes":[],"northLabel":"Northbound","southLabel":"Southbound","accessibility":"none","accessibilityNotes":null,"lat":null,"lon":null}`
 	if got := string(mustMarshal(t, x1)); got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
 
-// StationInfo marshals with the keys and order of the TypeScript object.
+// The field order of StationInfo is the key order of the JSON.
 func TestStationInfoJSON(t *testing.T) {
 	s, _ := fixtureService(t)
-	// Node: JSON.stringify(getStationInfo('902')) after setStations(fixture rows)
 	want := `{"stopId":"902","complexId":"611","name":"Times Sq-42 St","borough":"M","routes":["S"],"northLabel":"Last Stop","southLabel":"Grand Central","accessibility":"full","accessibilityNotes":null,"lat":40.755983,"lon":-73.986229}`
 	if got := string(mustMarshal(t, s.GetStationInfo("902"))); got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
 
-// Before anything is loaded every lookup answers like the TypeScript module
-// does before setStations and ensureDataLoaded.
+// Before anything is loaded every lookup answers without data.
 func TestNothingLoaded(t *testing.T) {
 	s := New(newTestEnv(t).env)
 	if s.GetStationInfo("R16") != nil {

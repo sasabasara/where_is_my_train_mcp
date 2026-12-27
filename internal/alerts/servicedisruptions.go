@@ -1,7 +1,5 @@
 package alerts
 
-// Port of src/services/serviceDisruptions.ts.
-
 import (
 	"strings"
 	"unicode/utf16"
@@ -13,7 +11,7 @@ import (
 )
 
 // DisruptionInfo is one disruption in the service_disruptions output. The
-// field order is the key order of the TypeScript object.
+// field order is the key order of the JSON.
 type DisruptionInfo struct {
 	Lines     []string `json:"lines"`
 	Severity  string   `json:"severity"`
@@ -32,14 +30,13 @@ type DisruptionInfo struct {
 // runs to thousands of tokens. A line or location query gets the full text.
 const overviewDescriptionChars = 300
 
-// shorten is shorten(text): at most 300 UTF-16 units, cut at the last space,
-// with an ellipsis.
+// shorten cuts text to at most 300 UTF-16 units, at the last space, and adds an
+// ellipsis. Shorter text is returned as it is.
 func shorten(text *string) *string {
 	if text == nil || *text == "" || jsx.Len(*text) <= overviewDescriptionChars {
 		return text
 	}
 	cut := utf16.Encode([]rune(*text))[:overviewDescriptionChars]
-	// cut.lastIndexOf(' ')
 	lastSpace := -1
 	for i := len(cut) - 1; i >= 0; i-- {
 		if cut[i] == ' ' {
@@ -54,9 +51,8 @@ func shorten(text *string) *string {
 	return &short
 }
 
-// DisruptionParams are the service_disruptions arguments that Analyze reads
-// (ServiceDisruptionsArgs). An empty string is "not given": the TypeScript
-// only tests them for truthiness.
+// DisruptionParams are the service_disruptions arguments that Analyze reads. An
+// empty string means "not given".
 type DisruptionParams struct {
 	Line     string
 	Location string
@@ -81,7 +77,7 @@ const (
 )
 
 // Analysis is the result of Analyze. The field order is the key order of the
-// TypeScript object.
+// JSON.
 type Analysis struct {
 	Timestamp             int64            `json:"timestamp"`
 	Timezone              string           `json:"timezone"`
@@ -95,14 +91,13 @@ type Analysis struct {
 	ServiceNote           *string          `json:"serviceNote"`
 }
 
-// Analyze is ServiceDisruptionAnalyzer.analyze(params, alerts).
+// Analyze summarizes the alerts as disruptions: system status, counts and details.
 //
 // alerts are the currently active alerts, already filtered by line/severity and sorted most
 // severe first.
 //
-// The error is non-nil where the TypeScript throws: an alert with a route_id
-// or (with a location) a stop_id that is not a string, or an end time that is
-// not a valid date.
+// It fails for an alert with a route_id or (with a location) a stop_id that is
+// not a string, or an end time that is not a valid date.
 func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Analysis, error) {
 	serviceContext := nyctime.GetServiceContext(s.env.Now())
 	disruptions := make([]DisruptionInfo, 0, len(alerts))
@@ -134,7 +129,6 @@ func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Anal
 					break
 				}
 			}
-			// mentions(d.description) with text ?? ''
 			if found || mentions(d.Title) || mentions(deref(d.Description)) {
 				kept = append(kept, d)
 			}
@@ -195,10 +189,9 @@ func (s *Service) Analyze(params DisruptionParams, alerts []*SubwayAlert) (*Anal
 	}, nil
 }
 
-// toDisruption is ServiceDisruptionAnalyzer.toDisruption(alert).
+// toDisruption converts one alert into its form in the output.
 func (s *Service) toDisruption(alert *SubwayAlert) (DisruptionInfo, error) {
-	// alert.affectedStopIds.map(getStopName): a stop ID that is not a string
-	// is in no Map of stops and stays as it is
+	// A stop ID that is not a string cannot be looked up and stays as it is
 	names := make([]feeds.Value, len(alert.AffectedStopIDs))
 	for i, stopID := range alert.AffectedStopIDs {
 		if id, ok := stopID.Str(); ok {
@@ -216,7 +209,7 @@ func (s *Service) toDisruption(alert *SubwayAlert) (DisruptionInfo, error) {
 	if title == "" {
 		title = "Service Alert"
 	}
-	// alert.activePeriod?.end ? nycIso(alert.activePeriod.end) : null
+	// Without an end time (or with 0) activeUntil stays null
 	var activeUntil *string
 	if p := alert.ActivePeriod; p != nil && p.End != nil && truthy(*p.End) {
 		iso, err := nyctime.NycIsoNumber(*p.End)
@@ -238,7 +231,7 @@ func (s *Service) toDisruption(alert *SubwayAlert) (DisruptionInfo, error) {
 	}, nil
 }
 
-// truthy is the JavaScript truth value of a number: false for 0 and NaN.
+// truthy is false for 0 and NaN, like the truth value of a JavaScript number.
 func truthy(n float64) bool { return n != 0 && n == n }
 
 func deref(s *string) string {
@@ -248,7 +241,7 @@ func deref(s *string) string {
 	return *s
 }
 
-// orNull is `text || null`.
+// orNull returns nil for an empty string, which is written as null.
 func orNull(text string) *string {
 	if text == "" {
 		return nil

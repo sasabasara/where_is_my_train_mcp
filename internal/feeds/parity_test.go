@@ -19,13 +19,18 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// Decode parity with the TypeScript server.
+// Decode parity with the reference server.
 //
-// testdata/parity holds, for every saved feed, what protobufjs made of it with
-// the options mtaService.ts used (see testdata/gen/dump-feeds.mjs). toObject
-// renders the Go message in the same shape; the two must be identical, byte for
-// byte. This pins what "unset" means in both decoders: a field appears in the
-// dump only if it was on the wire, and here only if the Go pointer is non-nil.
+// The reference server is the previous TypeScript implementation of this server
+// (last present at commit c9a6b19). The scripts in testdata/gen recorded from it
+// the expected values of this file, logparity_test.go, protectioncases_test.go
+// and retry_test.go.
+//
+// testdata/parity holds, for every saved feed, what its decoder (protobufjs) made
+// of it (see testdata/gen/dump-feeds.mjs). toObject renders the Go message in the
+// same shape; the two must be identical, byte for byte. This pins what "unset"
+// means in both decoders: a field appears in the dump only if it was on the wire,
+// and here only if the Go pointer is non-nil.
 
 // camelCase is protobufjs's util.camelCase, which names the object keys: an
 // underscore followed by a lower-case letter is dropped and the letter raised.
@@ -302,8 +307,8 @@ func TestPresenceInGeneratedStructs(t *testing.T) {
 		if stop.StopSequence != nil || stop.StopId != nil || stop.ScheduleRelationship != nil || stop.Arrival != nil || stop.Departure != nil {
 			t.Error("unset stop fields should be nil")
 		}
-		// The getters hide the difference, which is why the port avoids them
-		// wherever the TypeScript tested for undefined.
+		// The getters hide the difference, which is why the service avoids them
+		// wherever "unset" has a meaning of its own.
 		if trip.GetScheduleRelationship() != gtfsrt.TripDescriptor_SCHEDULED || stop.GetScheduleRelationship() != gtfsrt.TripUpdate_StopTimeUpdate_SCHEDULED {
 			t.Error("getters return the proto default for an unset field")
 		}

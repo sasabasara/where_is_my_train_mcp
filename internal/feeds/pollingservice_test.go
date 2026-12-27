@@ -9,8 +9,7 @@ import (
 	"time"
 )
 
-// The poller: the one place where the port deliberately differs from the
-// TypeScript (25 seconds and forced, instead of 45 seconds and not forced).
+// The poller: every 25 seconds, forced, so that the cache never lapses.
 
 func TestPollerSettings(t *testing.T) {
 	if pollingInterval != 25*time.Second || !pollingForceRefresh {

@@ -132,8 +132,8 @@ type testServer struct {
 	*httptest.Server
 	app    *app
 	tools  *fakeTools
-	stdout *lockedBuffer // console.log
-	stderr *lockedBuffer // console.error
+	stdout *lockedBuffer // events and plain lines
+	stderr *lockedBuffer // errors
 	clock  *fakeClock
 }
 
@@ -278,7 +278,7 @@ func (ts *testServer) post(t *testing.T, body string, extraHeaders ...string) *h
 	return ts.do(t, httpRequest{Method: "POST", Path: "/mcp", Headers: headers, Body: []byte(body)})
 }
 
-// ---- what the TypeScript server answered (testdata/ts-protocol) ----
+// ---- what the reference server answered (testdata/ts-protocol, see exchange_test.go) ----
 
 type exchange struct {
 	Name    string `json:"name"`
@@ -307,7 +307,7 @@ type exchange struct {
 		BodyText      *string           `json:"bodyText"`
 		BodyTruncated *string           `json:"bodyTruncated"`
 	} `json:"response"`
-	// What the TypeScript server logged for the request: its wide event (with
+	// What the reference server logged for the request: its wide event (with
 	// the request id, time and duration zeroed) and its "[Tool] ..." lines.
 	Log struct {
 		Event     *string  `json:"event"`
@@ -344,7 +344,7 @@ func (e *exchange) request(t *testing.T) httpRequest {
 	return req
 }
 
-// responseJSON is the TypeScript server's JSON answer, decoded.
+// responseJSON is the reference server's JSON answer, decoded.
 func (e *exchange) responseJSON(t *testing.T) any {
 	t.Helper()
 	if e.Response.Body == nil {

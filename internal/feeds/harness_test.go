@@ -27,24 +27,24 @@ import (
 // the 10-second request deadline, the poller) run on the bubble's virtual
 // clock, and the fake MTA below answers without touching the network.
 
-// testClock is the service's Date.now(): the bubble clock plus an offset, so
-// that the test starts at a chosen date. Changing the offset is
-// vi.setSystemTime: the date jumps and no timer fires.
+// testClock is the clock the service reads: the bubble clock plus an offset, so
+// that the test starts at a chosen date. When the offset changes, the date jumps
+// and no timer fires.
 type testClock struct{ offset atomic.Int64 }
 
 func (c *testClock) Now() time.Time { return time.Now().Add(time.Duration(c.offset.Load())) }
 
-// set is vi.setSystemTime(t).
+// set makes the date t, without firing timers.
 func (c *testClock) set(t time.Time) { c.offset.Store(int64(t.Sub(time.Now()))) }
 
-// jump is vi.setSystemTime(Date.now() + d).
+// jump moves the date by d, without firing timers.
 func (c *testClock) jump(d time.Duration) { c.offset.Add(int64(d)) }
 
-// seconds is Math.floor(Date.now() / 1000).
+// seconds is the date in whole Unix seconds.
 func (c *testClock) seconds() int64 { return c.Now().Unix() }
 
-// advance is vi.advanceTimersByTimeAsync(d): time passes, timers fire, and the
-// goroutines they start run until they finish or wait for something.
+// advance lets d pass: timers fire, and the goroutines they start run until
+// they finish or wait for something.
 func advance(d time.Duration) {
 	time.Sleep(d)
 	synctest.Wait()
@@ -52,8 +52,8 @@ func advance(d time.Duration) {
 
 type responder func(req *http.Request) (*http.Response, error)
 
-// fakeMTA is the vitest fetch mock: an http.RoundTripper that records every
-// request and answers from the test's script.
+// fakeMTA is the upstream: an http.RoundTripper that records every request and
+// answers from the test's script.
 type fakeMTA struct {
 	clock *testClock
 
@@ -61,7 +61,7 @@ type fakeMTA struct {
 	// calls are the requested resources (the last path element: "gtfs-ace",
 	// "gtfs", "subway-alerts.json"), in order.
 	calls []string
-	// once are answers for the next requests, one each (mockImplementationOnce).
+	// once are answers for the next requests, one each.
 	once []scripted
 	// respond answers every other request.
 	respond responder
@@ -139,7 +139,7 @@ func (m *fakeMTA) requestsFor(name string) int {
 	return n
 }
 
-// next queues the answer to the next request (mockImplementationOnce).
+// next queues the answer to the next request.
 func (m *fakeMTA) next(r responder) { m.nextFor("", r) }
 
 // nextFor queues the answer to the next request for one resource.
@@ -173,8 +173,7 @@ func (m *fakeMTA) serveFeeds(req *http.Request) (*http.Response, error) {
 // held is a request that stays open until the test answers it.
 type held struct{ answer chan *http.Response }
 
-// holdNext makes the next request wait (mockImplementationOnce with a promise
-// the test resolves later).
+// holdNext makes the next request wait until the test answers it.
 func (m *fakeMTA) holdNext() *held { return m.holdNextFor("") }
 
 // holdNextFor makes the next request for one resource wait.
@@ -197,7 +196,7 @@ func respondBytes(b []byte) *http.Response {
 	return &http.Response{StatusCode: 200, Status: "200 OK", Body: io.NopCloser(bytes.NewReader(b))}
 }
 
-// respondStatus is new Response(body, { status }): no status text.
+// respondStatus answers with a status and a body, without a status text.
 func respondStatus(status int, body string) *http.Response {
 	return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}
 }
@@ -227,8 +226,8 @@ type lines struct {
 	n     int
 }
 
-// snapshotAt is the feedProtection.test.ts snapshot(routes, timestamp): n trips
-// per line, each with two stops, 10 and 60 minutes after the timestamp.
+// snapshotAt is a feed with a timestamp and n trips per line, each with two
+// stops, 10 and 60 minutes after the timestamp.
 func snapshotAt(timestamp int64, routes ...lines) *gtfsrt.FeedMessage {
 	feed := &gtfsrt.FeedMessage{
 		Header: &gtfsrt.FeedHeader{GtfsRealtimeVersion: proto.String("2.0"), Timestamp: proto.Uint64(uint64(timestamp))},
@@ -275,7 +274,7 @@ func (b *logBuffer) lines() []string {
 	return strings.Split(s, "\n")
 }
 
-// clear is mockClear().
+// clear forgets the lines written so far.
 func (b *logBuffer) clear() {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -287,7 +286,7 @@ type harness struct {
 	t     *testing.T
 	clock *testClock
 	mta   *fakeMTA
-	// info is console.info / console.log, errors is console.error.
+	// info is the log of events and plain lines, errors the error log.
 	info, errors *logBuffer
 	svc          *Service
 }
@@ -310,12 +309,12 @@ func newHarness(t *testing.T, start time.Time) *harness {
 	return h
 }
 
-// snapshot is snapshot(routes) with the default timestamp: now.
+// snapshot is snapshotAt with the current time as timestamp.
 func (h *harness) snapshot(routes ...lines) *gtfsrt.FeedMessage {
 	return snapshotAt(h.clock.seconds(), routes...)
 }
 
-// fetch is await fetchMTAData(forceRefresh) for a call that must succeed.
+// fetch calls FetchMTAData, which must succeed.
 func (h *harness) fetch(forceRefresh ...bool) *Data {
 	h.t.Helper()
 	data, err := h.svc.FetchMTAData(context.Background(), len(forceRefresh) > 0 && forceRefresh[0])
@@ -325,7 +324,7 @@ func (h *harness) fetch(forceRefresh ...bool) *Data {
 	return data
 }
 
-// fetchAll is Promise.all of n fetchMTAData() calls made at the same moment.
+// fetchAll makes n FetchMTAData calls at the same moment and waits for all.
 func (h *harness) fetchAll(n int) []*Data {
 	h.t.Helper()
 	results := make([]*Data, n)
@@ -343,7 +342,7 @@ func (h *harness) fetchAll(n int) []*Data {
 	return results
 }
 
-// seed is the feedProtection.test.ts seed(): one accepted snapshot, 30 seconds ago.
+// seed gives a feed one accepted snapshot, 30 seconds ago.
 func (h *harness) seed(name string, routes ...lines) {
 	h.t.Helper()
 	h.mta.set(name, h.snapshot(routes...))
@@ -368,7 +367,7 @@ func count(data *Data, line string) int {
 	return n
 }
 
-// find is data.entity.find(e => e.id === id).
+// find returns the entity with this id.
 func find(data *Data, id string) *gtfsrt.FeedEntity {
 	for _, e := range data.Entity {
 		if e.GetId() == id {

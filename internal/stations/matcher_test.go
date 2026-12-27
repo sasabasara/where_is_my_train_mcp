@@ -1,6 +1,6 @@
 package stations
 
-// Port of src/services/stationService.test.ts, case by case (same names).
+// Station name normalization, matching and grouping, on a few mock stations.
 
 import (
 	"slices"
@@ -67,7 +67,6 @@ func every(matches []StationMatch, test func(StationMatch) bool) bool {
 }
 
 func TestNormalizeStationName(t *testing.T) {
-	// describe('StationMatcher.normalizeStationName')
 	for _, c := range []struct{ name, in, want string }{
 		{`normalizes "Sq" to "square"`, "Herald Sq", "herald square"},
 		{`normalizes "St" to "street"`, "34 St", "34 street"},
@@ -89,7 +88,7 @@ func TestNormalizeStationName(t *testing.T) {
 }
 
 func TestNormalizeStationNameRiderPhrasing(t *testing.T) {
-	// describe('StationMatcher.normalizeStationName — rider phrasing'), it.each('%s → %s')
+	// How riders write station names
 	for _, c := range [][2]string{
 		{"34th Street", "34 street"},
 		{"42nd St", "42 street"},
@@ -117,7 +116,6 @@ func TestNormalizeStationNameRiderPhrasing(t *testing.T) {
 }
 
 func TestFindBestMatches(t *testing.T) {
-	// describe('StationMatcher.findBestMatches')
 	t.Run("treats object-property names as station queries, not aliases", func(t *testing.T) {
 		if got := FindBestMatches("constructor", mockStops); len(got) != 0 || got == nil {
 			t.Errorf("constructor: %v", got)
@@ -362,7 +360,7 @@ func TestFindBestMatches(t *testing.T) {
 
 	t.Run("returns StationMatch objects with all fields", func(t *testing.T) {
 		m := FindBestMatches("Times Sq-42 St", mockStops)[0]
-		// Node: JSON.stringify(StationMatcher.findBestMatches('Times Sq-42 St', mockStops)[0])
+		// The JSON keys and their order
 		want := `{"stop_id":"101","stop_name":"Times Sq-42 St","score":105,"matchType":"exact","isHub":true,"location_type":"1","parent_station":"","stop_lat":"40.7557","stop_lon":"-73.9870"}`
 		if got := string(mustMarshal(t, m)); got != want {
 			t.Errorf("got  %s\nwant %s", got, want)
@@ -414,7 +412,6 @@ func findGroup(groups []StationGroup, name string) *StationGroup {
 }
 
 func TestGroupByName(t *testing.T) {
-	// describe('StationMatcher.groupByName')
 	t.Run("groups multiple stops with same name", func(t *testing.T) {
 		groups := GroupByName(FindBestMatches("23 St", mockStops))
 		group23 := findGroup(groups, "23 St")

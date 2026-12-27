@@ -318,11 +318,10 @@ func parseInt(s string) float64 {
 	return n
 }
 
-// decodeUTF8 turns bytes into text the way Node does for
-// fs.readFile(path, 'utf-8') and for fetch response bodies: every ill-formed
-// sequence becomes one U+FFFD, where the sequence ends at the first byte that
-// cannot continue it (the WHATWG Encoding Standard's UTF-8 decoder). A byte
-// order mark is kept; callers that need it gone remove it (see stripBOM).
+// decodeUTF8 turns the bytes of a file or an HTTP body into text: every
+// ill-formed sequence becomes one U+FFFD, where the sequence ends at the first
+// byte that cannot continue it (the WHATWG Encoding Standard's UTF-8 decoder). A
+// byte order mark is kept; callers that need it gone remove it (see stripBOM).
 func decodeUTF8(b []byte) string {
 	if utf8.Valid(b) {
 		return string(b)
@@ -383,13 +382,13 @@ func decodeUTF8(b []byte) string {
 	return out.String()
 }
 
-// stripBOM removes a leading UTF-8 byte order mark, as Response.json() does.
-// fs.readFile does not, which is why the cache readers keep it.
+// stripBOM removes a leading UTF-8 byte order mark. It is for HTTP bodies; the
+// cache readers keep the mark, for compatibility with the recorded results.
 func stripBOM(b []byte) []byte {
 	return bytes.TrimPrefix(b, []byte{0xEF, 0xBB, 0xBF})
 }
 
-// errJSONSyntax stands for the SyntaxError of JSON.parse.
+// errJSONSyntax is the error of parseJSON for text that is not JSON.
 var errJSONSyntax = errors.New("Unexpected token in JSON")
 
 // parseJSON is JSON.parse(text). The result is made of nil, bool, float64,

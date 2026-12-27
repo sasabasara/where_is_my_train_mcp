@@ -1,8 +1,8 @@
 package stations
 
-// Port of src/services/stationData.test.ts (same case names), followed by
-// tests of the same behaviour through the real loader: disk cache, download
-// of a zip through a fake http.RoundTripper, and concurrent callers.
+// Loading of the static data: first with a fake source of GTFS files, then
+// through the real loader: disk cache, download of a zip through a fake
+// http.RoundTripper, and concurrent callers.
 
 import (
 	"archive/zip"
@@ -25,8 +25,8 @@ const day = 24 * 60 * 60 * 1000
 
 var unionSqStops = []Stop{{StopID: "635", StopName: "14 St-Union Sq", LocationType: "1"}}
 
-// mockedGTFS is the vi.mock of gtfsManager.js: getGTFSData answers from the
-// test and counts its calls.
+// mockedGTFS stands in for the GTFS files: getGTFSData answers from the test and
+// counts its calls.
 type mockedGTFS struct {
 	calls  atomic.Int32
 	mu     sync.Mutex
@@ -55,7 +55,7 @@ func (m *mockedGTFS) getGTFSData(ctx context.Context) (*gtfsData, error) {
 
 func mockedService(t *testing.T) (*Service, *mockedGTFS, *testEnv) {
 	t.Helper()
-	te := newTestEnv(t) // the clock stands at Date.UTC(2026, 8, 24)
+	te := newTestEnv(t) // the clock stands at 2026-09-24 00:00 UTC
 	s := New(te.env)
 	mock := &mockedGTFS{}
 	s.getGTFSData = mock.getGTFSData
@@ -63,13 +63,12 @@ func mockedService(t *testing.T) (*Service, *mockedGTFS, *testEnv) {
 }
 
 func TestEnsureDataLoaded(t *testing.T) {
-	// describe('ensureDataLoaded')
 	ctx := context.Background()
 
 	t.Run("shares one load between concurrent callers", func(t *testing.T) {
 		s, mock, _ := mockedService(t)
 		mock.resolve(&gtfsData{stops: unionSqStops})
-		// Promise.all of three calls: all three are waiting before the load finishes
+		// Three calls at once: all three are waiting before the load finishes
 		synctest.Test(t, func(t *testing.T) {
 			release := make(chan struct{})
 			load := s.getGTFSData
@@ -142,7 +141,7 @@ func TestEnsureDataLoaded(t *testing.T) {
 			t.Errorf("getGTFSData called %d times, want 3", got)
 		}
 
-		// What the two failed refreshes logged (console.error in the TypeScript)
+		// What the two failed refreshes logged
 		want := []string{
 			`{"event":"gtfs_load_failed","timestamp":"2026-09-25T00:00:00.001Z","servingStale":true,"error":"S3 down"}`,
 			`{"event":"gtfs_load_failed","timestamp":"2026-09-25T00:05:00.002Z","servingStale":true,"error":"S3 down"}`,
@@ -448,8 +447,7 @@ func TestCancelledCallerStopsWaiting(t *testing.T) {
 	})
 }
 
-// SetGTFSData is the seam other packages use in place of the TypeScript
-// tests' vi.mock of getStopsData and ensureDataLoaded.
+// SetGTFSData is the seam other packages use to test without GTFS files.
 func TestSetGTFSData(t *testing.T) {
 	te := newTestEnv(t)
 	s := New(te.env)
@@ -486,7 +484,7 @@ func TestSetGTFSData(t *testing.T) {
 	}
 }
 
-// A stops.txt without the columns the TypeScript reads by name.
+// A stops.txt without the columns the server reads.
 func TestStopsWithoutColumns(t *testing.T) {
 	te := newTestEnv(t)
 	writeGTFSCache(t, te, "testdata/gtfs", 0)
@@ -495,7 +493,7 @@ func TestStopsWithoutColumns(t *testing.T) {
 	if err := s.EnsureDataLoaded(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	// Every row's stop_id is undefined: no ID is known, names fall back to the ID
+	// No row has a stop_id: no ID is known, names fall back to the ID
 	if s.IsKnownStop("635") || s.IsKnownStop("") || s.GetStopName("635") != "635" || len(s.GetStopsData()) != 2 {
 		t.Errorf("known %v %v, name %q, %d stops", s.IsKnownStop("635"), s.IsKnownStop(""), s.GetStopName("635"), len(s.GetStopsData()))
 	}
@@ -522,7 +520,7 @@ func TestStopsWithoutColumns(t *testing.T) {
 }
 
 // A panic inside a load is a failed load, not the end of the process: the load
-// runs on its own goroutine. (The TypeScript's try/catch treats any exception so.)
+// runs on its own goroutine.
 func TestPanicInLoadIsAFailedLoad(t *testing.T) {
 	s, mock, te := mockedService(t)
 	mock.mu.Lock()

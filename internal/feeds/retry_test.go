@@ -14,21 +14,19 @@ import (
 )
 
 // Who owns a protected feed while a retry and a regular refresh are both in
-// flight. In the TypeScript every request for a feed takes the next revision
-// number; an answer is only used if no later request for that feed has
-// started, and a retry's answer only if its protection is still the one in
-// force. Each case here pins one half of that rule on its own. (The
-// TypeScript suite has a single case for it, in which the source timestamp
-// alone would have decided the same way.)
+// flight. Every request for a feed takes the next revision number; an answer is
+// only used if no later request for that feed has started, and a retry's answer
+// only if its protection is still the one in force. Each case here pins one half
+// of that rule on its own.
 //
 // The expected outcomes are not hand-written: testdata/gen/retry-ownership.mjs
-// ran the same sequences against mtaService.ts and saved what each call
-// returned and what was logged.
+// ran the same sequences against the reference server (see parity_test.go) and
+// saved what each call returned and what was logged.
 func TestRetryOwnership(t *testing.T) {
 	var typescript map[string]struct {
 		Seen   []string `json:"seen"`   // what the calls returned, in order
 		Events []string `json:"events"` // the feed_* events logged
-		Errors []string `json:"errors"` // console.error lines
+		Errors []string `json:"errors"` // the error log
 	}
 	saved, err := os.ReadFile(filepath.Join("testdata", "parity", "retry-ownership.json"))
 	if err != nil {

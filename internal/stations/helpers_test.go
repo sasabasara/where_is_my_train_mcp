@@ -22,7 +22,7 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// fakeClock is the Date.now() of a test.
+// fakeClock is the clock of a test.
 type fakeClock struct {
 	mu sync.Mutex
 	ms int64
@@ -125,7 +125,7 @@ type testEnv struct {
 	out, err  *syncBuffer
 }
 
-// 2026-09-24T00:00:00Z, the instant the TypeScript tests freeze the clock at.
+// 2026-09-24T00:00:00Z, the instant the tests start at.
 const testNowMs = 1790208000000
 
 func newTestEnv(t testing.TB) *testEnv {
@@ -195,7 +195,7 @@ func realStationRows(t testing.TB) []byte {
 	return file.Rows
 }
 
-// fixtureStationRows is src/__fixtures__/stations.json as SetStations takes it.
+// fixtureStationRows is testdata/fixtures/stations.json as SetStations takes it.
 func fixtureStationRows(t testing.TB) []map[string]any {
 	t.Helper()
 	var rows []map[string]any
@@ -212,9 +212,9 @@ var (
 )
 
 // realData returns a Service loaded from the real MTA files in testdata/gtfs
-// and testdata/stations through the disk caches, exactly as the golden
-// generator loaded the TypeScript. The network fails if it is touched. The
-// Service is shared by the golden tests, which only read it.
+// and testdata/stations through the disk caches, as the golden files were
+// recorded. The network fails if it is touched. The Service is shared by the
+// golden tests, which only read it.
 func realData(t testing.TB) *Service {
 	t.Helper()
 	realOnce.Do(func() {

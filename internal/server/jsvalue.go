@@ -12,11 +12,11 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// The TypeScript server read request bodies and tool results with JSON.parse
-// and wrote log fields with JSON.stringify and template strings. The log lines
-// must stay the same, so the same values are modelled here: a parsed JSON value
-// is nil (null), bool, float64, string, []any or *jsx.Object (key order as
-// JavaScript keeps it). jsUndefined stands for a missing property.
+// The log lines have the format of JavaScript's JSON.stringify and template
+// strings, and the recorded lines (testdata/ts-logging.json) pin it down. So
+// JavaScript's values are modelled here: a parsed JSON value is nil (null), bool,
+// float64, string, []any or *jsx.Object (key order as JavaScript keeps it).
+// jsUndefined stands for a missing property.
 
 type undefinedValue struct{}
 
@@ -237,7 +237,7 @@ func writeJS(buf *bytes.Buffer, v any) {
 	}
 }
 
-// jsTypeName names a parsed JSON value the way zod's error messages do.
+// jsTypeName names a parsed JSON value for an "Expected ..., received ..." message.
 func jsTypeName(v any) string {
 	switch t := v.(type) {
 	case nil:

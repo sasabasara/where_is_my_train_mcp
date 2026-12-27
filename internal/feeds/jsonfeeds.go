@@ -7,8 +7,7 @@ import (
 	"sync"
 )
 
-// The JSON feeds of mtaService.ts: fetchJSON, cachedJSON, fetchMTAAlerts,
-// fetchEquipmentOutages and fetchEquipmentList.
+// The JSON feeds: alerts, equipment outages and the equipment list.
 
 const (
 	alertsURL           = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json"
@@ -35,14 +34,13 @@ func (s *Service) fetchJSON(url, label string) ([]byte, error) {
 		}
 		return nil, err
 	}
-	// res.json() decoded the body as UTF-8, which drops a leading byte order
-	// mark; encoding/json would reject it.
+	// A leading byte order mark is allowed in the feed, but encoding/json
+	// would reject it.
 	return bytes.TrimPrefix(body, utf8BOM), nil
 }
 
-// cachedJSON is the TypeScript helper of the same name:
-// share concurrent calls and cache successful results for 30 seconds. Expired outage/alert
-// data is never silently served as current when a refresh fails.
+// cachedJSON shares concurrent calls and caches successful results for 30 seconds. Expired
+// outage/alert data is never silently served as current when a refresh fails.
 //
 // There is no background refresh: the first call after expiry fetches, and
 // callers that arrive meanwhile wait for that request and get its result or
@@ -57,7 +55,7 @@ type cachedJSON[T any] struct {
 	pending   *jsonCall[T]
 }
 
-// jsonCall is the pending promise: one request that waiting callers share.
+// jsonCall is one request in flight that waiting callers share.
 type jsonCall[T any] struct {
 	done  chan struct{} // closed when value and err are set
 	value T
@@ -107,7 +105,7 @@ func (c *cachedJSON[T]) get(ctx context.Context) (T, error) {
 	}
 }
 
-// FetchMTAAlerts is fetchMTAAlerts: the subway alerts, cached for 30 seconds.
+// FetchMTAAlerts returns the subway alerts, cached for 30 seconds.
 //
 // JSON flavour of the alerts feed: same GTFS-RT shape, but with the MTA "Mercury"
 // extension (alert_type, priority, created/updated) already decoded.
@@ -125,9 +123,9 @@ func (s *Service) loadMTAAlerts() (*AlertFeed, error) {
 	return decodeAlerts(body)
 }
 
-// FetchEquipmentOutages is fetchEquipmentOutages: current and upcoming
-// elevator/escalator outages, cached for 30 seconds. The result is never nil,
-// is shared between callers and must not be modified.
+// FetchEquipmentOutages returns the current and upcoming elevator/escalator
+// outages, cached for 30 seconds. The result is never nil, is shared between
+// callers and must not be modified.
 func (s *Service) FetchEquipmentOutages(ctx context.Context) ([]EquipmentOutage, error) {
 	return s.outages.get(ctx)
 }
@@ -140,14 +138,14 @@ func (s *Service) loadEquipmentOutages() ([]EquipmentOutage, error) {
 	return decodeRows[EquipmentOutage](body, "Invalid equipment outage data structure")
 }
 
-// FetchEquipmentList is fetchEquipmentList: the full elevator/escalator
-// inventory, cached for a day. It is enrichment only, so a failed download is
-// logged and answered with the previous list, or an empty one when there is
-// none; the only error it returns is ctx's. The result is never nil, is shared
-// between callers and must not be modified.
+// FetchEquipmentList returns the full elevator/escalator inventory, cached for a
+// day. It is enrichment only, so a failed download is logged and answered with
+// the previous list, or an empty one when there is none; the only error it
+// returns is ctx's. The result is never nil, is shared between callers and must
+// not be modified.
 //
-// As in the TypeScript, callers that find the cache empty or expired at the
-// same time each make their own request.
+// Callers that find the cache empty or expired at the same time each make their
+// own request.
 func (s *Service) FetchEquipmentList(ctx context.Context) ([]Equipment, error) {
 	s.equipmentMu.Lock()
 	if s.equipmentListCached && s.now()-s.equipmentListFetchedAt < equipmentListTTLMs {

@@ -19,8 +19,7 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// maxRequestBody is the largest request body accepted on /mcp: Express's
-// default limit ("100kb"), which the TypeScript server ran with.
+// maxRequestBody is the largest request body accepted on /mcp: 100 KB.
 const maxRequestBody = 102400
 
 // app is the whole HTTP application: CORS, the request log, the health and
@@ -54,8 +53,8 @@ func newApp(d Deps) *app {
 		func(*http.Request) *mcp.Server { return server },
 		&mcp.StreamableHTTPOptions{
 			// No sessions: every POST is served on its own. A client that still
-			// sends an Mcp-Session-Id from the TypeScript server is served too;
-			// the header is not read.
+			// sends an Mcp-Session-Id from version 1.x, which had sessions, is
+			// served too; the header is not read.
 			Stateless: true,
 			// One JSON response per request instead of an event stream.
 			JSONResponse:        true,
@@ -109,8 +108,8 @@ func setCORSHeaders(h http.Header, r *http.Request) {
 }
 
 func (a *app) route(w http.ResponseWriter, r *http.Request, body *requestBody) {
-	// Express matched the path as it was sent (still percent-encoded), without
-	// regard to case or one trailing slash.
+	// Paths match as they were sent (still percent-encoded), without regard
+	// to case or one trailing slash.
 	path := strings.ToLower(r.URL.EscapedPath())
 	if len(path) > 1 {
 		path = strings.TrimSuffix(path, "/")
@@ -124,7 +123,7 @@ func (a *app) route(w http.ResponseWriter, r *http.Request, body *requestBody) {
 	case path == "/mcp":
 		a.serveMCP(w, r, body)
 	case strings.HasPrefix(path, "/mcp/"):
-		// Nothing lives here, but the rate limit covered it.
+		// Nothing lives here, but the rate limit covers it.
 		if a.allow(w, r) {
 			writeNotFound(w)
 		}
@@ -186,8 +185,7 @@ func (a *app) allow(w http.ResponseWriter, r *http.Request) bool {
 }
 
 // readRequestBody reads a POST body, refusing compressed bodies (415) and
-// bodies over maxRequestBody (413). MCP clients do not compress requests; the
-// TypeScript server inflated them.
+// bodies over maxRequestBody (413). MCP clients do not compress requests.
 func readRequestBody(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
 	for _, enc := range r.Header.Values("Content-Encoding") {
 		if enc = strings.ToLower(strings.TrimSpace(enc)); enc != "" && enc != "identity" {
@@ -227,7 +225,7 @@ func isJSONType(contentType string) bool {
 // value is returned whenever the body is JSON (the request log reads it),
 // except when it is nested too deeply to read here.
 func parseJSONRPCBody(raw []byte) (any, bool) {
-	// As Express did: the body must be an object or an array.
+	// The body must be an object or an array.
 	trimmed := bytes.TrimLeft(raw, " \t\r\n")
 	if len(trimmed) == 0 || (trimmed[0] != '{' && trimmed[0] != '[') || !json.Valid(raw) {
 		return nil, false
@@ -333,8 +331,8 @@ func (s *sdkWriter) finish(req *requestBody, log *env.Logger) {
 		case status == http.StatusBadRequest && req.method != "" && strings.Contains(text, fmt.Sprintf("%q unsupported", req.method)):
 			// A method the SDK does not know, under a protocol version before
 			// 2026-07-28 (for later versions the SDK answers in JSON itself).
-			// The TypeScript server answered as JSON-RPC prescribes: an error
-			// for a request, nothing for a notification.
+			// Answer as JSON-RPC prescribes: an error for a request, nothing for
+			// a notification.
 			if !req.hasID {
 				h.Del("Content-Type")
 				h.Del("X-Content-Type-Options")
@@ -410,7 +408,7 @@ type rpcError struct {
 }
 
 // rpcErrorBody is a JSON-RPC error for a request that could not be tied to an
-// id, with the members in the order the TypeScript server wrote them.
+// id. The order of the members is that of the recorded answers.
 func rpcErrorBody(code int, message string) []byte {
 	return jsx.MustMarshal(struct {
 		JSONRPC string   `json:"jsonrpc"`
@@ -449,7 +447,7 @@ func (a *app) logRequest(rec *responseRecorder, r *http.Request, start time.Time
 	if status == 0 {
 		// Nothing was written. With the client still there, net/http sends an
 		// empty 200. A client that hung up before the answer gets none: logged
-		// as 499 (the TypeScript server did not log such a request at all).
+		// as 499.
 		status = http.StatusOK
 		if r.Context().Err() != nil {
 			status = statusClientClosedRequest

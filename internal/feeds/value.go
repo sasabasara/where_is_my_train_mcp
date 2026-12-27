@@ -14,19 +14,19 @@ import (
 )
 
 // Value is one leaf of an MTA JSON feed (alerts, elevator outages, equipment
-// list), kept as JavaScript saw it after JSON.parse. The TypeScript server read
-// these fields untyped: it tested them for truthiness, compared them with ===,
-// passed them through Number(), and copied them into tool output, where an
-// absent key, null and "" each come out differently. A Go string or *string
-// cannot carry all of that, so every leaf is a Value and the consumer picks the
-// same read the TypeScript used:
+// list), as it was after parsing. The tools test these fields for truthiness,
+// compare them, convert them to numbers and copy them into their output, where an
+// absent key, null and "" each come out differently; the rules are JavaScript's,
+// and the recorded reference answers depend on them. A Go string or *string
+// cannot carry all of that, so every leaf is a Value. Its reads, by the
+// JavaScript expression they follow:
 //
-//	item.isupcomingoutage !== 'Y'      !item.IsUpcomingOutage.Is("Y")
-//	typeof sortOrder !== 'string'      _, ok := sel.SortOrder.Str(); !ok
-//	p.end ? Number(p.end) * 1000 : …   if p.End.Truthy() { p.End.Number() * 1000 }
-//	station: item.station              obj.Set("station", item.Station.JS())
-//	item.estimatedreturntoservice || null
-//	                                   if v.Truthy() { v.JS() } else { nil }
+//	x === 'Y'                x.Is("Y")
+//	typeof x === 'string'    _, ok := x.Str()
+//	Number(x)                x.Number()
+//	x ? a : b                if x.Truthy() { a } else { b }
+//	x ?? fallback            if x.Nullish() { fallback }
+//	{ key: x }               obj.Set("key", x.JS())
 //
 // The zero Value is an absent key (undefined). Values are immutable.
 type Value struct {

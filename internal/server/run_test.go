@@ -133,7 +133,7 @@ func TestServeLogsStartRunsTheHooksAndStops(t *testing.T) {
 }
 
 func TestServeLogsLoadFailures(t *testing.T) {
-	t.Setenv("PORT", "8123") // from the environment the port is logged as text, as TypeScript did
+	t.Setenv("PORT", "8123") // from the environment the port is logged as text
 	r := startServing(t, Deps{
 		LoadStationInfo: func(context.Context) error { return errors.New("data.ny.gov: 503") },
 		LoadGTFS:        func(context.Context) error { return errors.New(`GTFS download failed: "timeout"`) },

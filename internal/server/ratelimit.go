@@ -12,8 +12,7 @@ import (
 )
 
 // The /mcp endpoint allows each client rateLimitMax requests per
-// rateLimitWindow, the policy the TypeScript server had (express-rate-limit):
-// a fixed window that starts with the client's first request.
+// rateLimitWindow: a fixed window that starts with the client's first request.
 const (
 	rateLimitMax    = 100
 	rateLimitWindow = 60 * time.Second
@@ -72,8 +71,8 @@ func (l *rateLimiter) hit(key string) (remaining, resetSeconds int, limited bool
 	return remaining, resetSeconds, w.hits > rateLimitMax
 }
 
-// setRateLimitHeaders writes the headers express-rate-limit sent in its
-// "draft-7" form, with their exact spelling.
+// setRateLimitHeaders writes the RateLimit headers in their "draft-7" form. The
+// names are set directly: Go's own spelling would be "Ratelimit".
 func setRateLimitHeaders(h http.Header, remaining, resetSeconds int) {
 	h["RateLimit-Policy"] = []string{strconv.Itoa(rateLimitMax) + ";w=" + strconv.Itoa(int(rateLimitWindow/time.Second))}
 	h["RateLimit"] = []string{"limit=" + strconv.Itoa(rateLimitMax) + ", remaining=" + strconv.Itoa(remaining) + ", reset=" + strconv.Itoa(resetSeconds)}
@@ -97,8 +96,8 @@ func clientKey(r *http.Request) string {
 }
 
 // ipKey normalizes an address (with or without a port) to a rate-limit key.
-// IPv6 clients are keyed by their /56, as express-rate-limit does: one
-// subscriber usually holds a whole prefix.
+// IPv6 clients are keyed by their /56: one subscriber usually holds a whole
+// prefix.
 func ipKey(s string) (string, bool) {
 	s = strings.TrimSpace(s)
 	if s == "" {

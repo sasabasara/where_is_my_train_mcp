@@ -6,9 +6,8 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// Rows of the static GTFS files. In the TypeScript they are untyped objects
-// keyed by the CSV header; here they carry the columns the server reads. A
-// value is "" when the row is short or the file has no such column.
+// Rows of the static GTFS files, with the columns the server reads. A value is
+// "" when the row is short or the file has no such column.
 
 // Stop is a row of stops.txt.
 type Stop struct {
@@ -45,7 +44,7 @@ const (
 	MatchPartialContains = "partial_contains"
 )
 
-// StationMatch is one station found by FindBestMatches (src/types/index.ts).
+// StationMatch is one station found by FindBestMatches.
 type StationMatch struct {
 	StopID        string `json:"stop_id"`
 	StopName      string `json:"stop_name"`
@@ -58,8 +57,7 @@ type StationMatch struct {
 	StopLon       string `json:"stop_lon"`
 }
 
-// StationGroup is a set of matches that are one station to a rider
-// (src/types/index.ts).
+// StationGroup is a set of matches that are one station to a rider.
 type StationGroup struct {
 	Name      string   `json:"name"`
 	StopIDs   []string `json:"stopIds"`
@@ -74,9 +72,8 @@ const (
 	AccessibilityPartial = "partial"
 )
 
-// StationInfo is one station of the MTA Subway Stations dataset
-// (src/types/index.ts). Values handed out by a Service are shared and must not
-// be modified.
+// StationInfo is one station of the MTA Subway Stations dataset. Values handed
+// out by a Service are shared and must not be modified.
 type StationInfo struct {
 	StopID    string `json:"stopId"`
 	ComplexID string `json:"complexId"`
@@ -88,7 +85,7 @@ type StationInfo struct {
 	SouthLabel         string   `json:"southLabel"`
 	Accessibility      string   `json:"accessibility"` // "full", "partial" or "none"
 	AccessibilityNotes *string  `json:"accessibilityNotes"`
-	// Lat and Lon are Number(text): NaN when the dataset has no usable number.
+	// Lat and Lon are NaN when the dataset has no usable number.
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
 }

@@ -1,7 +1,5 @@
 package stations
 
-// Port of src/services/gtfsManager.ts.
-
 import (
 	"archive/zip"
 	"context"
@@ -30,9 +28,8 @@ const (
 
 var requiredFiles = []string{"stops.txt", "transfers.txt", "routes.txt"}
 
-// gtfsData is what GTFSManager.getGTFSData resolves to, with the two facts
-// about stops.txt that typed rows cannot show: whether it has a stop_id and a
-// stop_name column at all (without them the TypeScript rows hold undefined).
+// gtfsData is the parsed GTFS files, with the two facts about stops.txt that
+// typed rows cannot show: whether it lacks a stop_id or a stop_name column.
 type gtfsData struct {
 	stops     []Stop
 	transfers []Transfer
@@ -42,8 +39,8 @@ type gtfsData struct {
 	noStopName bool
 }
 
-// gtfsManager is the GTFSManager class: the on-disk cache of the static GTFS
-// files in <CacheDir>/gtfs_regular, with a .timestamp file next to them.
+// gtfsManager is the on-disk cache of the static GTFS files in
+// <CacheDir>/gtfs_regular, with a .timestamp file next to them.
 type gtfsManager struct {
 	env *env.Env
 }
@@ -66,8 +63,9 @@ func (m gtfsManager) isCacheValid() bool {
 	if err != nil {
 		return false
 	}
-	// parseInt gives NaN for a .timestamp without a number, and NaN fails the
-	// age test below, so such a cache counts as fresh (as in the TypeScript).
+	// A .timestamp without a number gives NaN, and NaN fails the age test below,
+	// so such a cache counts as fresh. Kept for compatibility with the recorded
+	// loader scenarios.
 	timestamp := parseInt(decodeUTF8(text))
 	if float64(m.env.NowMs())-timestamp >= gtfsCacheDurationMs {
 		return false
@@ -134,29 +132,27 @@ func (m gtfsManager) download(ctx context.Context, zipPath string) error {
 	return file.Close()
 }
 
-// responseOK is Response.ok: a status from 200 to 299.
+// responseOK reports a status from 200 to 299.
 func responseOK(res *http.Response) bool { return res.StatusCode >= 200 && res.StatusCode <= 299 }
 
-// nullBodyStatus reports the statuses for which fetch gives a response
-// without a body (res.body is null).
+// nullBodyStatus reports the statuses that never come with a body; a download
+// answered with one of them has failed.
 func nullBodyStatus(status int) bool { return status == 204 || status == 205 }
 
-// httpStatusError is new Error(`HTTP ${res.status}: ${res.statusText}`).
+// httpStatusError is "HTTP <code>: <text>" for a response that is not usable.
 func httpStatusError(res *http.Response) error {
 	statusText := strings.TrimPrefix(res.Status, strconv.Itoa(res.StatusCode))
 	return fmt.Errorf("HTTP %d: %s", res.StatusCode, strings.TrimPrefix(statusText, " "))
 }
 
-// Entry names that node-stream-zip refuses when it opens an archive.
+// Entry names that could escape the target directory, or are absolute.
 var maliciousEntryName = regexp.MustCompile(`\\|^\w+:|^/|(^|/)\.\.(/|$)`)
 
 // extractRequiredFiles writes each required file of the zip to <name>.tmp in dir.
 //
-// It behaves like node-stream-zip's extract(name, path), which the TypeScript
-// uses: an archive with a path-escaping entry name is refused as a whole; when
-// a name occurs twice the last entry counts; and a name that is not in the
-// archive is not an error here — nothing is written, and the rename that
-// follows fails.
+// An archive with such an entry name is refused as a whole; when a name occurs
+// twice the last entry counts; and a name that is not in the archive is not an
+// error here — nothing is written, and the rename that follows fails.
 func extractRequiredFiles(zipPath, dir string) error {
 	archive, err := zip.OpenReader(zipPath)
 	if err != nil {

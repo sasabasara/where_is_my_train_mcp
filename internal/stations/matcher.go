@@ -1,7 +1,5 @@
 package stations
 
-// Port of the StationMatcher class of src/services/stationService.ts.
-
 import (
 	"regexp"
 	"slices"
@@ -39,8 +37,8 @@ var ordinalWords = map[string]string{
 	"sixth": "6", "seventh": "7", "eighth": "8", "ninth": "9", "tenth": "10",
 }
 
-// The replacements of normalizeStationName, in order. \b and \d are ASCII in
-// both languages; JavaScript's \s is "[" + jsx.Space + "]".
+// The replacements of NormalizeStationName, in order. \b and \d are ASCII;
+// whitespace is "[" + jsx.Space + "]", which is more than Go's \s.
 var (
 	rePunctuation  = regexp.MustCompile(`[.'’]`)
 	reOrdinalWords = regexp.MustCompile(`\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b`)
@@ -68,7 +66,7 @@ var (
 	}
 )
 
-// NormalizeStationName is StationMatcher.normalizeStationName.
+// NormalizeStationName reduces a station name to the form names are compared in.
 //
 // Applied to both the query and GTFS names, so "34th street", "W 4th St" and
 // "Jackson Heights" line up with "34 St", "W 4 St-Wash Sq" and "Jackson Hts".
@@ -93,18 +91,17 @@ func NormalizeStationName(name string) string {
 }
 
 // stopIndex is what findBestMatches needs to know about the parent stations of
-// a stops.txt, worked out once when the file is loaded (the TypeScript
-// normalizes every stop name again on every search).
+// a stops.txt, worked out once when the file is loaded.
 type stopIndex struct {
 	parents []indexedStop
 }
 
 type indexedStop struct {
 	stop       Stop
-	nameLower  string   // stop_name.toLowerCase().trim()
-	normalized string   // normalizeStationName(stop_name)
-	words      []string // normalized.split(' ')
-	nameLength int      // stop_name.length, in UTF-16 units
+	nameLower  string   // the name in lower case, trimmed
+	normalized string   // the name as NormalizeStationName gives it
+	words      []string // the words of normalized
+	nameLength int      // length of the name in UTF-16 units
 	isHub      bool
 }
 
@@ -129,9 +126,9 @@ func newStopIndex(stops []Stop) *stopIndex {
 	return index
 }
 
-// FindBestMatches is StationMatcher.findBestMatches(query, stops): the parent
-// stations whose name fits the query, best first. Service.FindBestMatches does
-// the same on the loaded stops without normalizing their names again.
+// FindBestMatches returns the parent stations whose name fits the query, best
+// first. Service.FindBestMatches does the same on the loaded stops without
+// normalizing their names again.
 func FindBestMatches(query string, stops []Stop) []StationMatch {
 	return newStopIndex(stops).findBestMatches(query)
 }
@@ -223,19 +220,17 @@ func (index *stopIndex) findBestMatches(query string) []StationMatch {
 
 func isASCIILower(r rune) bool { return r >= 'a' && r <= 'z' }
 
-// GroupByName is StationMatcher.groupByName: one group per station name.
+// GroupByName makes one group per station name.
 func GroupByName(matches []StationMatch) []StationGroup {
 	return groupBy(matches, func(match StationMatch) string { return match.StopName })
 }
 
-// GroupByComplex is StationMatcher.groupByComplex.
+// GroupByComplex makes one group per station complex, so "23 St" yields four
+// separate stations while Times Sq-42 St and 42 St-Port Authority (one complex)
+// yield one. The name of the best-scoring member is used for the group.
 //
-// One group per station complex, so "23 St" yields four separate stations while
-// Times Sq-42 St and 42 St-Port Authority (one complex) yield one. Name of the
-// best-scoring member is used for the group.
-//
-// complexOf returns the complex of a stop ID, and false when it has none (the
-// TypeScript callback returns undefined); such a stop is a group of its own.
+// complexOf returns the complex of a stop ID, and false when it has none; such
+// a stop is a group of its own.
 func GroupByComplex(matches []StationMatch, complexOf func(stopID string) (string, bool)) []StationGroup {
 	return groupBy(matches, func(match StationMatch) string {
 		if complex, ok := complexOf(match.StopID); ok {

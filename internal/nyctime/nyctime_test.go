@@ -13,7 +13,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Port of src/utils/time.test.ts (same case names)
+// Cases written by hand
 // ---------------------------------------------------------------------------
 
 func utc(year int, month time.Month, day, hour, minute, second int) time.Time {
@@ -21,7 +21,7 @@ func utc(year int, month time.Month, day, hour, minute, second int) time.Time {
 }
 
 func TestGetServiceContext(t *testing.T) {
-	// describe('getServiceContext (New York time, regardless of server TZ)')
+	// GetServiceContext (New York time, regardless of the process's time zone)
 	t.Run("8:22pm ET Wednesday is evening, not late night", func(t *testing.T) {
 		ctx := GetServiceContext(utc(2026, 9, 24, 0, 22, 0))
 		if ctx.TimeOfDay != "evening" || ctx.IsWeekend || ctx.ServiceNote != "" {
@@ -48,7 +48,6 @@ func TestGetServiceContext(t *testing.T) {
 }
 
 func TestNewYorkISOTimes(t *testing.T) {
-	// describe('New York ISO times')
 	t.Run("formats instants in New York time with the right offset, summer and winter", func(t *testing.T) {
 		if got := NycIso(utc(2026, 10, 12, 0, 33, 40).UnixMilli()); got != "2026-10-11T20:33:40-04:00" {
 			t.Errorf("got %q", got)
@@ -79,8 +78,9 @@ func TestNewYorkISOTimes(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Golden tests: testdata/golden.json.gz (gzipped JSON) is written by
-// testdata/gen/gen.mjs from the TypeScript build. Every input is replayed here.
+// Golden tests: testdata/golden.json.gz (gzipped JSON) was recorded with
+// testdata/gen/gen.mjs from the previous TypeScript implementation of this
+// server (last present at commit c9a6b19). Every input is replayed here.
 // ---------------------------------------------------------------------------
 
 type series struct {
@@ -306,13 +306,12 @@ func TestGoldenServiceContext(t *testing.T) {
 	t.Logf("%d nycTime/getServiceContext comparisons", checked)
 }
 
-// The object keeps the TypeScript key order when written as JSON.
+// The field order is the key order of the JSON.
 func TestServiceContextJSON(t *testing.T) {
 	b, err := json.Marshal(GetServiceContext(utc(2026, 9, 24, 14, 0, 0)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Node: JSON.stringify(getServiceContext(new Date('2026-09-24T14:00:00Z')))
 	if want := `{"isWeekend":false,"timeOfDay":"midday","serviceNote":""}`; string(b) != want {
 		t.Errorf("got %s, want %s", b, want)
 	}
@@ -342,7 +341,7 @@ func TestGoldenMtaLocalTimeToIso(t *testing.T) {
 			}
 		}
 	}
-	// null and undefined give null, like ""
+	// The recording also has null and undefined as inputs; both give null, like ""
 	for _, want := range g.MtaNullish {
 		if want != nil {
 			t.Errorf("golden: mtaLocalTimeToIso(null/undefined) = %q", *want)

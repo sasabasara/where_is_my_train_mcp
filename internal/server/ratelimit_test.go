@@ -12,9 +12,9 @@ import (
 
 const pingBody = `{"jsonrpc":"2.0","id":1,"method":"ping"}`
 
-// The headers and the 429 are those of the TypeScript server (which used
-// express-rate-limit with its "draft-7" headers): recorded from requests 1,
-// 100 and 101 of one client within a minute.
+// The headers and the 429 are those of the reference server (see
+// exchange_test.go): recorded from requests 1, 100 and 101 of one client within
+// a minute.
 func TestRateLimitHeadersMatchTypeScript(t *testing.T) {
 	first := loadExchange(t, "rate-limit-request-1")
 	last := loadExchange(t, "rate-limit-request-100")
@@ -43,8 +43,7 @@ func TestRateLimitHeadersMatchTypeScript(t *testing.T) {
 		}
 	}
 
-	// On the wire the names are spelled as express-rate-limit spelled them
-	// (Go's own spelling would be "Ratelimit").
+	// On the wire the names have this spelling (Go's own would be "Ratelimit").
 	other := newTestServer(t)
 	conn, err := net.Dial("tcp", other.Listener.Addr().String())
 	if err != nil {
@@ -77,8 +76,8 @@ func TestRateLimitHeadersMatchTypeScript(t *testing.T) {
 		}
 	}
 	// The request was not handled, and its body not read: the event has no
-	// MCP method. The path is the request's; the TypeScript server logged "/"
-	// (the path relative to /mcp, where its limiter was mounted).
+	// MCP method. The path is the request's; the recorded event has "/", the
+	// path relative to /mcp.
 	if !strings.Contains(*over.Log.Event, `"path":"/"`) {
 		t.Fatalf("the TypeScript event is not what this test assumes: %s", *over.Log.Event)
 	}
@@ -129,10 +128,10 @@ func TestRateLimitCoversOnlyMCP(t *testing.T) {
 	}
 }
 
-// The TypeScript server parsed the body before it counted the request, so a
-// body that failed to parse was answered 400 even over the limit, and never
-// counted (recorded as rate-limit-invalid-json). The Go server counts first:
-// a client over the limit gets 429 whatever it sends, and its body is not read.
+// Requests are counted before the body is read: a client over the limit gets 429
+// whatever it sends. The reference server differs: it parsed the body first, so
+// a body that failed to parse was answered 400 even over the limit, and never
+// counted (recorded as rate-limit-invalid-json).
 func TestRateLimitComesBeforeTheBody(t *testing.T) {
 	recorded := loadExchange(t, "rate-limit-invalid-json")
 	if recorded.Response.Status != 400 {

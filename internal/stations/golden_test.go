@@ -1,9 +1,10 @@
 package stations
 
-// Golden tests. testdata/golden/*.json.gz (gzipped JSON; csv.json is plain) is
-// written by testdata/gen/gen.mjs, which runs the TypeScript build over the
-// inputs below on the same MTA files (testdata/gtfs, testdata/stations). Every
-// input is replayed here and the result must be identical.
+// Golden tests. testdata/golden/*.json.gz (gzipped JSON; csv.json is plain) was
+// recorded with testdata/gen/gen.mjs from the previous TypeScript implementation
+// of this server (last present at commit c9a6b19), over the inputs below on the
+// same MTA files (testdata/gtfs, testdata/stations). Every input is replayed here
+// and the result must be identical.
 
 import (
 	"crypto/sha256"
@@ -131,7 +132,7 @@ func TestGoldenNormalize(t *testing.T) {
 			f.add("NormalizeStationName(%q) = %q, want %q", c[0], got, c[1])
 		}
 	}
-	// complexOf returning undefined for every stop: each stop is its own group
+	// No stop has a complex: each stop is its own group
 	none := func(string) (string, bool) { return "", false }
 	for _, c := range golden.NoGroups {
 		query := decode[string](t, c[0])
@@ -166,13 +167,13 @@ func TestGoldenStops(t *testing.T) {
 	if got := len(s.GetRoutesData()); got != golden.Counts["routes"] {
 		t.Errorf("%d routes, want %d", got, golden.Counts["routes"])
 	}
-	// Stop has every column of stops.txt in file order, so its JSON is JSON.stringify(getStopsData())
+	// Stop has every column of stops.txt in file order, so its JSON is that of the recorded rows
 	if got := sha256Hex(jsx.MustMarshal(s.GetStopsData())); got != golden.SHA256["stops"] {
 		t.Errorf("stops differ from the TypeScript's rows (sha256 %s, want %s)", got, golden.SHA256["stops"])
 	}
 
 	f := &failures{t: t}
-	// getStationInfo: the whole object, as JSON.stringify writes it
+	// The whole object, as JSON
 	if len(golden.StationInfos) != 496 {
 		t.Errorf("%d station infos in the golden file", len(golden.StationInfos))
 	}
@@ -322,7 +323,7 @@ func TestGoldenLines(t *testing.T) {
 			f.add("RiderLine(%q) = %q, %v; want %q, %v", id, line, express, wantLine, wantExpress)
 		}
 		for j, line := range golden.IDs {
-			// An empty route ID stands for both "" and undefined: neither matches anything
+			// An empty route ID stands for a missing one too: neither matches anything
 			if got, want := RouteMatchesLine(id, line), golden.RouteMatchesLine[i][j] == '1'; got != want {
 				f.add("RouteMatchesLine(%q, %q) = %v, want %v", id, line, got, want)
 			}
@@ -351,7 +352,7 @@ func TestGoldenLines(t *testing.T) {
 		}
 	}
 
-	// sortRoutes and riderLines are exact for ASCII; lists with other characters
+	// SortRoutes and RiderLines are exact for ASCII; lists with other characters
 	// are compared too, but their order is documented as not exact (collate.go)
 	exact, inexact, inexactSame := 0, 0, 0
 	check := func(name string, cases [][][]string, fn func([]string) []string) {
@@ -474,7 +475,7 @@ func TestGoldenDistance(t *testing.T) {
 		}
 		maxUlps = math.Max(maxUlps, ulps(got, want))
 		maxMetres = math.Max(maxMetres, math.Abs(got-want))
-		// What the server shows: Math.round(distance)
+		// What the server shows: the distance rounded to a metre
 		if jsx.Round(got) != jsx.Round(want) {
 			f.add("Math.round(CalculateDistance(%v, %v, %v, %v)) = %v, want %v", lat1, lon1, lat2, lon2, jsx.Round(got), jsx.Round(want))
 		}
@@ -492,7 +493,7 @@ func TestGoldenDistance(t *testing.T) {
 		len(golden.Distances), identical, finite, maxUlps, maxMetres)
 }
 
-// jsRowsJSON is JSON.stringify(parseCSV(content)): rows as objects in header order.
+// jsRowsJSON is the rows of a CSV text as a JSON list of objects, keys in header order.
 func jsRowsJSON(content string) []byte {
 	table := parseCSVTable(content)
 	rows := make([]*jsx.Object, len(table.rows))
@@ -595,8 +596,8 @@ func TestTypedRowsMatchParseCSV(t *testing.T) {
 	}
 }
 
-// Case pairs that Unicode 18 added. Node 26 (ICU 79) knows them, Go's unicode
-// package (Unicode 17) does not; neither does the Node 24 the server runs on.
+// Case pairs that Unicode 18 added. The golden files were recorded with a Node
+// version that knows them (26, ICU 79); Go's unicode package (Unicode 17) does not.
 var unicode18 = map[rune]bool{
 	0x0277: true, 0xA7DD: true, 0x027C: true, 0xA7E2: true, 0xAB4B: true, 0xAB6C: true, 0xAB4C: true, 0xAB6D: true,
 	0x1DF95: true,
@@ -777,7 +778,7 @@ func TestGoldenSetStations(t *testing.T) {
 	}
 	goldenFile(t, "setstations.json", &golden)
 
-	// probe is what the generator records for every probe ID after setStations(rows)
+	// probe is what the generator records for every probe ID after loading the rows
 	probe := func(s *Service) string {
 		rows := make([]any, len(golden.Probes))
 		for i, id := range golden.Probes {

@@ -12,9 +12,9 @@ import (
 	"whereismytrain/internal/tools"
 )
 
-// TestShowStep prints one call of a script in full: its arguments, what the TypeScript server
-// answered and, once newCaller is wired, what the Go server answers after the same preceding
-// steps. A mismatch report gives the step number:
+// TestShowStep prints one call of a script in full: its arguments, what the reference server
+// answered and what the Go server answers after the same preceding steps. A mismatch report gives
+// the step number:
 //
 //	DIFFTEST_SHOW=main-A:1234 go test ./internal/difftest -run TestShowStep -v
 func TestShowStep(t *testing.T) {

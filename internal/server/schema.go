@@ -8,19 +8,17 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// Tool arguments are validated here against the tool's published input schema,
-// with the outcome the TypeScript server had (zod behind the MCP SDK):
+// Tool arguments are validated here against the tool's published input schema:
 //
 //   - a value of the wrong type, out of range, too long or outside an enum is a
 //     tool result flagged isError whose text names the property;
-//   - keys the schema does not have are dropped, not rejected (zod strips them,
-//     even though the published schema says additionalProperties: false);
+//   - keys the schema does not have are dropped, not rejected, even though the
+//     published schema says additionalProperties: false;
 //   - null is not accepted for an optional property;
 //   - the handler receives the known properties in schema order.
 //
-// The messages use zod's wording but never repeat the offending value, and at
-// most maxIssues of them are listed: the TypeScript server answered a 90 KB bad
-// input with up to 2.6 MB.
+// The messages never repeat the offending value, and at most maxIssues of them
+// are listed, so that a large bad input does not get an even larger answer.
 
 // maxIssues is how many validation problems one answer lists.
 const maxIssues = 5
@@ -86,8 +84,8 @@ func compileInputSchema(raw []byte) (*inputSchema, error) {
 				required[name] = true
 			}
 		case "additionalProperties":
-			// The TypeScript server published false but dropped unknown keys
-			// instead of rejecting them; the validator does the same.
+			// The published schemas say false, but unknown keys are dropped
+			// instead of rejected, for compatibility with version 1.x.
 			if val != false {
 				return nil, fmt.Errorf("additionalProperties is %v, want false", val)
 			}
@@ -206,7 +204,7 @@ func (l *issueList) add(msg string) {
 	}
 }
 
-// text joins the problems the way the TypeScript SDK did (one per line).
+// text joins the problems, one per line.
 func (l *issueList) text() string {
 	out := strings.Join(l.kept, "\n")
 	if l.total > len(l.kept) {
@@ -261,7 +259,7 @@ func (p *propSchema) check(val any, issues *issueList) {
 					return
 				}
 			}
-			// zod adds ", received '<value>'"; the value is left out.
+			// The received value is left out: answers do not repeat bad input.
 			issues.add("Invalid enum value. Expected " + p.enumList() + at)
 			return
 		}
@@ -274,8 +272,8 @@ func (p *propSchema) check(val any, issues *issueList) {
 		case !ok:
 			issues.add("Expected number, received " + jsTypeName(val) + at)
 		case math.IsInf(n, 0) || math.IsNaN(n):
-			// A JSON number too large for a double. JavaScript reads it as
-			// Infinity and zod lets it through; nothing here can use it.
+			// A JSON number too large for a double is read as Infinity;
+			// nothing here can use it.
 			issues.add("Number must be finite" + at)
 		case p.min != nil && n < *p.min:
 			issues.add("Number must be greater than or equal to " + jsx.NumStr(*p.min) + at)

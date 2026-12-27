@@ -18,10 +18,9 @@ import (
 	"whereismytrain/internal/tools"
 )
 
-// replayCaller stands in for the Go server until it exists: it answers each call with what the
-// TypeScript server answered, makes the same upstream requests through the harness and writes the
-// same log lines. Run against it, the runner must find nothing to report; with a corruption it
-// must report exactly that.
+// replayCaller stands in for the Go server: it answers each call with what the reference server
+// answered, makes the same upstream requests through the harness and writes the same log lines. Run
+// against it, the runner must find nothing to report; with a corruption it must report exactly that.
 type replayCaller struct {
 	t testing.TB
 	h *Harness
@@ -148,7 +147,7 @@ func runReplay(t *testing.T, name string, opt Options, prepare func(r *replayCal
 	return report
 }
 
-// TestReplay runs every script against a caller that replays the TypeScript server's answers,
+// TestReplay runs every script against a caller that replays the reference server's answers,
 // requests and logs. It proves the rig itself: scripts and expected files line up, the corpora
 // answer every request the oracle made, the fake clock follows the oracle's through every
 // advance, and a faithful server yields no mismatch of any kind.
@@ -314,10 +313,10 @@ func TestMismatchReport(t *testing.T) {
 				res.Text = "Train arrival data temporarily unavailable. Please try again later."
 			case sClock:
 				time.Sleep(250 * time.Millisecond)
-			case sFetch: // one request more than the TypeScript server made
+			case sFetch: // one request more than the reference server made
 				alerts, _ := r.h.Transport.Active().ByKey("alerts")
 				r.get(context.Background(), alerts.URL, alerts)
-			case sUpstream: // a URL the TypeScript server never asks for
+			case sUpstream: // a URL the reference server never asks for
 				r.get(context.Background(), "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct/gtfs-g", nil)
 			case sOrder: // same keys and values, different order
 				res.Text = replace(res.Text, `"line":"3","activeTrips":20`, `"activeTrips":20,"line":"3"`)
@@ -465,7 +464,7 @@ func TestGroupedReport(t *testing.T) {
 	}
 }
 
-// Where the TypeScript handler threw, Call must return an error; any error will do.
+// Where the reference server's handler threw, Call must return an error; any error will do.
 func TestThrowingHandlers(t *testing.T) {
 	c := loadCase(t, "fault-startup-gtfs")
 	threw := -1

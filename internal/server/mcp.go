@@ -32,10 +32,9 @@ func (a *app) newMCPServer() *mcp.Server {
 		&mcp.Implementation{Name: ServerName, Version: Version},
 		&mcp.ServerOptions{
 			// Tools, prompts and resources, and nothing else: no "logging" (the
-			// SDK's default, which the TypeScript server did not have), and no
-			// listChanged. The TypeScript server announced listChanged, but the
-			// lists never change, and announcing it makes a 2026-07-28 client
-			// hold a subscriptions/listen stream open for nothing.
+			// SDK's default), and no listChanged. The lists never change, and
+			// announcing listChanged makes a 2026-07-28 client hold a
+			// subscriptions/listen stream open for nothing.
 			Capabilities: &mcp.ServerCapabilities{
 				Tools:     &mcp.ToolCapabilities{},
 				Prompts:   &mcp.PromptCapabilities{},
@@ -127,8 +126,8 @@ func (a *app) recoverMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 	}
 }
 
-// compatMiddleware keeps two things the way the TypeScript server had them,
-// where the Go SDK on its own differs:
+// compatMiddleware keeps two things as they were in version 1.x, where the Go
+// SDK on its own differs:
 //
 //   - a call to a tool that does not exist is answered with a tool result
 //     flagged isError (the SDK answers with a JSON-RPC error), which the model

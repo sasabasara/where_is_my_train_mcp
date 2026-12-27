@@ -3,32 +3,24 @@
 // protection against snapshots that briefly lose trains), the JSON feeds for
 // alerts and elevator/escalator outages, and the background poller.
 //
-// It is a port of src/services/mtaService.ts and src/services/pollingService.ts.
-// Functions keep their TypeScript names and order so the two can be read side by
-// side.
-//
 // # Time
 //
-// Every time in the state machine is a float64 of Unix milliseconds: the
-// JavaScript number that Date.now() returns. A feed without a header timestamp
-// has the source time NaN, exactly as Number(undefined) * 1000 is NaN in the
-// TypeScript, and every comparison with it is false in both languages.
+// Every time in the state machine is a float64 of Unix milliseconds. A feed
+// without a header timestamp has the source time NaN, and every comparison with
+// it is false.
 //
 // # Presence
 //
-// protobufjs left unset optional fields out of the decoded object (undefined),
-// so the TypeScript told "unset" from "set to the default". In Go that is the
-// nil pointer of the generated struct field. Getters (GetX) return the proto
-// default for an unset field and are used here only where that gives the same
-// answer as the TypeScript test.
+// An optional field that a feed did not send is the nil pointer of the generated
+// struct field, which is not the same as "set to the default". Getters (GetX)
+// return the proto default for an unset field and are used here only where the
+// difference does not matter.
 //
 // # Concurrency
 //
-// Node ran this module on one thread, so state could only change at an await.
-// Here one mutex (Service.mu) guards all the state those awaits protected. It
-// is held for each stretch the TypeScript ran without awaiting and never
-// across an upstream request. The TypeScript awaited in three places, and each
-// is a point where the lock is released and the world may have moved on:
+// One mutex (Service.mu) guards the state of the GTFS-realtime feeds. It is
+// never held across an upstream request. There are three places where a
+// goroutine waits without the lock and the world may have moved on:
 //
 //   - A caller waiting for the refresh (FetchMTAData). It holds nothing; it
 //     gets the refresh's result when that is done, or gives up alone.
@@ -68,8 +60,8 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// mtaFeeds is MTA_FEEDS. The order is the order of the merged entity list and
-// of feedStatus.failedFeeds / staleFeeds.
+// mtaFeeds are the feeds and their URLs. The order is the order of the merged
+// entity list and of feedStatus.failedFeeds / staleFeeds.
 var mtaFeeds = []struct{ name, url string }{
 	{"nqrw", "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw"},
 	{"1234567s", "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs"},
@@ -81,7 +73,7 @@ var mtaFeeds = []struct{ name, url string }{
 	{"si", "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si"},
 }
 
-// feedURL is MTA_FEEDS[name].
+// feedURL returns the URL of the feed called name.
 func feedURL(name string) string {
 	for _, f := range mtaFeeds {
 		if f.name == name {
@@ -91,7 +83,7 @@ func feedURL(name string) string {
 	return ""
 }
 
-// Milliseconds, as in the TypeScript.
+// Milliseconds.
 const (
 	cacheDurationMs     = 30000 // 30 seconds
 	retryDelayMs        = 5000
@@ -107,13 +99,13 @@ const requestTimeout = 10 * time.Second
 
 const userAgent = "whereismytrain-mcp/1.0"
 
-// Data is the combined result of the eight feeds (the TypeScript cachedData).
+// Data is the combined result of the eight feeds.
 //
 // A *Data and everything reachable from it is shared by all callers and is
 // never modified after it is returned: treat it as read-only. Entities are the
 // decoded protobuf messages; an optional field the feed did not send is a nil
-// pointer, which is what the TypeScript saw as undefined (most trips have no
-// schedule_relationship and many vehicles no current_status).
+// pointer (most trips have no schedule_relationship and many vehicles no
+// current_status).
 type Data struct {
 	// Entity is every usable feed's entities, in mtaFeeds order. Never nil.
 	Entity []*gtfsrt.FeedEntity
@@ -133,7 +125,7 @@ type FeedStatus struct {
 	StaleFeeds []string `json:"staleFeeds"`
 }
 
-// feed is the TypeScript Feed: one accepted or candidate snapshot. Immutable.
+// feed is one accepted or candidate snapshot. Immutable.
 type feed struct {
 	entity    []*gtfsrt.FeedEntity
 	header    *gtfsrt.FeedHeader
@@ -150,19 +142,18 @@ type protection struct {
 	timer     *time.Timer
 }
 
-// lineKey is a trip's route_id used as a Map key. The TypeScript keyed its
-// counts by trip.routeId, which is undefined for a trip without route_id; that
-// is a different key from the empty string.
+// lineKey is a trip's route_id used as a map key. A trip without route_id has a
+// key of its own, different from that of the empty string.
 type lineKey struct {
 	id  string
 	set bool
 }
 
-// lineCounts is Map<string, number>: live trips per line, in first-seen order.
+// lineCounts is the number of trips per line that are neither canceled nor
+// already finished, in first-seen order.
 type lineCounts = jsx.OMap[lineKey, int]
 
-// refresh is the promise held in the TypeScript inFlight: one run of
-// fetchAllFeeds that every waiting caller shares.
+// refresh is one run of fetchAllFeeds that every waiting caller shares.
 type refresh struct {
 	done chan struct{} // closed when data and err are set
 	data *Data
@@ -179,7 +170,7 @@ type Service struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 
-	// mu guards everything below, the module-level state of mtaService.ts.
+	// mu guards the fields from here to refreshExpiresAt.
 	mu             sync.Mutex
 	closed         bool
 	cachedData     *Data
@@ -221,9 +212,8 @@ func New(e *env.Env) *Service {
 }
 
 // Close stops the pending retry timers and aborts upstream requests that are
-// in flight. The TypeScript had no equivalent (its timers were unref'ed and
-// died with the process); a server shutting down, and tests, call it so that
-// nothing fires afterwards. The service must not be used after Close.
+// in flight. A server shutting down, and tests, call it so that nothing fires
+// afterwards. The service must not be used after Close.
 func (s *Service) Close() {
 	s.mu.Lock()
 	s.closed = true
@@ -236,25 +226,23 @@ func (s *Service) Close() {
 	s.cancel()
 }
 
-// now is Date.now().
+// now is the current time in Unix milliseconds.
 func (s *Service) now() float64 { return float64(s.env.NowMs()) }
 
 func isFinite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
-// httpStatusError is `HTTP ${res.status}: ${res.statusText}` for a response
-// outside 200-299. Go's Status is "503 Service Unavailable"; statusText is the
-// part after the code.
+// httpStatusError is "HTTP <code>: <text>" for a response outside 200-299. Go's
+// Status is "503 Service Unavailable"; the text is the part after the code.
 func httpStatusError(res *http.Response) error {
 	statusText := strings.TrimPrefix(res.Status, strconv.Itoa(res.StatusCode))
 	return fmt.Errorf("HTTP %d: %s", res.StatusCode, strings.TrimPrefix(statusText, " "))
 }
 
-// isAbortError reports whether err is the request deadline expiring, which is
-// what the TypeScript saw as an AbortError from its 10-second AbortController.
+// isAbortError reports whether err is the request deadline expiring.
 func isAbortError(err error) bool { return errors.Is(err, context.DeadlineExceeded) }
 
-// get performs one upstream GET the way the TypeScript fetch calls did and
-// returns the whole body of a 2xx response. ctx carries the deadline.
+// get performs one upstream GET and returns the whole body of a 2xx response.
+// ctx carries the deadline.
 func (s *Service) get(ctx context.Context, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -289,16 +277,14 @@ func (s *Service) fetchSingleFeed(url string) (*gtfsrt.FeedMessage, error) {
 			return nil, errors.New("Empty response from feed")
 		}
 
-		// Like protobufjs, Unmarshal rejects a message that lacks a required
-		// field (header, entity id, ...), and keeps the numeric value of an
-		// enum number the schema does not know.
+		// Unmarshal rejects a message that lacks a required field (header,
+		// entity id, ...), and keeps the numeric value of an enum number the
+		// schema does not know.
 		decoded := &gtfsrt.FeedMessage{}
 		if err := proto.Unmarshal(buffer, decoded); err != nil {
 			return nil, err
 		}
 
-		// The TypeScript also threw 'Invalid feed structure' when the decoded
-		// entity list was not an array; a decoded message always has one.
 		feedTime := headerTime(decoded.Header)
 		now := s.now()
 		if isFinite(feedTime) && now-feedTime >= maxFeedStalenessMs {
@@ -320,7 +306,7 @@ func (s *Service) fetchSingleFeed(url string) (*gtfsrt.FeedMessage, error) {
 	return decoded, nil
 }
 
-// headerTime is Number(header?.timestamp) * 1000: NaN when there is no
+// headerTime is the header timestamp in Unix milliseconds: NaN when there is no
 // timestamp, and 0 (not NaN) for an explicit timestamp of zero.
 func headerTime(header *gtfsrt.FeedHeader) float64 {
 	if header == nil || header.Timestamp == nil {
@@ -333,8 +319,8 @@ func sourceTime(f *feed) float64 {
 	return headerTime(f.header)
 }
 
-// tripKey is the same string the TypeScript built: the JSON array
-// [routeId, tripId, startDate, startTime] with null for unset fields, or
+// tripKey identifies a trip across snapshots: the JSON array
+// [route_id, trip_id, start_date, start_time] with null for unset fields, or
 // "entity:<id>" for an entity without a trip ID (unset or empty).
 func tripKey(entity *gtfsrt.FeedEntity) string {
 	trip := entity.GetTripUpdate().GetTrip()
@@ -356,8 +342,8 @@ func stringOrNull(s *string) any {
 	return *s
 }
 
-// canceledOrDeleted is ['CANCELED', 'DELETED'].includes(trip?.scheduleRelationship).
-// An unset relationship is neither, and so is a number the schema does not know.
+// canceledOrDeleted reports whether a trip is marked CANCELED or DELETED. An
+// unset relationship is neither, and so is a number the schema does not know.
 func canceledOrDeleted(trip *gtfsrt.TripDescriptor) bool {
 	if trip == nil || trip.ScheduleRelationship == nil {
 		return false
@@ -369,7 +355,7 @@ func canceledOrDeleted(trip *gtfsrt.TripDescriptor) bool {
 	return false
 }
 
-// stopIs is stop.scheduleRelationship === '<relationship>'. An unset
+// stopIs reports whether a stop has this schedule relationship. An unset
 // relationship equals nothing; in particular it is not SCHEDULED.
 func stopIs(stop *gtfsrt.TripUpdate_StopTimeUpdate, relationship gtfsrt.TripUpdate_StopTimeUpdate_ScheduleRelationship) bool {
 	return stop.ScheduleRelationship != nil && *stop.ScheduleRelationship == relationship
@@ -384,8 +370,7 @@ func tripCounts(f *feed, now float64) *lineCounts {
 		if trip == nil || entity.GetIsDeleted() || canceledOrDeleted(trip) {
 			continue
 		}
-		// Number(stop.arrival?.time) and Number(stop.departure?.time), keeping
-		// the finite ones: a time is counted when it is set, even if it is 0.
+		// A time is counted when it is set, even if it is 0.
 		latest, hasTimes := math.Inf(-1), false
 		for _, stop := range update.GetStopTimeUpdate() {
 			for _, event := range []*gtfsrt.TripUpdate_StopTimeEvent{stop.Arrival, stop.Departure} {
@@ -444,8 +429,7 @@ func applyWithdrawals(previous, incoming *feed) *feed {
 			byTripID[id] = append(byTripID[id], entity)
 		}
 	}
-	// !trip[field] || !prior[field] || trip[field] === prior[field]: an unset
-	// field and an empty one both count as not supplied.
+	// An unset field and an empty one both count as not supplied.
 	sameOrOmitted := func(a, b string) bool { return a == "" || b == "" || a == b }
 	updates := map[*gtfsrt.FeedEntity]*gtfsrt.FeedEntity{}
 	for _, entity := range incoming.entity {
@@ -542,9 +526,9 @@ func (s *Service) logProtection(event, feed string, details ...any) {
 	s.env.Log.Event(line)
 }
 
-// countsObject is Object.fromEntries(counts): integer-like line names first in
-// ascending order, then the others in first-seen order. A trip without
-// route_id was counted under the key undefined, which becomes "undefined".
+// countsObject is the counts as a JSON object: integer-like line names first in
+// ascending order, then the others in first-seen order. Trips without route_id
+// are under "undefined", the key the recorded log events have for them.
 func countsObject(counts *lineCounts) *jsx.Object {
 	object := jsx.NewObject()
 	counts.Each(func(line lineKey, n int) {
@@ -674,8 +658,7 @@ func (s *Service) retryFeed(name string, p *protection) {
 		if _, err = s.rebuildCache(); err == nil {
 			return
 		}
-		// In the TypeScript a throw from rebuildCache lands in the same catch
-		// block as a failed request; carry on there.
+		// No feed is usable: treat it like a failed request.
 	}
 	if superseded() {
 		return
@@ -687,7 +670,7 @@ func (s *Service) retryFeed(name string, p *protection) {
 	}
 }
 
-// FetchMTAData is fetchMTAData. All eight feeds share a 30-second cache and one
+// FetchMTAData returns the combined feeds. All eight share a 30-second cache and one
 // in-flight refresh. Suspicious drops get one background retry while recent
 // accepted predictions remain available.
 //
@@ -732,8 +715,7 @@ func (s *Service) FetchMTAData(ctx context.Context, forceRefresh bool) (*Data, e
 
 // fetchAllFeeds starts one refresh of all eight feeds and returns its handle.
 // The caller holds s.mu, so claiming the in-flight slot and the eight request
-// revisions happens in one step, as the synchronous start of the TypeScript
-// async function did.
+// revisions happens in one step.
 func (s *Service) fetchAllFeeds() *refresh {
 	r := &refresh{done: make(chan struct{})}
 	s.inFlight = r

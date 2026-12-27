@@ -17,14 +17,14 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// TestProtectionCases runs the Go service through the random scenarios that
-// testdata/gen/protection-cases.mjs ran the TypeScript service through, and
-// requires the same answer to every call and the same log.
+// TestProtectionCases runs the service through the random scenarios of
+// testdata/gen/protection-cases.mjs, and requires the same answer to every call
+// and the same log as the reference server gave (see parity_test.go).
 //
 // A scenario is one feed that changes at a few moments (losing trips, gaining
 // cancellations, deleted entities and SKIPPED / NO_DATA stops, with
 // timestamps that move forwards, stand still or go back), a request that
-// sometimes fails, and calls to fetchMTAData in between, some of them forced.
+// sometimes fails, and calls to FetchMTAData in between, some of them forced.
 // The retry timers fire on the virtual clock in both. Together the scenarios
 // cover the paths of selectFeed, applyWithdrawals, retryFeed and rebuildCache
 // far beyond the hand-written cases.
@@ -32,7 +32,7 @@ func TestProtectionCases(t *testing.T) {
 	type step struct {
 		At     int             `json:"at"`    // seconds after the start
 		Feed   *string         `json:"feed"`  // the feed from now on (base64), or null: unchanged
-		Force  bool            `json:"force"` // fetchMTAData(true)
+		Force  bool            `json:"force"` // whether the call forces a refresh
 		Fail   bool            `json:"fail"`  // the feed's next request is answered 503
 		Same   bool            `json:"same"`  // the result equals the previous call's
 		Result json.RawMessage `json:"result"`
@@ -45,7 +45,7 @@ func TestProtectionCases(t *testing.T) {
 		Error []string `json:"error"`
 	}
 	// canonical makes two JSON texts comparable whatever their key order. The
-	// TypeScript adds the withdrawal marker to a copy of the stop, where it
+	// reference server adds the withdrawal marker to a copy of the stop, where it
 	// lands after the other keys; toObject writes keys in schema order.
 	canonical := func(t *testing.T, text []byte) any {
 		t.Helper()

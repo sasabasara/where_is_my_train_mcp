@@ -6,8 +6,8 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// ParseCSV parses a CSV string into one map per row, keyed by the header
-// (port of src/utils/csvParser.ts, a line-based parser, kept as it is):
+// ParseCSV parses a CSV string into one map per row, keyed by the header. It is
+// line-based:
 //
 //   - the content is trimmed (which also drops a byte order mark) and split
 //     at "\n"; fewer than two lines give no rows;
@@ -17,7 +17,8 @@ import (
 //   - a quoted field may contain commas and doubled quotes, but not a line break.
 //
 // When a header name is repeated the last column wins, and a column named
-// "__proto__" is dropped, as with the JavaScript object the TypeScript builds.
+// "__proto__" is dropped, as in a JavaScript object; the recorded results
+// depend on it.
 func ParseCSV(content string) []map[string]string {
 	table := parseCSVTable(content)
 	rows := make([]map[string]string, len(table.rows))
@@ -25,7 +26,7 @@ func ParseCSV(content string) []map[string]string {
 		row := make(map[string]string, len(table.headers))
 		for index, header := range table.headers {
 			if header == "__proto__" {
-				continue // obj['__proto__'] = 'text' sets nothing
+				continue // not a key of its own in a JavaScript object
 			}
 			row[header] = valueAt(values, index)
 		}
@@ -52,8 +53,8 @@ func parseCSVTable(content string) csvTable {
 	return table
 }
 
-// column returns the index of the column that row[name] reads: the last one
-// with that header, or -1 when there is none (the TypeScript sees undefined).
+// column returns the index of the column called name: the last one with that
+// header, or -1 when there is none.
 func (t csvTable) column(name string) int {
 	if name == "__proto__" {
 		return -1
@@ -66,7 +67,7 @@ func (t csvTable) column(name string) int {
 	return -1
 }
 
-// valueAt is the TypeScript's values[index] || "": a missing value is empty.
+// valueAt returns the value at index; a missing value is "".
 func valueAt(values []string, index int) string {
 	if index < 0 || index >= len(values) {
 		return ""

@@ -1,13 +1,11 @@
 package tools
 
-// Port of src/handlers/toolHandlers.ts. Functions keep their TypeScript names
-// and order so the two files can be read side by side.
+// The tool handlers.
 //
-// The JSON a handler returns is read by the client's language model, so it is
-// kept identical to what the TypeScript server wrote: same keys in the same
-// order, null where the TypeScript had null, a key left out where it had
-// undefined, [] for an empty list. Structs below list their fields in the
-// TypeScript key order; jsx.Object is used where keys come and go.
+// The JSON a handler returns is compared byte for byte with recorded reference
+// answers (internal/difftest): the keys and their order, null or a key left out,
+// [] for an empty list. Structs below list their fields in the key order of the
+// JSON; jsx.Object is used where keys come and go.
 
 import (
 	"context"
@@ -53,9 +51,8 @@ func New(d Deps) *Handlers {
 
 var _ Caller = (*Handlers)(nil)
 
-// Call runs the tool called name. A returned error is the TypeScript handler's
-// rejected promise: the MCP layer answers with the tool's generic
-// "temporarily unavailable" text.
+// Call runs the tool called name. On a returned error the MCP layer answers with
+// the tool's generic "temporarily unavailable" text.
 func (h *Handlers) Call(ctx context.Context, name string, args json.RawMessage) (Result, error) {
 	a, err := parseArguments(args)
 	if err != nil {
@@ -82,7 +79,7 @@ func (h *Handlers) Call(ctx context.Context, name string, args json.RawMessage) 
 	return Result{}, fmt.Errorf("unknown tool %q", name)
 }
 
-// standardResponse is StandardResponse (src/types/index.ts).
+// standardResponse is the shape of every tool answer.
 type standardResponse struct {
 	Status   string   `json:"status"`
 	Data     any      `json:"data"`
@@ -119,15 +116,13 @@ func (h *Handlers) createStandardResponse(data any, message string, isError bool
 	return Result{Text: string(text), IsError: isError}, nil
 }
 
-// errorResponse is createStandardResponse(data, message, true).
+// errorResponse is an answer with status "error", flagged isError.
 func (h *Handlers) errorResponse(data any, message string) (Result, error) {
 	return h.createStandardResponse(data, message, true)
 }
 
-// attempt is the try/catch that wraps most of a TypeScript handler: whatever
-// goes wrong inside body, the answer is the tool's "temporarily unavailable"
-// response. That includes a panic, which is what an unexpected exception in
-// the TypeScript amounts to here.
+// attempt runs most of a handler: whatever goes wrong inside body, a panic
+// included, the answer is the tool's "temporarily unavailable" response.
 func (h *Handlers) attempt(tool, unavailable string, body func() (Result, error)) (result Result, err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -141,15 +136,14 @@ func (h *Handlers) attempt(tool, unavailable string, body func() (Result, error)
 	return result, nil
 }
 
-// unavailable is the catch block: createStandardResponse(null, message, true).
+// unavailable is the answer of a tool that failed.
 func (h *Handlers) unavailable(tool, message string, cause error) (Result, error) {
 	_, _ = tool, cause
 	return h.errorResponse(nil, message)
 }
 
-// both is Promise.all([f(), g()]): f and g run at the same time, and the
-// result is ready when both are or as soon as one of them fails. The other one
-// then runs on unobserved, like a promise nobody awaits any more.
+// both runs f and g at the same time. The result is ready when both are or as
+// soon as one of them fails. The other one then runs on unobserved.
 func both[A, B any](f func() (A, error), g func() (B, error)) (a A, b B, err error) {
 	type outcomeA struct {
 		value A
@@ -197,7 +191,7 @@ func safely[T any](f func() (T, error)) (value T, err error) {
 	return f()
 }
 
-// loadStaticData is await Promise.all([ensureDataLoaded(), ensureStationInfoLoaded()]).
+// loadStaticData waits for static GTFS and the station list, loaded at the same time.
 func (h *Handlers) loadStaticData(ctx context.Context) error {
 	_, _, err := both(
 		func() (struct{}, error) { return struct{}{}, h.stations.EnsureDataLoaded(ctx) },
@@ -206,8 +200,8 @@ func (h *Handlers) loadStaticData(ctx context.Context) error {
 	return err
 }
 
-// num is a JavaScript number in the tool output. JSON.stringify writes NaN
-// and ±Infinity as null and -0 as 0.
+// num is a number in the tool output. As in JavaScript's JSON.stringify, NaN and
+// ±Infinity are written as null and -0 as 0.
 type num float64
 
 func (n num) MarshalJSON() ([]byte, error) {
@@ -221,15 +215,14 @@ func (n num) MarshalJSON() ([]byte, error) {
 	return json.Marshal(f)
 }
 
-// String is String(n), as a template literal prints it.
+// String is the number as text, in JavaScript's number format.
 func (n num) String() string { return jsx.NumStr(float64(n)) }
 
-// The protobuf feeds, read as the TypeScript read protobufjs objects: an
-// optional field that the feed did not send is undefined (a nil pointer here),
-// which is not the same as the field's default value.
+// The protobuf feeds: an optional field that the feed did not send is a nil
+// pointer, which is not the same as the field's default value.
 
 // str is the value of an optional string field for the tests that treat
-// undefined and "" alike (`!update.stopId`, `tripId && ...`).
+// unset and "" alike.
 func str(p *string) string {
 	if p == nil {
 		return ""
@@ -237,7 +230,7 @@ func str(p *string) string {
 	return *p
 }
 
-// canceledOrDeleted is ['CANCELED', 'DELETED'].includes(trip.scheduleRelationship).
+// canceledOrDeleted reports whether a trip is marked CANCELED or DELETED.
 func canceledOrDeleted(trip *gtfsrt.TripDescriptor) bool {
 	if trip.ScheduleRelationship == nil {
 		return false
@@ -249,19 +242,18 @@ func canceledOrDeleted(trip *gtfsrt.TripDescriptor) bool {
 	return false
 }
 
-// skipped is update.scheduleRelationship === 'SKIPPED'.
+// skipped reports whether the train skips this stop.
 func skipped(update *gtfsrt.TripUpdate_StopTimeUpdate) bool {
 	return update.ScheduleRelationship != nil && *update.ScheduleRelationship == gtfsrt.TripUpdate_StopTimeUpdate_SKIPPED
 }
 
-// noData is update.scheduleRelationship === 'NO_DATA'.
+// noData reports whether the feed says it has no prediction for this stop.
 func noData(update *gtfsrt.TripUpdate_StopTimeUpdate) bool {
 	return update.ScheduleRelationship != nil && *update.ScheduleRelationship == gtfsrt.TripUpdate_StopTimeUpdate_NO_DATA
 }
 
-// eventTime is Number(update.arrival?.time ?? update.departure?.time) * 1000:
-// the predicted time of a stop in Unix milliseconds. ok is false when the feed
-// has neither time.
+// eventTime is the predicted time of a stop in Unix milliseconds: the arrival,
+// else the departure. ok is false when the feed has neither time.
 func eventTime(update *gtfsrt.TripUpdate_StopTimeUpdate) (ms float64, ok bool) {
 	if update.Arrival != nil && update.Arrival.Time != nil {
 		return float64(*update.Arrival.Time) * 1000, true
@@ -273,7 +265,7 @@ func eventTime(update *gtfsrt.TripUpdate_StopTimeUpdate) (ms float64, ok bool) {
 }
 
 // liveTrip returns the trip of an entity that counts as a train in the feeds:
-// !e.isDeleted && e.tripUpdate?.trip && not canceled or deleted.
+// a trip update that is not deleted, of a trip not canceled or deleted.
 func liveTrip(entity *gtfsrt.FeedEntity) *gtfsrt.TripDescriptor {
 	if entity.GetIsDeleted() || entity.TripUpdate == nil || entity.TripUpdate.Trip == nil {
 		return nil
@@ -284,7 +276,7 @@ func liveTrip(entity *gtfsrt.FeedEntity) *gtfsrt.TripDescriptor {
 	return entity.TripUpdate.Trip
 }
 
-// trimPlatformSuffix is stopId.replace(/[NS]$/, ”): one trailing N or S is removed.
+// trimPlatformSuffix removes one trailing N or S.
 func trimPlatformSuffix(stopID string) string {
 	if n := len(stopID); n > 0 && (stopID[n-1] == 'N' || stopID[n-1] == 'S') {
 		return stopID[:n-1]
@@ -293,7 +285,7 @@ func trimPlatformSuffix(stopID string) string {
 }
 
 // liveTripsOnLine is the number of trips on a line in the live feeds (canceled ones excluded).
-// known is false (null in the TypeScript) when there are none but a feed is down, so "no trains"
+// known is false when there are none but a feed is down, so "no trains"
 // is only claimed when every feed answered. data is nil when the feeds could not be fetched.
 func liveTripsOnLine(data *feeds.Data, line string) (trips int, known bool) {
 	failedFeeds := 1
@@ -367,7 +359,7 @@ func (h *Handlers) handleServiceDisruptions(ctx context.Context, a arguments) (R
 			func() ([]*alerts.SubwayAlert, error) {
 				return h.alerts.GetSubwayAlerts(ctx, alerts.AlertFilters{Line: line, Severity: severity, ActiveOnly: true})
 			},
-			// args.line ? fetchMTAData().catch(() => null) : null
+			// The trains are only needed for a line; without them the alerts are still an answer
 			func() (*feeds.Data, error) {
 				if line == "" {
 					return nil, nil
@@ -441,7 +433,7 @@ func (h *Handlers) handleServiceDisruptions(ctx context.Context, a arguments) (R
 	})
 }
 
-// boroughs is BOROUGHS: the dataset's borough codes spelled out.
+// boroughs are the dataset's borough codes spelled out.
 var boroughs = map[string]string{"M": "Manhattan", "Bk": "Brooklyn", "Bx": "Bronx", "Q": "Queens", "SI": "Staten Island"}
 
 // complexAccessibility is "full" when every station of the complex is fully
@@ -497,7 +489,7 @@ func (h *Handlers) describeComplex(stopID, fallbackName string) stationSummary {
 	}
 	if info != nil {
 		summary.Name = info.Name
-		// BOROUGHS[info.borough] ?? info.borough
+		// An unknown code is shown as it is
 		borough, ok := boroughs[info.Borough]
 		if !ok {
 			borough = info.Borough
@@ -594,8 +586,8 @@ func (h *Handlers) handleFindStation(ctx context.Context, a arguments) (Result, 
 	})
 }
 
-// resolvedStation is ResolvedStation: one station complex, or the choices when
-// the name fits several separate stations, or a message when it fits none.
+// resolvedStation is one station complex, or the choices when the name fits several separate
+// stations, or a message when it fits none.
 type resolvedStation struct {
 	kind      string // "station", "ambiguous" or "not_found"
 	name      string
@@ -695,7 +687,7 @@ func (h *Handlers) stationCandidates(query, line string) []stations.StationGroup
 }
 
 // destination is a station a rider's "to" could mean. Destinations are
-// compared by identity, as the TypeScript objects are.
+// compared by identity (their pointers).
 type destination struct {
 	name      string
 	parentIDs []string
@@ -722,7 +714,7 @@ func (h *Handlers) resolveDestinations(query, stopID string) (found []*destinati
 	return found, ""
 }
 
-// trainPositionInfo is TrainPosition: where the MTA last reported a train.
+// trainPositionInfo says where the MTA last reported a train.
 type trainPositionInfo struct {
 	Status     string `json:"status"` // stopped_at, approaching, in_transit_to or departed
 	Station    string `json:"station"`
@@ -749,12 +741,12 @@ const positionClockSkewMs = 60 * 1000
 //     no stop sequence, timestamped with the scheduled departure): not a position.
 //
 // Returns nil when the report contradicts the prediction (a train already past the station).
-// The error is the RangeError of the TypeScript for a report time that is not a valid date.
+// The error is nyctime.ErrInvalidTime for a report time that is not a valid date.
 func (h *Handlers) trainPosition(vehicle *gtfsrt.VehiclePosition, calls []*gtfsrt.TripUpdate_StopTimeUpdate, boardingIndex int, now float64) (*located, error) {
 	if vehicle == nil || str(vehicle.StopId) == "" || !h.stations.IsKnownStop(*vehicle.StopId) || boardingIndex < 0 {
 		return nil, nil
 	}
-	// Number(vehicle.timestamp) * 1000 is NaN without a timestamp
+	// Without a timestamp the report cannot be placed in time
 	if vehicle.Timestamp == nil {
 		return nil, nil
 	}
@@ -815,7 +807,7 @@ func (h *Handlers) trainPosition(vehicle *gtfsrt.VehiclePosition, calls []*gtfsr
 	}, nil
 }
 
-// stationName is getStationInfo(stopId)?.name ?? getStopName(stopId).
+// stationName is the station's name in the station list, else in static GTFS.
 func (h *Handlers) stationName(stopID string) string {
 	if info := h.stations.GetStationInfo(stopID); info != nil {
 		return info.Name
@@ -865,8 +857,8 @@ type arrival struct {
 	StopsAway          *int               `json:"stopsAway,omitzero"`
 	To                 *arrivalTo         `json:"to,omitzero"`
 
-	// reach is which destination station the train reaches and when (the
-	// TypeScript keeps it in a Map keyed by the arrival). nil without "to".
+	// reach is which destination station the train reaches and when. nil
+	// without "to".
 	reach *reached
 }
 
@@ -941,7 +933,7 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 	}
 	toQuery := toArg.trimmed()
 	toStopID := trimPlatformSuffix(stations.ToUpperCase(toStopIDArg.trimmed()))
-	// args.line, where the TypeScript tests it for truthiness before using it
+	// "" when the rider gave no line
 	line := lineArg.orEmpty()
 
 	return h.attempt("next_trains", "Train arrival data temporarily unavailable.", func() (Result, error) {
@@ -1032,7 +1024,7 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 			}
 
 			updates := entity.TripUpdate.StopTimeUpdate
-			// Where riders get off: the last update that is a station (see isKnownStop)
+			// Where riders get off: the last update that is a station (see IsKnownStop)
 			var servedStops []*gtfsrt.TripUpdate_StopTimeUpdate
 			for _, u := range updates {
 				if !skipped(u) {
@@ -1167,7 +1159,7 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 					train.Destination = h.stations.GetStopName(*terminal.StopId)
 				}
 				if terminalInfo != nil {
-					// BOROUGHS[terminalInfo.borough] ?? null
+					// An unknown code leaves the borough null
 					if borough, ok := boroughs[terminalInfo.Borough]; ok {
 						train.DestinationBorough = &borough
 					}
@@ -1326,8 +1318,8 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 	})
 }
 
-// sign turns the result of a JavaScript comparator (a - b) into the int Go's
-// sort functions want. NaN counts as 0, as it does for Array.prototype.sort.
+// sign turns a difference (a - b) into the int Go's sort functions want. NaN
+// counts as 0, that is, as equal.
 func sign(d float64) int {
 	switch {
 	case d < 0:
@@ -1364,7 +1356,7 @@ func (h *Handlers) handleServiceStatus(ctx context.Context, a arguments) (Result
 		if a.null {
 			return Result{}, errors.New("Cannot read properties of null (reading 'line')")
 		}
-		// args.line?.trim().toUpperCase(): "" stands for undefined, both are falsy below
+		// "" when the rider gave no line
 		line := ""
 		if lineArg.is == given {
 			line = stations.ToUpperCase(jsx.Trim(lineArg.value))
@@ -1468,7 +1460,7 @@ type subwayAlertsResult struct {
 	Alerts   []alertInfo `json:"alerts"`
 }
 
-// isoOrNull is `ms ? nycIso(ms) : null` for a time in Unix milliseconds.
+// isoOrNull is a time in Unix milliseconds in ISO form, or nil when it is missing, 0 or NaN.
 func isoOrNull(ms *float64) (*string, error) {
 	if ms == nil || *ms == 0 || math.IsNaN(*ms) {
 		return nil, nil
@@ -1504,7 +1496,7 @@ func (h *Handlers) handleSubwayAlerts(ctx context.Context, a arguments) (Result,
 		}
 		found, err := h.alerts.GetSubwayAlerts(ctx, alerts.AlertFilters{
 			Line:       lineArg.orEmpty(),
-			ActiveOnly: activeOnlyArg.is != given || activeOnlyArg.value, // args.active_only ?? true
+			ActiveOnly: activeOnlyArg.is != given || activeOnlyArg.value, // active alerts only, unless false is given
 			Severity:   severityArg.orEmpty(),
 			Category:   categoryArg.orEmpty(),
 		})
@@ -1695,7 +1687,7 @@ func (h *Handlers) handleNearestStation(ctx context.Context, a arguments) (Resul
 	if latArg.is == missing || lonArg.is == missing {
 		return h.errorResponse(nil, "GPS coordinates (lat/lon) are required.")
 	}
-	// Number.isFinite(null) is false
+	// A coordinate that is null is not valid either
 	if latArg.is != given || lonArg.is != given || math.Abs(latArg.value) > 90 || math.Abs(lonArg.value) > 180 {
 		return h.errorResponse(nil, "Please provide valid GPS coordinates: latitude -90 to 90, longitude -180 to 180.")
 	}
@@ -1821,9 +1813,8 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 		if err != nil {
 			return Result{}, err
 		}
-		// new Map(equipmentList.map(e => [e.equipmentno, e])): a later row replaces an
-		// earlier one with the same number. A Map finds an object key only by identity,
-		// so a number that is a JSON object or array is never found.
+		// A later row replaces an earlier one with the same number. A number that is a
+		// JSON object or array is never found.
 		equipmentByID := map[feeds.Value]*feeds.Equipment{}
 		for i := range equipmentList {
 			if key := equipmentList[i].EquipmentNo; isPrimitive(key) {
@@ -1844,7 +1835,7 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 			filtered = kept
 		}
 
-		// args.outage_type ?? 'current'
+		// Current outages when the type is not given
 		outageType := "current"
 		if outageTypeArg.is == given {
 			outageType = outageTypeArg.value
@@ -1871,12 +1862,12 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 		if hasStationQuery {
 			stationQuery = " " + stations.NormalizeStationName(stationArg.value)
 		}
-		// atStation fails where the TypeScript throws: a station name that is not a string
+		// atStation fails for a station name that is not a string
 		atStation := func(name feeds.Value) (bool, error) {
 			if !hasStationQuery {
 				return false, nil
 			}
-			text := "" // name ?? ''
+			text := "" // a missing name
 			if !name.Nullish() {
 				var ok bool
 				if text, ok = name.Str(); !ok {
@@ -1933,13 +1924,13 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 				Set("ada", item.ADA.Is("Y")).
 				Set("status", status).
 				Set("reason", item.Reason.JS())
-			// mtaLocalTimeToIso(item.outagedate) ?? item.outagedate
+			// A date in another format is shown as the feed has it
 			if startOK {
 				outage.Set("outageStart", outageStart)
 			} else {
 				outage.Set("outageStart", item.OutageDate.JS())
 			}
-			// mtaLocalTimeToIso(item.estimatedreturntoservice) ?? (item.estimatedreturntoservice || null)
+			// The same, but a missing or empty date is null
 			switch {
 			case returnOK:
 				outage.Set("estimatedReturn", estimatedReturn)
@@ -1948,7 +1939,7 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 			default:
 				outage.Set("estimatedReturn", nil)
 			}
-			// equipmentById.get(item.equipment)?.alternativeroute || null
+			// null when the equipment list has no route for it
 			outage.Set("alternativeRoute", nil)
 			if isPrimitive(item.Equipment) {
 				if listed := equipmentByID[item.Equipment]; listed != nil && listed.AlternativeRoute.Truthy() {
@@ -2012,16 +2003,16 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 }
 
 // isPrimitive reports whether a feed value is anything but a JSON object or
-// array: the values a JavaScript Map or Set compares by value.
+// array. Only such values are compared by value.
 func isPrimitive(v feeds.Value) bool {
 	_, isObject := v.JS().(json.RawMessage)
 	return !isObject
 }
 
-// mtaLocalTimeToIso is mtaLocalTimeToIso(value) for a value of the outage
-// feed. ok is false where the TypeScript returns null (a missing value, null,
-// or text in another format); err is non-nil where it throws: a value that is
-// not a string, or a date before New York had a time zone.
+// mtaLocalTimeToIso is nyctime.MtaLocalTimeToIso for a value of the outage feed.
+// ok is false for a missing value, null, or text in another format; err is
+// non-nil for a value that is not a string, or a date before New York had a
+// time zone.
 func mtaLocalTimeToIso(value feeds.Value) (iso string, ok bool, err error) {
 	if value.Nullish() {
 		return "", false, nil

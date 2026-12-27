@@ -14,7 +14,7 @@ import (
 	"whereismytrain/internal/gtfsrt"
 )
 
-// Port of src/services/feedProtection.test.ts, case for case.
+// The drop protection, on a captured drop and on constructed snapshots.
 
 // The numbered-line feed, where the captured drop happened.
 const numbered = "gtfs"
@@ -31,8 +31,8 @@ func noData() *gtfsrt.TripUpdate_StopTimeUpdate_ScheduleRelationship {
 	return gtfsrt.TripUpdate_StopTimeUpdate_NO_DATA.Enum()
 }
 
-// relationship describes a stop's schedule_relationship the way the
-// TypeScript tests compared it: the enum name, or "undefined" when unset.
+// relationship describes a stop's schedule_relationship: the enum name, or
+// "undefined" when unset.
 func relationship(stop *gtfsrt.TripUpdate_StopTimeUpdate) string {
 	if stop.ScheduleRelationship == nil {
 		return "undefined"
@@ -43,7 +43,7 @@ func relationship(stop *gtfsrt.TripUpdate_StopTimeUpdate) string {
 func TestFeedProtection(t *testing.T) {
 	start := time.Date(2026, time.October, 11, 18, 59, 0, 0, time.UTC)
 
-	// run is beforeEach: a fresh service whose feeds are empty until set.
+	// run starts each case with a fresh service whose feeds are empty until set.
 	run := func(t *testing.T, name string, test func(t *testing.T, h *harness)) {
 		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -219,8 +219,8 @@ func TestFeedProtection(t *testing.T) {
 			if got := relationship(find(held, "3-2").TripUpdate.StopTimeUpdate[0]); got != "NO_DATA" {
 				t.Errorf("3-2 first stop is %s, want NO_DATA", got)
 			}
-			// Go only: the markers went onto copies. Data that callers already
-			// hold is never modified.
+			// The markers went onto copies. Data that callers already hold is
+			// never modified.
 			expectCount(t, seeded, "3", 20)
 			for _, id := range []string{"3-1", "3-2"} {
 				if got := relationship(find(seeded, id).TripUpdate.StopTimeUpdate[0]); got != "undefined" {

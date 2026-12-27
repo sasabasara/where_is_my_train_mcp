@@ -1,6 +1,6 @@
 package tools
 
-// The two MCP resources, from src/index.ts (createMcpServer).
+// The two MCP resources.
 
 import (
 	"context"
@@ -8,11 +8,9 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// majorStationIDs is MAJOR_STATION_IDS.
-//
-// Major transfer complexes, each by one of its GTFS stop IDs (Times Sq, Grand Central, Herald Sq,
-// Union Sq, Columbus Circle, Lexington Av/59 St, Atlantic Av-Barclays Ctr, Fulton St,
-// Jay St-MetroTech, World Trade Center, Broadway Junction)
+// majorStationIDs are the major transfer complexes, each by one of its GTFS stop IDs (Times Sq,
+// Grand Central, Herald Sq, Union Sq, Columbus Circle, Lexington Av/59 St, Atlantic Av-Barclays
+// Ctr, Fulton St, Jay St-MetroTech, World Trade Center, Broadway Junction).
 var majorStationIDs = []string{"R16", "631", "D17", "635", "A24", "R11", "235", "A38", "A41", "E01", "A51"}
 
 // subwayLine is one line of the subway://lines resource.
@@ -35,7 +33,7 @@ func (h *Handlers) LinesJSON(ctx context.Context) (string, error) {
 	if err := h.stations.EnsureDataLoaded(ctx); err != nil {
 		return "", err
 	}
-	// route.route_color ? `#${route.route_color}` : null
+	// Without a color in routes.txt the color is null
 	color := func(hex string) *string {
 		if hex == "" {
 			return nil

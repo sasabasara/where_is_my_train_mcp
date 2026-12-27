@@ -1,7 +1,5 @@
 package stations
 
-// Port of src/services/stationInfoService.ts.
-
 import (
 	"context"
 	"errors"
@@ -49,9 +47,9 @@ func (s *Service) stationData() *stationSnapshot {
 
 var adaLevels = map[string]string{"0": AccessibilityNone, "1": AccessibilityFull, "2": AccessibilityPartial}
 
-// text is the text() helper: the value if it is a string with something in it.
-// The dataset writes missing text as the string "NaN" (every station without
-// ADA notes, as of 2026-10).
+// text returns the value if it is a string with something in it. The dataset
+// writes missing text as the string "NaN" (every station without ADA notes, as
+// of 2026-10).
 func text(value any) (string, bool) {
 	s, ok := value.(string)
 	if ok && jsx.Trim(s) != "" && s != "NaN" {
@@ -60,18 +58,18 @@ func text(value any) (string, bool) {
 	return "", false
 }
 
-// typeError stands for the TypeError the TypeScript throws when a row or the
-// row list is not what setStations expects.
+// typeError reports a row or a row list that does not have the expected shape.
+// Its text is what JavaScript says when such a value is used.
 type typeError string
 
 func (e typeError) Error() string { return string(e) }
 
-// toStationInfo is toStationInfo(row). The row is a decoded JSON object; get
-// reads one of its properties.
+// toStationInfo converts one row, a decoded JSON object; get reads one of its
+// properties.
 //
-// The dataset holds strings. For anything else the TypeScript keeps the raw
-// value in fields that are typed as strings; here stopId, complexId, name and
-// borough hold String(value), and "" when the value is null or missing.
+// The dataset holds strings. Anything else in the stop ID, complex ID, name and
+// borough is converted to text (JavaScript's String(value)), and null or missing
+// is "".
 func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 	str := func(key string) string {
 		value, ok := get(key)
@@ -81,7 +79,7 @@ func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 		return jsString(value)
 	}
 
-	// (row.daytime_routes ?? '').split(' ').filter(Boolean)
+	// Separated by spaces; empty items are dropped
 	routes := []string{}
 	if value, ok := get("daytime_routes"); ok && jsValue(value) != nil {
 		list, isString := value.(string)
@@ -106,7 +104,7 @@ func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 		southLabel = "Southbound"
 	}
 
-	// ADA_LEVELS[row.ada] ?? 'none'
+	// Accessibility is "none" for a missing or unknown ada value
 	adaKey := "undefined"
 	if value, ok := get("ada"); ok {
 		adaKey = jsString(value)
@@ -140,14 +138,12 @@ func toStationInfo(get func(key string) (any, bool)) (*StationInfo, error) {
 	}, nil
 }
 
-// SetStations is setStations(rows): replace the station list with the rows of
-// the MTA Subway Stations dataset, as decoded from JSON (keys such as
-// "gtfs_stop_id", "complex_id", "stop_name", "daytime_routes"). Rows without a
-// gtfs_stop_id are skipped.
+// SetStations replaces the station list with the rows of the MTA Subway Stations
+// dataset, as decoded from JSON (keys such as "gtfs_stop_id", "complex_id",
+// "stop_name", "daytime_routes"). Rows without a gtfs_stop_id are skipped.
 //
-// The error is non-nil where the TypeScript throws a TypeError: a null row, or
-// a daytime_routes that is neither text nor missing. The list is then left as
-// it was.
+// It fails for a null row, or a daytime_routes that is neither text nor missing.
+// The list is then left as it was.
 func (s *Service) SetStations(rows []map[string]any) error {
 	list := make([]any, len(rows))
 	for i, row := range rows {
@@ -166,7 +162,7 @@ func (s *Service) setStations(rows []any) error {
 			return typeError("Cannot read properties of null (reading 'gtfs_stop_id')")
 		}
 		get := func(key string) (any, bool) { return jsProperty(row, key) }
-		// rows.filter(r => r.gtfs_stop_id)
+		// Rows without a gtfs_stop_id are skipped
 		if id, _ := get("gtfs_stop_id"); !jsTruthy(id) {
 			continue
 		}
@@ -194,8 +190,8 @@ func (s *Service) setStations(rows []any) error {
 	return nil
 }
 
-// setStationsValue is setStations(value) for a value that may not be a list:
-// rows.filter(...) on anything but an array throws.
+// setStationsValue is setStations for a value that may not be a list, which is
+// an error.
 func (s *Service) setStationsValue(rows any, present bool) error {
 	list, ok := rows.([]any)
 	if !ok {
@@ -210,8 +206,8 @@ func (s *Service) setStationsValue(rows any, present bool) error {
 	return s.setStations(list)
 }
 
-// readCache is readCache(): the parsed cache file, or nil when it cannot be
-// read or is not JSON.
+// readCache returns the parsed cache file, or nil when it cannot be read or is
+// not JSON.
 func (s *Service) readCache() any {
 	data, err := os.ReadFile(s.stationsCacheFile())
 	if err != nil {
@@ -224,7 +220,8 @@ func (s *Service) readCache() any {
 	return cached
 }
 
-// loadStationInfo is the load() of stationInfoService.ts.
+// loadStationInfo loads the list from a fresh cache file, else from the network,
+// else from the stale cache file.
 func (s *Service) loadStationInfo(ctx context.Context) error {
 	cached := s.readCache()
 	if jsTruthy(cached) {
@@ -253,8 +250,7 @@ func (s *Service) loadStationInfo(ctx context.Context) error {
 }
 
 // loadStationInfoSafely turns a panic in the load into its error: the load
-// runs on its own goroutine, where a panic would end the process. (In the
-// TypeScript an exception there rejects ensureStationInfoLoaded.)
+// runs on its own goroutine, where a panic would end the process.
 func (s *Service) loadStationInfoSafely(ctx context.Context) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -270,9 +266,9 @@ func (s *Service) setInfoLoadedAt(ms float64) {
 	s.infoMu.Unlock()
 }
 
-// fetchStations is the try block of load(): download the station list, use
-// it, and write it to the cache file. Any error (also one from writing the
-// cache, after the new list is already in use) sends load() to its fallback.
+// fetchStations downloads the station list, uses it, and writes it to the cache
+// file. Any error (also one from writing the cache, after the new list is already
+// in use) sends loadStationInfo to its fallback.
 func (s *Service) fetchStations(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, stationsFetchTimeout)
 	defer cancel()
@@ -314,15 +310,15 @@ func (s *Service) fetchStations(ctx context.Context) error {
 	return os.WriteFile(file, stringifyJSON(cache), 0o666)
 }
 
-// EnsureStationInfoLoaded is ensureStationInfoLoaded: load the station list
-// from the cache file, or from data.ny.gov when the cache is missing or older
-// than 30 days. Concurrent callers share one load. A failed download is not an
-// error: the stale cache is used if there is one (otherwise the tools fall
-// back to plain GTFS behaviour) and the next attempt is an hour later.
+// EnsureStationInfoLoaded loads the station list from the cache file, or from
+// data.ny.gov when the cache is missing or older than 30 days. Concurrent callers
+// share one load. A failed download is not an error: the stale cache is used if
+// there is one (otherwise the tools fall back to plain GTFS behaviour) and the
+// next attempt is an hour later.
 //
-// The error is non-nil only where the TypeScript rejects: the cache file is
-// JSON but its rows are not a list of objects. A cancelled ctx returns
-// ctx.Err() to that caller; the shared load carries on.
+// The error is non-nil only when the cache file is JSON but its rows are not a
+// list of valid rows. A cancelled ctx returns ctx.Err() to that caller; the
+// shared load carries on.
 func (s *Service) EnsureStationInfoLoaded(ctx context.Context) error {
 	s.infoMu.Lock()
 	if s.infoLoadedAt > 0 && float64(s.env.NowMs())-s.infoLoadedAt < stationsCacheTTLMs {
@@ -354,14 +350,13 @@ func (s *Service) EnsureStationInfoLoaded(ctx context.Context) error {
 
 // MarkStationInfoLoaded makes EnsureStationInfoLoaded a no-op for the next 30
 // days of the env clock, keeping whatever SetStations installed. It is for
-// tests: the TypeScript tests replaced ensureStationInfoLoaded with a no-op.
+// tests.
 func (s *Service) MarkStationInfoLoaded() {
 	s.setInfoLoadedAt(float64(s.env.NowMs()))
 }
 
-// GetStationInfo is getStationInfo: the station of a stop ID; a platform
-// suffix (one trailing N or S) is ignored. nil when the station list does not
-// have it (undefined in the TypeScript).
+// GetStationInfo returns the station of a stop ID; a platform suffix (one
+// trailing N or S) is ignored. nil when the station list does not have it.
 func (s *Service) GetStationInfo(stopID string) *StationInfo {
 	return s.stationData().getStationInfo(stopID)
 }
@@ -370,7 +365,7 @@ func (d *stationSnapshot) getStationInfo(stopID string) *StationInfo {
 	return d.byStopID[trimPlatformSuffix(stopID)]
 }
 
-// trimPlatformSuffix is stopId.replace(/[NS]$/, ""): one trailing N or S is removed.
+// trimPlatformSuffix removes one trailing N or S.
 func trimPlatformSuffix(stopID string) string {
 	if n := len(stopID); n > 0 && (stopID[n-1] == 'N' || stopID[n-1] == 'S') {
 		return stopID[:n-1]
@@ -378,9 +373,9 @@ func trimPlatformSuffix(stopID string) string {
 	return stopID
 }
 
-// GetComplexStations is getComplexStations: all stations in the same complex
-// (connected by free transfers), including the given one. Empty when the
-// station list does not have the stop.
+// GetComplexStations returns all stations in the same complex (connected by free
+// transfers), including the given one. Empty when the station list does not have
+// the stop.
 func (s *Service) GetComplexStations(stopID string) []*StationInfo {
 	return s.stationData().getComplexStations(stopID)
 }
@@ -396,8 +391,8 @@ func (d *stationSnapshot) getComplexStations(stopID string) []*StationInfo {
 	return []*StationInfo{info}
 }
 
-// GetComplexRoutes is getComplexRoutes: daytime routes across a whole complex,
-// e.g. Times Sq → 1 2 3 7 A C E N Q R W S.
+// GetComplexRoutes returns the daytime routes across a whole complex, e.g.
+// Times Sq → 1 2 3 7 A C E N Q R W S.
 func (s *Service) GetComplexRoutes(stopID string) []string {
 	var routes []string
 	for _, station := range s.GetComplexStations(stopID) {
@@ -406,8 +401,8 @@ func (s *Service) GetComplexRoutes(stopID string) []string {
 	return SortRoutes(jsx.Unique(routes))
 }
 
-// SortRoutes is sortRoutes: a sorted copy with the numbered lines first, then
-// in English collation order with numbers compared by value.
+// SortRoutes returns a sorted copy with the numbered lines first, then in
+// English collation order with numbers compared by value.
 func SortRoutes(routes []string) []string {
 	sorted := make([]string, len(routes))
 	copy(sorted, routes)
@@ -426,10 +421,9 @@ func SortRoutes(routes []string) []string {
 
 func startsWithDigit(s string) bool { return s != "" && s[0] >= '0' && s[0] <= '9' }
 
-// RouteMatchesLine is routeMatchesLine: whether a GTFS-RT route_id belongs to
-// a user-facing line name. "6" also matches the 6X express; "S" matches the
-// three shuttles (GS/FS/H); "SIR" matches SI. An empty routeID (undefined in
-// the TypeScript) matches nothing.
+// RouteMatchesLine reports whether a GTFS-RT route_id belongs to a user-facing
+// line name. "6" also matches the 6X express; "S" matches the three shuttles
+// (GS/FS/H); "SIR" matches SI. An empty routeID matches nothing.
 func RouteMatchesLine(routeID, line string) bool {
 	if routeID == "" {
 		return false
@@ -450,9 +444,9 @@ func RouteMatchesLine(routeID, line string) bool {
 
 var reExpressRoute = regexp.MustCompile(`^([0-9A-Z])X$`)
 
-// RiderLine is riderLine: what riders call a feed route ID. The three shuttles
-// (GS, FS, H) are all "S", SI is "SIR", and the express variants 6X, 7X and FX
-// are their line with express true.
+// RiderLine returns what riders call a feed route ID. The three shuttles (GS,
+// FS, H) are all "S", SI is "SIR", and the express variants 6X, 7X and FX are
+// their line with express true.
 func RiderLine(routeID string) (line string, express bool) {
 	r := ToUpperCase(jsx.Trim(routeID))
 	if r == "GS" || r == "FS" || r == "H" {
@@ -467,8 +461,8 @@ func RiderLine(routeID string) (line string, express bool) {
 	return r, false
 }
 
-// RiderLines is riderLines: rider line names for feed route IDs, deduplicated
-// and in display order (["6X", "FS"] → ["6", "S"]).
+// RiderLines returns the rider line names for feed route IDs, deduplicated and
+// in display order (["6X", "FS"] → ["6", "S"]).
 func RiderLines(routeIDs []string) []string {
 	lines := make([]string, len(routeIDs))
 	for i, id := range routeIDs {
@@ -477,8 +471,8 @@ func RiderLines(routeIDs []string) []string {
 	return SortRoutes(jsx.Unique(lines))
 }
 
-// StationServesLine is stationServesLine: a station's daytime routes include
-// the line (dataset uses "S" for shuttles and "SIR").
+// StationServesLine reports whether a station's daytime routes include the line
+// (the dataset uses "S" for shuttles and "SIR").
 func StationServesLine(station *StationInfo, line string) bool {
 	l := strings.TrimSuffix(ToUpperCase(jsx.Trim(line)), "X")
 	normalized := l
@@ -492,9 +486,8 @@ func StationServesLine(station *StationInfo, line string) bool {
 
 const lastStop = "Last Stop"
 
-// DirectionLabel is directionLabel: the platform direction label for a stop ID
-// ending in N or S, e.g. "635N" → "Uptown". ok is false for any other stop ID
-// (null in the TypeScript); a label is never empty.
+// DirectionLabel returns the platform direction label for a stop ID ending in N
+// or S, e.g. "635N" → "Uptown". ok is false for any other stop ID.
 //
 // At a terminal the dataset labels one direction "Last Stop" (at 34 St-Hudson Yards, the one
 // trains leave in). Arrivals never include trains ending their run, so a terminal uses the
@@ -534,10 +527,9 @@ var (
 	reBoundSuffix   = regexp.MustCompile(`[` + jsx.Space + `\-]*bound$`)
 )
 
-// NormalizeDirection is normalizeDirection: a rider's direction reduced to its
-// key words. "Manhattan-bound", "to the Bronx", "northbound" → "manhattan",
-// "bronx", "north". "Inbound"/"outbound" are MTA platform labels and stay as
-// they are.
+// NormalizeDirection reduces a rider's direction to its key words.
+// "Manhattan-bound", "to the Bronx", "northbound" → "manhattan", "bronx",
+// "north". "Inbound"/"outbound" are MTA platform labels and stay as they are.
 func NormalizeDirection(requested string) string {
 	q := replaceFirst(reDirectionLead, ToLowerCase(jsx.Trim(requested)), "")
 	if !reInOutbound.MatchString(q) {
@@ -546,8 +538,7 @@ func NormalizeDirection(requested string) string {
 	return jsx.Trim(q)
 }
 
-// replaceFirst is s.replace(re, replacement) for a regular expression without
-// the g flag: only the first match is replaced.
+// replaceFirst replaces only the first match of re.
 func replaceFirst(re *regexp.Regexp, s, replacement string) string {
 	loc := re.FindStringIndex(s)
 	if loc == nil {
@@ -556,13 +547,13 @@ func replaceFirst(re *regexp.Regexp, s, replacement string) string {
 	return s[:loc[0]] + replacement + s[loc[1]:]
 }
 
-// CompassDirection is compassDirection: "N", "north", "northbound" → "N"; the
-// same for south; anything else → "" (null in the TypeScript).
+// CompassDirection returns "N" for "N", "north" and "northbound", "S" for the
+// same for south, and "" for anything else.
 func CompassDirection(requested string) string {
 	return compassOf(NormalizeDirection(requested))
 }
 
-// compassOf is compassDirection for a direction that is already normalized.
+// compassOf is CompassDirection for a direction that is already normalized.
 func compassOf(q string) string {
 	switch q {
 	case "n", "north":
@@ -573,11 +564,11 @@ func compassOf(q string) string {
 	return ""
 }
 
-// DirectionMatches is directionMatches: does a platform match what the rider
-// asked for? Checks the MTA label ("uptown" ⊂ "Uptown & The Bronx", "queens",
-// "coney island") and north/south as a fallback.
+// DirectionMatches reports whether a platform matches what the rider asked for.
+// It checks north/south, else the MTA label ("uptown" ⊂ "Uptown & The Bronx",
+// "queens", "coney island").
 func (s *Service) DirectionMatches(stopID, requested string) bool {
-	q := NormalizeDirection(requested) // once; the TypeScript normalizes again after compassDirection
+	q := NormalizeDirection(requested)
 	if compass := compassOf(q); compass != "" {
 		return strings.HasSuffix(stopID, compass)
 	}

@@ -14,7 +14,7 @@ import (
 )
 
 // unavailableText is what a tool answers (flagged isError) when its handler
-// fails: the same generic sentence per tool as the TypeScript server.
+// fails: one generic sentence per tool.
 var unavailableText = map[string]string{
 	"find_station":                  "Station search temporarily unavailable. Please try again later.",
 	"next_trains":                   "Train arrival data temporarily unavailable. Please try again later.",
@@ -38,13 +38,13 @@ func toolError(text string) *mcp.CallToolResult {
 }
 
 // toolHandler serves tools/call for one tool: validate the arguments against
-// the published input schema, run the tool, and shape the result as the
-// TypeScript server did (wrapHandlerResult in src/index.ts).
+// the published input schema, run the tool, and turn its answer into an MCP
+// result.
 func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 	return func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// "arguments" may be left out (it then counts as {}), but when present
-		// it must be an object. The TypeScript SDK refused anything else with a
-		// protocol error, before the tool was looked at.
+		// it must be an object. Anything else is a protocol error, before the
+		// tool is looked at.
 		args := jsx.NewObject()
 		if raw := req.Params.Arguments; len(raw) > 0 {
 			parsed, err := parseJS(raw)
@@ -66,9 +66,8 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 		a.logToolCall(def.Name, accepted)
 		result, err := a.callTool(ctx, def.Name, jsStringify(accepted))
 		if err != nil {
-			// The TypeScript server logged only "[Tool] <name> error" and threw
-			// the reason away. The reason is logged here; the arguments never
-			// are. (A tool must not put rider coordinates into its errors.)
+			// The reason is logged; the arguments never are. (A tool must not put
+			// rider coordinates into its errors.)
 			a.d.Env.Log.ErrLine("[Tool] " + def.Name + " error: " + truncate(err.Error(), maxLoggedError))
 			return toolError(unavailableText[def.Name]), nil
 		}
@@ -85,9 +84,9 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 			out.StructuredContent = json.RawMessage(result.Text)
 			structured = jsonTextTruthy(result.Text)
 		}
-		// Every tool declares an output schema. As in the TypeScript server, a
-		// result that is not flagged as an error must carry structured content
-		// that matches it; otherwise the call fails with one of these answers.
+		// Every tool declares an output schema. A result that is not flagged as
+		// an error must carry structured content that matches it; otherwise the
+		// call fails with one of these answers.
 		if !result.IsError {
 			if !structured {
 				return toolError("MCP error -32602: Output validation error: Tool " + def.Name + " has an output schema but no structured content was provided"), nil
@@ -123,8 +122,8 @@ func (a *app) callTool(ctx context.Context, name string, args json.RawMessage) (
 	return a.d.Tools.Call(ctx, name, args)
 }
 
-// jsonTextTruthy reports whether valid JSON text parses to a value JavaScript
-// treats as true: everything but null, false, 0 and "".
+// jsonTextTruthy reports whether valid JSON text is anything but null, false, 0
+// and "" (JavaScript's truthiness).
 func jsonTextTruthy(text string) bool {
 	trimmed := strings.TrimLeft(text, " \t\r\n")
 	if trimmed == "" {
@@ -151,8 +150,7 @@ func (a *app) logToolCall(name string, args *jsx.Object) {
 }
 
 // logToolResult writes "[Tool] <name> completed: <summary>", the summary
-// chosen from the handler's JSON by the same rules, in the same order, as the
-// TypeScript logToolResult.
+// chosen from the handler's JSON (see resultSummary).
 func (a *app) logToolResult(name, text string) {
 	if text == "" {
 		a.d.Env.Log.Line("[Tool] " + name + " completed: empty response")
@@ -166,15 +164,15 @@ func (a *app) logToolResult(name, text string) {
 	a.d.Env.Log.Line("[Tool] " + name + " completed: " + summary)
 }
 
-// resultSummary reports false where the TypeScript code threw (text that is
-// not JSON, or a property read from null or undefined).
+// resultSummary reports false when there is nothing to summarize: text that is
+// not JSON or is null, or a list that is missing or null.
 func resultSummary(text string) (string, bool) {
 	parsed, err := parseJS([]byte(text))
 	if err != nil || parsed == nil {
-		return "", false // JSON.parse failed, or null.data
+		return "", false // not JSON, or null
 	}
 	data := jsGet(parsed, "data")
-	// length reads x.length, which throws when x is null or undefined.
+	// length is x.length as text; it fails when x is null or missing.
 	length := func(x any) (string, bool) {
 		if jsNullish(x) {
 			return "", false

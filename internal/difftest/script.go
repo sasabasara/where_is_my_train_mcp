@@ -26,7 +26,7 @@ type Step struct {
 	Args json.RawMessage `json:"args,omitempty"`
 	// Tag says what a generated call is meant to exercise ("nt.direction", "edge.null_field", ...).
 	Tag string `json:"tag,omitempty"`
-	// Valid is false when the MCP input schema of the TypeScript server rejects Args, so the call
+	// Valid is false when the MCP input schema of the reference server rejects Args, so the call
 	// can never reach a handler through MCP. Absent means valid.
 	Valid *bool  `json:"valid,omitempty"`
 	Text  string `json:"text,omitempty"`
@@ -35,14 +35,14 @@ type Step struct {
 // SchemaValid reports whether the call's arguments pass the server's MCP input schema.
 func (s Step) SchemaValid() bool { return s.Valid == nil || *s.Valid }
 
-// ExpectedLog is one console line the TypeScript server wrote: stream is the console method
+// ExpectedLog is one console line the reference server wrote: stream is the console method
 // ("log", "info", "warn", "error", "debug").
 type ExpectedLog struct {
 	Stream string `json:"stream"`
 	Text   string `json:"text"`
 }
 
-// Expected is what the TypeScript server did at one step (testdata/expected/*.jsonl.gz, one line
+// Expected is what the reference server did at one step (testdata/expected/*.jsonl.gz, one line
 // per script step, same order).
 type Expected struct {
 	I    int    `json:"i"`
@@ -51,8 +51,8 @@ type Expected struct {
 	// Text is content[0].text exactly as the handler returned it; nil when the handler threw.
 	Text    *string `json:"text,omitempty"`
 	IsError bool    `json:"isError,omitempty"`
-	// Threw is the error message when the handler's promise rejected (the MCP layer then answers
-	// with the tool's generic "temporarily unavailable" text).
+	// Threw is the error message when the handler failed (the MCP layer then answers with the
+	// tool's generic "temporarily unavailable" text).
 	Threw *string `json:"threw,omitempty"`
 	// Now is the clock in Unix ms after a corpus or advance step.
 	Now int64 `json:"now,omitempty"`
@@ -92,7 +92,7 @@ func ReadJSONL[T any](path string) ([]T, error) {
 	return out, nil
 }
 
-// Case is a script together with the TypeScript server's answers to it.
+// Case is a script together with the reference server's answers to it.
 type Case struct {
 	Name     string
 	Steps    []Step

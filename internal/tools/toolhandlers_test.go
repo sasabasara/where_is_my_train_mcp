@@ -1,7 +1,6 @@
 package tools
 
-// Port of src/handlers/toolHandlers.test.ts, case by case (the t.Run names
-// are the TypeScript test names).
+// The tool handlers, case by case.
 
 import (
 	"regexp"
@@ -16,18 +15,17 @@ import (
 )
 
 // Snapshots of the live MTA feeds captured 2026-09-24 00:36 UTC (8:36pm ET, Wednesday)
-const alertsCapturedAtMs = 1790210217 * 1000 // alertsFeed.header.timestamp * 1000
+const alertsCapturedAtMs = 1790210217 * 1000 // the header timestamp of the alerts fixture
 
-// routeTrip is { tripUpdate: { trip: { routeId } } }.
+// routeTrip is a trip of which only the line is known.
 func routeTrip(routeID string) *gtfsrt.FeedEntity {
 	return &gtfsrt.FeedEntity{TripUpdate: &gtfsrt.TripUpdate{Trip: &gtfsrt.TripDescriptor{RouteId: proto.String(routeID)}}}
 }
 
-// toolWorld is the mocked world of toolHandlers.test.ts: the alert, outage and
-// equipment fixtures, one station and two routes of static GTFS, and feeds
-// with two L trips, an A trip and a 42 St shuttle trip while the G feed is
-// down. With trips given, those are the feed instead and every feed is up
-// (the allFeedsUp of the TypeScript).
+// toolWorld is a world with the alert, outage and equipment fixtures, one
+// station and two routes of static GTFS, and feeds with two L trips, an A trip
+// and a 42 St shuttle trip while the G feed is down. With trips given, those are
+// the feed instead and every feed is up.
 func toolWorld(t *testing.T, trips ...[]*gtfsrt.FeedEntity) *world {
 	t.Helper()
 	w := newWorld(t, alertsCapturedAtMs)
@@ -159,7 +157,7 @@ func TestServiceDisruptions(t *testing.T) {
 	})
 
 	t.Run(`does not claim "no trains" while a feed is down`, func(t *testing.T) {
-		// The default mock has the G feed down
+		// By default the G feed is down
 		data := toolWorld(t).call("service_disruptions", obj{"line": "G"}).Data
 		match(t, data, obj{"systemStatus": "normal", "trainsRunning": nil})
 	})

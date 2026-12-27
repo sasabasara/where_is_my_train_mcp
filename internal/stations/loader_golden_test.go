@@ -1,9 +1,9 @@
 package stations
 
 // Replays testdata/golden/loader.json.gz: scenarios that testdata/gen/scenario.mjs
-// ran against the TypeScript loaders with a fake clock, a fake fetch and a
-// temporary cache directory. After every step the result, the log lines, the
-// URLs fetched, the loaded data and the files of the cache must be the same.
+// recorded (see golden_test.go) with a fake clock, a fake fetch and a temporary
+// cache directory. After every step the result, the log lines, the URLs fetched,
+// the loaded data and the files of the cache must be the same.
 
 import (
 	"context"
@@ -142,7 +142,7 @@ func (r *scenarioRun) expand(text string) string {
 	})
 }
 
-// ensure runs ensureDataLoaded or ensureStationInfoLoaded from `parallel`
+// ensure calls EnsureDataLoaded or EnsureStationInfoLoaded from `parallel`
 // callers at once and returns what each got.
 func (r *scenarioRun) ensure(step loaderStep) []string {
 	call := r.service.EnsureDataLoaded
@@ -162,8 +162,8 @@ func (r *scenarioRun) ensure(step loaderStep) []string {
 		return []string{outcome(call(context.Background()))}
 	}
 
-	// In JavaScript all callers are in before the load can finish. Here the load
-	// is held at a gate until every caller is waiting for it.
+	// The scenario means that all callers are in before the load can finish, so
+	// the load is held at a gate until every caller is waiting for it.
 	results := make([]string, step.Parallel)
 	synctest.Test(r.t, func(t *testing.T) {
 		gate := make(chan struct{})
@@ -195,7 +195,7 @@ func (r *scenarioRun) ensure(step loaderStep) []string {
 	return results
 }
 
-// observe is the observe() of scenario.mjs.
+// observe reads the state that the scenarios record after every step.
 func (r *scenarioRun) observe() loaderState {
 	s := r.service
 	state := loaderState{

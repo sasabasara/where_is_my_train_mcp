@@ -2,15 +2,10 @@
 // (stops, transfers, routes), station name matching, and the MTA station list
 // (complexes, platform direction labels, accessibility, daytime routes).
 //
-// It is the port of src/services/stationService.ts, stationInfoService.ts,
-// gtfsManager.ts, src/utils/csvParser.ts and calculateDistance from
-// src/utils/index.ts. What those modules kept in module-level variables lives
-// in a Service.
-//
-// Requests are served on many goroutines. Loaded data is never changed in
-// place: every load builds a new snapshot and swaps it in, so a caller may
-// keep using the slices and *StationInfo values it was given. They are shared
-// and must not be modified.
+// All loaded data lives in a Service. Requests are served on many goroutines.
+// Loaded data is never changed in place: every load builds a new snapshot and
+// swaps it in, so a caller may keep using the slices and *StationInfo values it
+// was given. They are shared and must not be modified.
 package stations
 
 import (
@@ -39,25 +34,25 @@ var ErrGTFSLoadFailed = errors.New("GTFS data loading failed")
 type Service struct {
 	env *env.Env
 
-	// getGTFSData is GTFSManager.getGTFSData; tests replace it.
+	// getGTFSData loads the GTFS files; tests replace it.
 	getGTFSData func(ctx context.Context) (*gtfsData, error)
 
-	// Static GTFS (stationService.ts)
+	// Static GTFS
 	gtfs          atomic.Pointer[gtfsSnapshot]
 	mu            sync.Mutex // guards the fields below
 	lastLoadedAt  int64
 	lastAttemptAt int64
 	loading       *inflight
 
-	// Station list (stationInfoService.ts)
+	// Station list
 	stations     atomic.Pointer[stationSnapshot]
 	infoMu       sync.Mutex // guards the fields below
-	infoLoadedAt float64    // a JavaScript number: it comes from the cache file
+	infoLoadedAt float64    // a float64 because it comes from a JSON cache file
 	infoLoading  *inflight
 }
 
 // inflight is a load in progress that every caller of Ensure...Loaded waits
-// for (the shared promise of the TypeScript).
+// for.
 type inflight struct {
 	done chan struct{}
 	err  error
@@ -69,7 +64,7 @@ type gtfsSnapshot struct {
 	transfers []Transfer
 	routes    []Route
 	stopsByID map[string]*Stop
-	// noStopName: stops.txt has no stop_name column, so getStopName falls back to the ID
+	// noStopName: stops.txt has no stop_name column, so GetStopName falls back to the ID
 	noStopName bool
 	index      *stopIndex
 }
@@ -108,14 +103,14 @@ func (s *Service) gtfsData() *gtfsSnapshot {
 	return emptyGTFS
 }
 
-// EnsureDataLoaded is ensureDataLoaded: load static GTFS (stops, transfers,
-// routes) once, refresh daily. Concurrent callers share one load. If a refresh
-// fails, previously loaded data keeps being served (and the next attempt waits
-// five minutes); only a first load failure returns an error, ErrGTFSLoadFailed.
+// EnsureDataLoaded loads static GTFS (stops, transfers, routes) once and
+// refreshes it daily. Concurrent callers share one load. If a refresh fails,
+// previously loaded data keeps being served (and the next attempt waits five
+// minutes); only a first load failure returns an error, ErrGTFSLoadFailed.
 //
-// A caller waits for the load in flight, as in the TypeScript, also when older
-// data is already there. The load itself does not stop when ctx is cancelled,
-// because other callers share it; the cancelled caller alone returns ctx.Err().
+// A caller waits for the load in flight also when older data is already there.
+// The load itself does not stop when ctx is cancelled, because other callers
+// share it; the cancelled caller alone returns ctx.Err().
 func (s *Service) EnsureDataLoaded(ctx context.Context) error {
 	s.mu.Lock()
 	now := s.env.NowMs()
@@ -153,8 +148,8 @@ func (s *Service) EnsureDataLoaded(ctx context.Context) error {
 	}
 }
 
-// load is the load() of stationService.ts, after its first two statements
-// (isRefresh and lastAttemptAt are set by EnsureDataLoaded under the lock).
+// load reads the GTFS files and installs them. isRefresh says whether older data
+// is already being served; a failure is then logged but not returned.
 func (s *Service) load(ctx context.Context, isRefresh bool) error {
 	snapshot, err := s.readGTFS(ctx)
 	if err != nil {
@@ -181,10 +176,9 @@ func (s *Service) load(ctx context.Context, isRefresh bool) error {
 	return nil
 }
 
-// readGTFS is the part of load() inside the TypeScript's try block: anything
-// that goes wrong in it is a failed load. That includes a panic, which the
-// try/catch of the TypeScript would have caught as an exception; the load runs
-// on its own goroutine, where a panic would otherwise end the process.
+// readGTFS reads the GTFS files into a new snapshot. Anything that goes wrong in
+// it is a failed load. That includes a panic: the load runs on its own
+// goroutine, where a panic would otherwise end the process.
 func (s *Service) readGTFS(ctx context.Context) (snapshot *gtfsSnapshot, err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -215,9 +209,7 @@ type gtfsLoadFailedEvent struct {
 
 // SetGTFSData installs stops, transfers and routes as if they had just been
 // loaded, so that EnsureDataLoaded has nothing to do until the daily re-check.
-// It is for tests: the TypeScript tests replaced getStopsData, getTransfersData
-// and getRoutesData with fixed rows and ensureDataLoaded with a no-op. The rows
-// are copied.
+// It is for tests. The rows are copied.
 func (s *Service) SetGTFSData(stops []Stop, transfers []Transfer, routes []Route) {
 	snapshot := newGTFSSnapshot(&gtfsData{stops: slices.Clone(stops), transfers: slices.Clone(transfers), routes: slices.Clone(routes)})
 	s.mu.Lock()
@@ -227,19 +219,19 @@ func (s *Service) SetGTFSData(stops []Stop, transfers []Transfer, routes []Route
 	s.lastAttemptAt = s.lastLoadedAt
 }
 
-// GetStopsData is getStopsData: the rows of stops.txt, in file order. Empty
-// before the first load.
+// GetStopsData returns the rows of stops.txt, in file order. Empty before the
+// first load.
 func (s *Service) GetStopsData() []Stop { return s.gtfsData().stops }
 
-// GetTransfersData is getTransfersData: the rows of transfers.txt.
+// GetTransfersData returns the rows of transfers.txt.
 func (s *Service) GetTransfersData() []Transfer { return s.gtfsData().transfers }
 
-// GetRoutesData is getRoutesData: lines from routes.txt (route_id,
-// route_short_name, route_long_name, route_color, ...).
+// GetRoutesData returns the lines of routes.txt (route_id, route_short_name,
+// route_long_name, route_color, ...).
 func (s *Service) GetRoutesData() []Route { return s.gtfsData().routes }
 
-// GetStopName is getStopName: stop or station name for a GTFS stop ID
-// (platform IDs like "635N" included); falls back to the ID.
+// GetStopName returns the stop or station name for a GTFS stop ID (platform IDs
+// like "635N" included); it falls back to the ID.
 func (s *Service) GetStopName(stopID string) string {
 	data := s.gtfsData()
 	if stop, ok := data.stopsByID[stopID]; ok && !data.noStopName {
@@ -248,30 +240,28 @@ func (s *Service) GetStopName(stopID string) string {
 	return stopID
 }
 
-// IsKnownStop is isKnownStop: whether static GTFS has this stop. The real-time
-// feeds also use IDs that aren't stations, e.g. the Rockaway Park shuttle ends
-// its trips at relay track H19N, past Broad Channel.
+// IsKnownStop reports whether static GTFS has this stop. The trip feeds also
+// use IDs that aren't stations, e.g. the Rockaway Park shuttle ends its
+// trips at relay track H19N, past Broad Channel.
 func (s *Service) IsKnownStop(stopID string) bool {
 	_, ok := s.gtfsData().stopsByID[stopID]
 	return ok
 }
 
-// FindBestMatches is StationMatcher.findBestMatches(query, getStopsData()):
-// the parent stations whose name fits the query, best first. The names were
-// normalized when the data was loaded.
+// FindBestMatches returns the parent stations whose name fits the query, best
+// first. The names were normalized when the data was loaded.
 func (s *Service) FindBestMatches(query string) []StationMatch {
 	return s.gtfsData().index.findBestMatches(query)
 }
 
-// ComplexOf is the complexOf helper of toolHandlers.ts,
-// getStationInfo(stopId)?.complexId: the station complex of a stop ID, and
-// false when the station list does not know the stop.
+// ComplexOf returns the station complex of a stop ID, and false when the station
+// list does not know the stop or has no complex for it.
 func (s *Service) ComplexOf(stopID string) (string, bool) {
 	return s.stationData().complexOf(stopID)
 }
 
-// GroupByComplex is StationMatcher.groupByComplex(matches, complexOf) with the
-// station list of this Service.
+// GroupByComplex is the package function GroupByComplex with the station list of
+// this Service.
 func (s *Service) GroupByComplex(matches []StationMatch) []StationGroup {
 	return GroupByComplex(matches, s.stationData().complexOf)
 }

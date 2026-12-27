@@ -18,7 +18,7 @@ import (
 	"whereismytrain/internal/tools"
 )
 
-// ---- the cases of src/app.test.ts, for a server without sessions ----
+// ---- the /mcp endpoint, for a server without sessions ----
 
 func TestMalformedJSONIsAJSONRPCErrorAndIsLogged(t *testing.T) {
 	ts := newTestServer(t)
@@ -62,9 +62,8 @@ func TestOversizedBodyIsAJSONRPCError(t *testing.T) {
 	}
 }
 
-// The TypeScript server kept sessions in a table; ids named like inherited
-// object members once crashed it. There is no table any more: such an id is
-// like any other the server does not read.
+// The server keeps no table of sessions, so an id named like a member that
+// every JavaScript object inherits is like any other id: it is not read.
 func TestSessionIDsNamedLikeObjectMembers(t *testing.T) {
 	ts := newTestServer(t)
 	for _, session := range []string{"constructor", "__proto__", "toString"} {
@@ -363,8 +362,8 @@ func TestToolResultIsPassedThrough(t *testing.T) {
 }
 
 // Every tool declares an output schema, so a result that is not flagged as an
-// error must carry structured content. The TypeScript SDK answered with this
-// error when the handler's text was not JSON (or JSON for null, false, 0, "").
+// error must carry structured content. A handler's text that is not JSON (or is
+// JSON for null, false, 0, "") gives this error.
 func TestResultWithoutStructuredContent(t *testing.T) {
 	const (
 		noStructure = "MCP error -32602: Output validation error: Tool service_status has an output schema but no structured content was provided"
@@ -412,9 +411,8 @@ func TestResultWithoutStructuredContent(t *testing.T) {
 	}
 }
 
-// A successful result is checked against the tool's output schema, as the
-// TypeScript SDK did. Unknown members pass (they did there: zod let them
-// through); a missing or mistyped member fails the call, and the log says why.
+// A successful result is checked against the tool's output schema. Unknown
+// members pass; a missing or mistyped member fails the call, and the log says why.
 func TestResultsAreCheckedAgainstTheOutputSchema(t *testing.T) {
 	meta := `"message":"m","metadata":{"timestamp":1,"source":"s"}`
 	cases := []struct {
@@ -469,7 +467,7 @@ func TestResultsAreCheckedAgainstTheOutputSchema(t *testing.T) {
 	}
 }
 
-// What the TypeScript handlers really returned passes the check.
+// What the reference server's handlers really returned passes the check.
 func TestRecordedResultsMatchTheOutputSchemas(t *testing.T) {
 	checked := map[string]int{}
 	for name, e := range loadExchanges(t) {
@@ -485,7 +483,7 @@ func TestRecordedResultsMatchTheOutputSchemas(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 		if at(t, body, "result").(map[string]any)["isError"] == true {
-			continue // not checked, in either server
+			continue // not checked
 		}
 		for _, def := range protocol.Tools {
 			if def.Name == tool {
@@ -509,7 +507,7 @@ func TestResourceFailures(t *testing.T) {
 			d.LinesJSON = func(context.Context) (string, error) { return "", errors.New("GTFS not loaded") }
 		})
 		resp := ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"subway://lines"}}`)
-		// As in TypeScript: a JSON-RPC internal error carrying the reason.
+		// A JSON-RPC internal error carrying the reason.
 		want := mustJSON(t, `{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"GTFS not loaded"}}`)
 		if d := diffJSON("", want, resp.JSON(t)); resp.Status != 200 || d != nil {
 			t.Errorf("%d %s", resp.Status, resp.Body)
@@ -605,7 +603,7 @@ func TestUnknownArgumentsAreDropped(t *testing.T) {
 	if at(t, resp.JSON(t), "result").(map[string]any)["isError"] == true {
 		t.Fatalf("%s", resp.Body)
 	}
-	// Known keys only, in the schema's order, as the TypeScript handler got them.
+	// Known keys only, in the schema's order.
 	if calls := ts.tools.Calls(); len(calls) != 1 || calls[0].Args != `{"station":"union sq","limit":3,"to":"canal st"}` {
 		t.Errorf("calls: %v", calls)
 	}
@@ -741,8 +739,8 @@ func TestRequestEventLines(t *testing.T) {
 }
 
 func TestLargeResponsesAreNotReadForTheLog(t *testing.T) {
-	// Over 128 KB the TypeScript logger gave up reading the response; a tool
-	// error in it then went unnoticed. Kept the same.
+	// Over 128 KB the response is not read for the log, so a tool error in it
+	// goes unnoticed there. Kept for compatibility with version 1.x.
 	ts := newTestServer(t)
 	ts.tools.setAnswer(func(string, json.RawMessage) (tools.Result, error) {
 		return tools.Result{Text: `{"status":"error","message":"` + strings.Repeat("y", 140_000) + `"}`, IsError: true}, nil
@@ -998,9 +996,8 @@ func (c contextRecorder) Call(ctx context.Context, name string, args json.RawMes
 	return result, err
 }
 
-// The TypeScript SDK looked tools up in a plain object, so a tool named like an
-// inherited member was "disabled" rather than unknown ("Tool toString
-// disabled"). Here it is unknown, like any other.
+// A tool named like a member that every JavaScript object inherits is unknown,
+// like any other.
 func TestUnknownToolNamedLikeAnObjectMember(t *testing.T) {
 	ts := newTestServer(t)
 	for _, name := range []string{"toString", "constructor", "__proto__"} {

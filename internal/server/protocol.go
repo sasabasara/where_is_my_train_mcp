@@ -11,10 +11,11 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// protocol.json is what the TypeScript server answered to tools/list,
-// prompts/list and resources/list, recorded by testdata/record-ts.mjs. It is
-// the single source of the names, titles, descriptions, annotations and schemas
-// that clients (and the model) see: the Go server serves it back unchanged.
+// protocol.json holds the answers to tools/list, prompts/list and
+// resources/list, as recorded by testdata/record-ts.mjs (see the package
+// comment). It is the single source of the names, titles, descriptions,
+// annotations and schemas that clients (and the model) see: the server serves it
+// back unchanged.
 //
 //go:embed protocol.json
 var protocolJSON []byte
@@ -29,7 +30,7 @@ type toolDef struct {
 	OutputSchema json.RawMessage `json:"outputSchema"`
 
 	input  *inputSchema         // compiled InputSchema
-	output *jsonschema.Resolved // OutputSchema, as the TypeScript server checked it
+	output *jsonschema.Resolved // compiled OutputSchema, see compileOutputSchema
 }
 
 type toolAnnotations struct {
@@ -62,7 +63,7 @@ type protocolDef struct {
 	Resources []*resourceDef `json:"resources"`
 }
 
-// The Go SDK's Tool has no "execution" member. The TypeScript server sent
+// The Go SDK's Tool has no "execution" member. protocol.json has
 // {"taskSupport":"forbidden"}, which is also what an absent member means, so
 // leaving it out changes nothing; any other value would.
 const defaultExecution = `{"taskSupport":"forbidden"}`
@@ -116,12 +117,10 @@ func loadProtocol(data []byte) (*protocolDef, error) {
 	return &p, nil
 }
 
-// compileOutputSchema prepares a published output schema for checking results
-// the way the TypeScript server did. That server checked with zod, from which
-// the schema was generated, and zod lets unknown members of an object through
-// even where the generated schema says additionalProperties: false. Those
-// restrictions are therefore dropped here; types, required members and enums
-// are checked.
+// compileOutputSchema prepares a published output schema for checking results.
+// Unknown members of an object are let through even where the schema says
+// additionalProperties: false, for compatibility with version 1.x, so those
+// restrictions are dropped here; types, required members and enums are checked.
 func compileOutputSchema(raw []byte) (*jsonschema.Resolved, error) {
 	parsed, err := parseJS(raw)
 	if err != nil {

@@ -1,7 +1,10 @@
-// Package difftest is the differential test rig for the Go port of the server. It replays
-// recorded MTA data and a script of tool calls into the Go tool handlers, with a fake clock, and
-// compares every answer byte for byte with what the TypeScript server answered to the same script
-// on the same data at the same (fake) time.
+// Package difftest is the differential test rig of the server. It replays recorded MTA data and a
+// script of tool calls into the Go tool handlers, with a fake clock, and compares every answer byte
+// for byte with what the reference server answered to the same script on the same data at the same
+// (fake) time.
+//
+// The reference server is the previous TypeScript implementation of this server, last present at
+// commit c9a6b19.
 //
 // # Pieces
 //
@@ -18,8 +21,8 @@
 // the same way around the express routes; the others are hand-made scenarios for what a frozen
 // clock cannot show: cache expiry, the feed drop protection, upstream faults, long idle periods.
 //
-// The expected answers (testdata/expected/<name>.jsonl.gz) come from the TypeScript handlers
-// themselves, run by oracle/run.mjs with fetch, Date and the timers faked. They are only as
+// The expected answers (testdata/expected/<name>.jsonl.gz) come from the reference server's tool
+// handlers themselves, run by oracle/run.mjs with fetch, Date and the timers faked. They are only as
 // current as the last run of oracle/build.mjs.
 //
 // # Running
@@ -44,7 +47,7 @@
 //
 // A new recording becomes a generated script by adding its name to MAIN in oracle/build.mjs.
 //
-// The recording and build scripts no longer work at HEAD: they need the TypeScript server and its
+// The recording and build scripts no longer work at HEAD: they need the reference server and its
 // npm dependencies, which have been removed from the repository. Re-recording requires checking out
 // commit c9a6b19, the last one that contains them.
 package difftest

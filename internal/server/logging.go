@@ -13,9 +13,8 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// requestEvent is the "wide event": one JSON line per HTTP request, with the
-// same fields in the same order as the TypeScript server wrote, so existing
-// log queries keep working.
+// requestEvent is the "wide event": one JSON line per HTTP request. The fields
+// and their order are fixed, so that existing log queries keep working.
 type requestEvent struct {
 	RequestID string `json:"requestId"`
 	Timestamp string `json:"timestamp"`
@@ -44,8 +43,7 @@ type requestEvent struct {
 
 var jsonNull = json.RawMessage("null")
 
-// requestBody is what the log needs from a parsed JSON-RPC request body, read
-// as the TypeScript logger read req.body.
+// requestBody is what the log needs from a parsed JSON-RPC request body.
 type requestBody struct {
 	mcpMethod, mcpID, toolName, toolArgs json.RawMessage
 
@@ -60,12 +58,9 @@ func emptyRequestBody() requestBody {
 	return requestBody{mcpMethod: jsonNull, mcpID: jsonNull, toolName: jsonNull, toolArgs: jsonNull}
 }
 
-// describeRequestBody reads the logged fields from a parsed body:
-//
-//	mcpMethod: body?.method || null
-//	mcpId:     body?.id ?? null
-//	toolName:  body?.params?.name || null
-//	toolArgs:  redactToolArgs(body?.params?.name, body?.params?.arguments)
+// describeRequestBody reads the logged fields from a parsed body: method, id,
+// params.name and params.arguments (redacted, see redactToolArgs). A field that
+// is missing or null is logged as null; so is an empty method or name.
 func describeRequestBody(body any) requestBody {
 	rb := emptyRequestBody()
 	if method := jsGet(body, "method"); jsTruthy(method) {
@@ -90,7 +85,7 @@ func describeRequestBody(body any) requestBody {
 	return rb
 }
 
-// detectClientType classifies the User-Agent, as the TypeScript server did.
+// detectClientType classifies the User-Agent.
 func detectClientType(userAgent string) string {
 	switch {
 	case userAgent == "":
@@ -147,7 +142,7 @@ func (r *responseRecorder) Flush() {
 	}
 }
 
-// outcome reads the recorded body as the TypeScript captureResponseOutcome did.
+// outcome tells from the recorded body whether the request failed, and how.
 // Messages are generic on purpose: results can contain user input.
 func (r *responseRecorder) outcome() (isError bool, errorCode json.RawMessage, errorMessage *string) {
 	errorCode = jsonNull
@@ -178,8 +173,8 @@ func newRequestID() string {
 	return hex.EncodeToString(b[:])
 }
 
-// sessionIDPrefix is the first 8 characters of the Mcp-Session-Id a client
-// sent (one it got from the TypeScript server), or nil. The Go server ignores
+// sessionIDPrefix is the first 8 characters of the Mcp-Session-Id a client sent
+// (one it got from version 1.x, which had sessions), or nil. The server ignores
 // the header; it is logged to see how many such clients remain.
 func sessionIDPrefix(h http.Header) *string {
 	values := h.Values("Mcp-Session-Id")

@@ -9,20 +9,19 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// Tool arguments, read the way the TypeScript handlers read them.
+// Tool arguments.
 //
 // The MCP layer validates arguments against the tool's input schema before a
 // handler runs, so a handler normally sees only strings, numbers, booleans and
-// string lists under the schema's keys. The handlers were nevertheless written
-// against "any": a missing key, null and "" each take their own path through
-// `args?.station?.trim() || ""`, `args.limit ?? 5` or `args.lat === undefined`.
-// The readers below keep those three apart. A value of another JSON type than
-// the schema's is an error: Call returns it before the handler does anything.
+// string lists under the schema's keys. A missing key, null and "" can still mean
+// different things to a handler, and the readers below keep those three apart. A
+// value of another JSON type than the schema's is an error: Call returns it
+// before the handler does anything.
 
-// arguments is the args object of one call.
+// arguments are the arguments of one call.
 type arguments struct {
-	// null: the handler was called with null instead of an object. `args?.x`
-	// is then undefined and `args.x` throws a TypeError.
+	// null: the handler was called with null instead of an object. Reads give
+	// "missing"; some handlers treat it as a failure.
 	null   bool
 	fields map[string]json.RawMessage
 }
@@ -43,12 +42,12 @@ func parseArguments(raw json.RawMessage) (arguments, error) {
 	return arguments{fields: fields}, nil
 }
 
-// presence says what an argument is in JavaScript terms.
+// presence tells a missing argument from null and from a value.
 type presence uint8
 
 const (
-	missing presence = iota // undefined: the key is not there
-	null                    // null
+	missing presence = iota // the key is not there
+	null                    // JSON null
 	given                   // a value of the expected type
 )
 
@@ -82,7 +81,7 @@ func (a arguments) stringArg(key string) (stringArg, error) {
 	return stringArg{value: value, is: given}, nil
 }
 
-// trimmed is `args?.x?.trim() || ""`.
+// trimmed is the string without surrounding whitespace, or "" when not given.
 func (s stringArg) trimmed() string {
 	if s.is != given {
 		return ""
@@ -90,11 +89,11 @@ func (s stringArg) trimmed() string {
 	return jsx.Trim(s.value)
 }
 
-// truthy is the JavaScript truth value: a string with something in it.
+// truthy reports whether a string with something in it was given.
 func (s stringArg) truthy() bool { return s.is == given && s.value != "" }
 
-// orEmpty is the string for the places where the TypeScript only tests the
-// argument for truthiness before using it: "" stands for undefined, null and "".
+// orEmpty is the string as given, where an argument that is missing, null or ""
+// means the same: "".
 func (s stringArg) orEmpty() string {
 	if s.is != given {
 		return ""
@@ -120,7 +119,8 @@ func (a arguments) numberArg(key string) (numberArg, error) {
 	return numberArg{value: value, is: given}, nil
 }
 
-// clampLimit is Math.min(Math.max(Math.trunc(limit ?? 5) || 5, 1), max).
+// clampLimit is the limit as an integer from 1 to max: fractions are dropped, and
+// a missing limit or 0 means 5.
 func clampLimit(limit numberArg, max float64) int {
 	n := 5.0
 	if limit.is == given {
@@ -151,7 +151,7 @@ func (a arguments) boolArg(key string) (boolArg, error) {
 	return boolArg{value: value, is: given}, nil
 }
 
-// truthy is the JavaScript truth value: true only for true.
+// truthy reports whether true was given.
 func (b boolArg) truthy() bool { return b.is == given && b.value }
 
 // stringListArg is an argument that is a list of strings.

@@ -38,9 +38,9 @@ func caseNames(t testing.TB) []string {
 	return names
 }
 
-// TestCorpus is the acceptance test of the port: every script under testdata/scripts is run
-// against the Go tool handlers (newCaller in wire_test.go) on recorded MTA data with a fake clock,
-// and each answer must be byte-identical to the TypeScript server's (testdata/expected).
+// TestCorpus is the acceptance test of the tool handlers: every script under testdata/scripts is
+// run against them (newCaller in wire_test.go) on recorded MTA data with a fake clock, and each
+// answer must be byte-identical to the reference server's (testdata/expected).
 //
 //	go test ./internal/difftest -run 'TestCorpus/main-A'
 //	DIFFTEST_TOOL=find_station DIFFTEST_MAX=5 go test ./internal/difftest -run TestCorpus/main-A
@@ -54,7 +54,7 @@ func TestCorpus(t *testing.T) {
 	for _, name := range caseNames(t) {
 		t.Run(name, func(t *testing.T) {
 			c := loadCase(t, name)
-			// One bubble per script: a fresh server, its own fake clock, like one Node process.
+			// One bubble per script: a fresh server with its own fake clock.
 			skipped := false
 			synctest.Test(t, func(t *testing.T) {
 				defer func() { skipped = t.Skipped() }()
