@@ -1,0 +1,32 @@
+{
+  "name": "http-root",
+  "request": {
+    "method": "GET",
+    "path": "/",
+    "headers": {}
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id"
+    },
+    "bodyBytes": 140,
+    "body": {
+      "status": "ok",
+      "name": "where-is-my-train-mta",
+      "version": "1.2.0",
+      "endpoints": {
+        "mcp": "/mcp",
+        "serverCard": "/.well-known/mcp/server-card.json"
+      }
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"GET\",\"path\":\"/\",\"mcpMethod\":null,\"mcpId\":null,\"toolName\":null,\"toolArgs\":null,\"sessionId\":null,\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

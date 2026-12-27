@@ -1,0 +1,107 @@
+{
+  "name": "call-station-transfers-stop-id",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "station_transfers",
+        "arguments": {
+          "stop_id": "635N"
+        }
+      }
+    },
+    "bodyBytes": 115
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=71, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 1084,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"station\":\"14 St-Union Sq\",\"lines\":[\"4\",\"5\",\"6\",\"L\",\"N\",\"Q\",\"R\",\"W\"],\"connections\":[{\"name\":\"14 St-Union Sq\",\"stopId\":\"R20\",\"lines\":[\"N\",\"Q\",\"R\",\"W\"]},{\"name\":\"14 St-Union Sq\",\"stopId\":\"L03\",\"lines\":[\"L\"]},{\"name\":\"14 St-Union Sq\",\"stopId\":\"635\",\"lines\":[\"4\",\"5\",\"6\"]}]},\"message\":\"14 St-Union Sq: 8 lines across 3 connected platforms\",\"metadata\":{\"timestamp\":1798313839643,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "station": "14 St-Union Sq",
+            "lines": [
+              "4",
+              "5",
+              "6",
+              "L",
+              "N",
+              "Q",
+              "R",
+              "W"
+            ],
+            "connections": [
+              {
+                "name": "14 St-Union Sq",
+                "stopId": "R20",
+                "lines": [
+                  "N",
+                  "Q",
+                  "R",
+                  "W"
+                ]
+              },
+              {
+                "name": "14 St-Union Sq",
+                "stopId": "L03",
+                "lines": [
+                  "L"
+                ]
+              },
+              {
+                "name": "14 St-Union Sq",
+                "stopId": "635",
+                "lines": [
+                  "4",
+                  "5",
+                  "6"
+                ]
+              }
+            ]
+          },
+          "message": "14 St-Union Sq: 8 lines across 3 connected platforms",
+          "metadata": {
+            "timestamp": 1798313839643,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"station_transfers\",\"toolArgs\":{\"stop_id\":\"635N\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] station_transfers called: { stop_id: \"635N\" }",
+      "[Tool] station_transfers completed: 8 line(s)"
+    ]
+  }
+}

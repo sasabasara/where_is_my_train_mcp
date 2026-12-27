@@ -1,0 +1,53 @@
+{
+  "name": "resource-lines",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "resources/read",
+      "params": {
+        "uri": "subway://lines"
+      }
+    },
+    "bodyBytes": 84
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=28, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 3531,
+    "body": {
+      "result": {
+        "contents": [
+          {
+            "uri": "subway://lines",
+            "mimeType": "application/json",
+            "text": "{\"description\":\"NYC Subway Lines Reference (MTA static GTFS)\",\"lines\":[{\"id\":\"A\",\"name\":\"A\",\"longName\":\"8 Avenue Express\",\"color\":\"#0062CF\",\"textColor\":\"#FFFFFF\"},{\"id\":\"C\",\"name\":\"C\",\"longName\":\"8 Avenue Local\",\"color\":\"#0062CF\",\"textColor\":\"#FFFFFF\"},{\"id\":\"E\",\"name\":\"E\",\"longName\":\"8 Avenue Local\",\"color\":\"#0062CF\",\"textColor\":\"#FFFFFF\"},{\"id\":\"B\",\"name\":\"B\",\"longName\":\"6 Avenue Express\",\"color\":\"#EB6800\",\"textColor\":\"#FFFFFF\"},{\"id\":\"D\",\"name\":\"D\",\"longName\":\"6 Avenue Express\",\"color\":\"#EB6800\",\"textColor\":\"#FFFFFF\"},{\"id\":\"F\",\"name\":\"F\",\"longName\":\"Queens Blvd Express/6 Av Local\",\"color\":\"#EB6800\",\"textColor\":\"#FFFFFF\"},{\"id\":\"FX\",\"name\":\"FX\",\"longName\":\"Brooklyn F Express\",\"color\":\"#EB6800\",\"textColor\":\"#FFFFFF\"},{\"id\":\"M\",\"name\":\"M\",\"longName\":\"Queens Blvd Local/6 Av Local\",\"color\":\"#EB6800\",\"textColor\":\"#FFFFFF\"},{\"id\":\"G\",\"name\":\"G\",\"longName\":\"Brooklyn-Queens Crosstown\",\"color\":\"#799534\",\"textColor\":\"#FFFFFF\"},{\"id\":\"J\",\"name\":\"J\",\"longName\":\"Nassau St Local\",\"color\":\"#8E5C33\",\"textColor\":\"#FFFFFF\"},{\"id\":\"Z\",\"name\":\"Z\",\"longName\":\"Nassau St Express\",\"color\":\"#8E5C33\",\"textColor\":\"#FFFFFF\"},{\"id\":\"L\",\"name\":\"L\",\"longName\":\"14 St-Canarsie Local\",\"color\":\"#7C858C\",\"textColor\":\"#FFFFFF\"},{\"id\":\"N\",\"name\":\"N\",\"longName\":\"Broadway Local\",\"color\":\"#F6BC26\",\"textColor\":\"#000000\"},{\"id\":\"Q\",\"name\":\"Q\",\"longName\":\"Broadway Express\",\"color\":\"#F6BC26\",\"textColor\":\"#000000\"},{\"id\":\"R\",\"name\":\"R\",\"longName\":\"Broadway Local\",\"color\":\"#F6BC26\",\"textColor\":\"#000000\"},{\"id\":\"W\",\"name\":\"W\",\"longName\":\"Broadway Local\",\"color\":\"#F6BC26\",\"textColor\":\"#000000\"},{\"id\":\"GS\",\"name\":\"S\",\"longName\":\"42 St Shuttle\",\"color\":\"#7C858C\",\"textColor\":\"#FFFFFF\"},{\"id\":\"FS\",\"name\":\"S\",\"longName\":\"Franklin Avenue Shuttle\",\"color\":\"#7C858C\",\"textColor\":\"#FFFFFF\"},{\"id\":\"H\",\"name\":\"S\",\"longName\":\"Rockaway Park Shuttle\",\"color\":\"#7C858C\",\"textColor\":\"#FFFFFF\"},{\"id\":\"1\",\"name\":\"1\",\"longName\":\"Broadway - 7 Avenue Local\",\"color\":\"#D82233\",\"textColor\":\"#FFFFFF\"},{\"id\":\"2\",\"name\":\"2\",\"longName\":\"7 Avenue Express\",\"color\":\"#D82233\",\"textColor\":\"#FFFFFF\"},{\"id\":\"3\",\"name\":\"3\",\"longName\":\"7 Avenue Express\",\"color\":\"#D82233\",\"textColor\":\"#FFFFFF\"},{\"id\":\"4\",\"name\":\"4\",\"longName\":\"Lexington Avenue Express\",\"color\":\"#009952\",\"textColor\":\"#FFFFFF\"},{\"id\":\"5\",\"name\":\"5\",\"longName\":\"Lexington Avenue Express\",\"color\":\"#009952\",\"textColor\":\"#FFFFFF\"},{\"id\":\"6\",\"name\":\"6\",\"longName\":\"Lexington Avenue Local\",\"color\":\"#009952\",\"textColor\":\"#FFFFFF\"},{\"id\":\"6X\",\"name\":\"6X\",\"longName\":\"Pelham Bay Park Express\",\"color\":\"#009952\",\"textColor\":\"#FFFFFF\"},{\"id\":\"7\",\"name\":\"7\",\"longName\":\"Flushing Local\",\"color\":\"#9A38A1\",\"textColor\":\"#FFFFFF\"},{\"id\":\"7X\",\"name\":\"7X\",\"longName\":\"Flushing Express\",\"color\":\"#9A38A1\",\"textColor\":\"#FFFFFF\"},{\"id\":\"SI\",\"name\":\"SIR\",\"longName\":\"Staten Island Railway\",\"color\":\"#08179C\",\"textColor\":\"#FFFFFF\"}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"resources/read\",\"mcpId\":2,\"toolName\":null,\"toolArgs\":null,\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

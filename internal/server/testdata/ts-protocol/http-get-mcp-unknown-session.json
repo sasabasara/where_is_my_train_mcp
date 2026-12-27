@@ -1,0 +1,36 @@
+{
+  "name": "http-get-mcp-unknown-session",
+  "request": {
+    "method": "GET",
+    "path": "/mcp",
+    "headers": {
+      "Accept": "text/event-stream",
+      "mcp-session-id": "11111111-2222-4333-8444-555555555555"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=96, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 81,
+    "body": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32001,
+        "message": "Session not found"
+      },
+      "id": null
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"GET\",\"path\":\"/mcp\",\"mcpMethod\":null,\"mcpId\":null,\"toolName\":null,\"toolArgs\":null,\"sessionId\":\"11111111\",\"clientType\":\"unknown\",\"statusCode\":404,\"success\":false,\"errorCode\":-32001,\"errorMessage\":\"JSON-RPC request failed\",\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

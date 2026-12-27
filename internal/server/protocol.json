@@ -1,0 +1,1523 @@
+{
+  "tools": [
+    {
+      "name": "find_station",
+      "title": "Find Station",
+      "description": "Search for subway stations by name. Returns one entry per station complex with its stop IDs (usable as next_trains stop_id), daytime lines, borough, and wheelchair accessibility",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Station name or partial name to search for"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "searchQuery": {
+                    "type": "string"
+                  },
+                  "stationsFound": {
+                    "type": "number"
+                  },
+                  "stations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "stopIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "borough": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "accessibility": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "full",
+                                "partial",
+                                "none"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "accessibilityNotes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "stopIds",
+                        "lines",
+                        "borough",
+                        "accessibility",
+                        "accessibilityNotes"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "timestamp": {
+                    "type": "number"
+                  },
+                  "query": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "next_trains",
+      "title": "Next Trains",
+      "description": "Predicted train arrivals at a station from the MTA's GTFS-realtime feeds (refreshed about every 30 seconds; may not be real time): line as riders know it (shuttles are \"S\", Staten Island Railway \"SIR\"; express=true for the 6/7/F express), direction (the MTA platform label, e.g. \"Uptown\", \"Manhattan\", \"Coney Island\"), destination, and predicted arrival as arrivalTime (New York local time, ISO 8601) and minutesAway (arrivalTimestamp is the same time in Unix ms). Trains that end their run at the station are excluded. Arrivals with confirmed=true are real trains already en route: for the next several minutes, trust them over planned-work or reroute alerts that say the line isn't stopping here. Confirmed trains also carry position, where the MTA last reported the train: status stopped_at, approaching, in_transit_to (heading to that station) or departed (it has left that station; some lines only report the last station a train stopped at), the station, and asOf/secondsAgo (when that was reported). stopsAway is how many stops the train still makes to reach this station (1 = this station is its next stop, 0 = it is here). Trains that have not started their trip have no position. Pass to (the rider's destination station) to get only trains that also stop there without a transfer; each then has to: the station it reaches, stops (stops from here), and the predicted arrivalTime, minutesAway and rideMinutes. If a name matches several different stations (e.g. \"23 St\"), returns ambiguous=true with options instead of arrivals — ask the rider which one, then call again with stop_id",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string",
+            "description": "Station name to get arrivals for"
+          },
+          "stop_id": {
+            "type": "string",
+            "description": "GTFS stop ID from find_station/nearest_station (e.g. \"635\"); takes precedence over station. A platform ID (\"635N\") returns only that platform's trains"
+          },
+          "direction": {
+            "type": "string",
+            "description": "Direction as riders say it: \"uptown\", \"downtown\", \"manhattan\", \"brooklyn\", \"queens\", \"bronx\", a terminal like \"coney island\", or \"north\"/\"south\" (\"N\"/\"S\"). Matched against the MTA platform label, the train's destination, and the destination's borough"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of arrivals to return (1-10, default 5)"
+          },
+          "line": {
+            "type": "string",
+            "description": "Filter by line, e.g. \"6\" (includes 6X express), \"S\" for shuttles"
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Rider's destination station name, e.g. \"broad channel\": returns only trains that also stop there (direct, no transfer) with the predicted arrival there. A name that fits several stations is fine: only the ones these trains stop at are used"
+          },
+          "to_stop_id": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "Destination as a GTFS stop ID (from find_station or to.stations); takes precedence over to"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "station": {
+                    "type": "string"
+                  },
+                  "stopIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "availableDirections": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "arrivals": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "line": {
+                          "type": "string"
+                        },
+                        "express": {
+                          "type": "boolean"
+                        },
+                        "routeId": {
+                          "type": "string"
+                        },
+                        "direction": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "destination": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "destinationBorough": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "arrivalTime": {
+                          "type": "string"
+                        },
+                        "minutesAway": {
+                          "type": "number"
+                        },
+                        "arrivalTimestamp": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "station": {
+                          "type": "string"
+                        },
+                        "stopId": {
+                          "type": "string"
+                        },
+                        "tripId": {
+                          "type": "string"
+                        },
+                        "confirmed": {
+                          "type": "boolean"
+                        },
+                        "stopsAway": {
+                          "type": "number"
+                        },
+                        "position": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "stopped_at",
+                                "approaching",
+                                "in_transit_to",
+                                "departed"
+                              ]
+                            },
+                            "station": {
+                              "type": "string"
+                            },
+                            "asOf": {
+                              "type": "string"
+                            },
+                            "secondsAgo": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "station",
+                            "asOf",
+                            "secondsAgo"
+                          ],
+                          "additionalProperties": true
+                        },
+                        "to": {
+                          "type": "object",
+                          "properties": {
+                            "station": {
+                              "type": "string"
+                            },
+                            "stopId": {
+                              "type": "string"
+                            },
+                            "stops": {
+                              "type": "number"
+                            },
+                            "arrivalTime": {
+                              "type": "string"
+                            },
+                            "minutesAway": {
+                              "type": "number"
+                            },
+                            "rideMinutes": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "station",
+                            "stopId",
+                            "stops"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "count": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "object",
+                    "properties": {
+                      "query": {
+                        "type": "string"
+                      },
+                      "stations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "stopIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "borough": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "accessibility": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "partial",
+                                    "none"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "accessibilityNotes": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "stopIds",
+                            "lines",
+                            "borough",
+                            "accessibility",
+                            "accessibilityNotes"
+                          ],
+                          "additionalProperties": true
+                        }
+                      }
+                    },
+                    "required": [
+                      "query",
+                      "stations"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "ambiguous": {
+                    "type": "boolean"
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/properties/data/anyOf/0/properties/to/properties/stations/items"
+                    }
+                  },
+                  "unavailableFeeds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "staleFeeds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "query": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "service_status",
+      "title": "Service Status",
+      "description": "Quick service snapshot for the whole system or one line: number of trains currently running, number of alerts in effect, the 3 most severe alerts, and any MTA train feeds that are currently unavailable. A note says when more alerts are in effect than shown (subway_alerts has them all), or when the MTA reports no trains on the line (with servicePattern)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "description": "Limit to one line, e.g. \"L\" or \"6\""
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "activeTrips": {
+                    "type": "number"
+                  },
+                  "activeAlerts": {
+                    "type": "number"
+                  },
+                  "topAlerts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "header": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "CRITICAL",
+                            "MAJOR",
+                            "MINOR",
+                            "PLANNED"
+                          ]
+                        },
+                        "alertType": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "affectedLines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "header",
+                        "severity",
+                        "alertType",
+                        "affectedLines"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "unavailableFeeds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "staleFeeds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "servicePattern": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "subway_alerts",
+      "title": "Subway Alerts",
+      "description": "Official MTA subway service alerts, most severe first. Each alert includes the MTA alert type (e.g. \"Delays\", \"Part Suspended\", \"Planned - Stops Skipped\"), severity, category, affected lines, and active period (New York local time, ISO 8601). Only alerts in effect right now by default; set active_only=false to include upcoming planned work",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "description": "Filter alerts by specific train line"
+          },
+          "active_only": {
+            "type": "boolean",
+            "description": "Only alerts in effect right now (default: true)"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "DELAYS",
+              "SUSPENSIONS",
+              "REROUTES",
+              "PLANNED_WORK",
+              "STATION_NOTICES",
+              "OTHER"
+            ],
+            "description": "Filter by alert category"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "CRITICAL",
+              "MAJOR",
+              "MINOR",
+              "PLANNED"
+            ],
+            "description": "Filter by alert severity"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "number"
+                  },
+                  "returned": {
+                    "type": "number"
+                  },
+                  "alerts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "header": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "alertType": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "CRITICAL",
+                            "MAJOR",
+                            "MINOR",
+                            "PLANNED"
+                          ]
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "DELAYS",
+                            "SUSPENSIONS",
+                            "REROUTES",
+                            "PLANNED_WORK",
+                            "STATION_NOTICES",
+                            "OTHER"
+                          ]
+                        },
+                        "affectedLines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "isActive": {
+                          "type": "boolean"
+                        },
+                        "activePeriod": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "start": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "end": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "start",
+                                "end"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "updatedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "header",
+                        "description",
+                        "alertType",
+                        "severity",
+                        "category",
+                        "affectedLines",
+                        "isActive",
+                        "activePeriod",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "required": [
+                  "total",
+                  "returned",
+                  "alerts"
+                ],
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "station_transfers",
+      "title": "Station Transfers",
+      "description": "Lines a rider can reach at a station without leaving the system: all daytime lines at the station complex, and each connected platform with its lines",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string",
+            "description": "Station name to find transfers for"
+          },
+          "stop_id": {
+            "type": "string",
+            "description": "GTFS stop ID from an ambiguity response or find_station; takes precedence over station"
+          },
+          "line": {
+            "type": "string",
+            "description": "Choose the matching station served by this line"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "station": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "connections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "stopId": {
+                          "type": "string"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "stopId",
+                        "lines"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "query": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "nearest_station",
+      "title": "Nearest Station",
+      "description": "Find the subway stations closest to GPS coordinates, sorted by straight-line distance in meters, with daytime lines and wheelchair accessibility. Requires lat/lon. For landmarks, neighborhoods or addresses, use your own knowledge of their coordinates; if the place is obscure or ambiguous, ask the rider for a nearby cross street first",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude coordinate (required)"
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude coordinate (required)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of stations to return (1-20, default 5)"
+          },
+          "radius": {
+            "type": "number",
+            "description": "Search radius in meters"
+          },
+          "accessible_only": {
+            "type": "boolean",
+            "description": "Only stations with full or partial wheelchair access (check accessibilityNotes for partial)"
+          },
+          "service_filter": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Only stations served by any of these lines (daytime service)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "stopId": {
+                      "type": "string"
+                    },
+                    "distance": {
+                      "type": "number"
+                    },
+                    "coordinates": {
+                      "type": "object",
+                      "properties": {
+                        "lat": {
+                          "type": "number"
+                        },
+                        "lon": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "lat",
+                        "lon"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "stopId",
+                    "distance",
+                    "coordinates"
+                  ],
+                  "additionalProperties": true
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "service_disruptions",
+      "title": "Service Disruptions",
+      "description": "Is subway service disrupted right now? Summarizes alerts in effect for the system, one line, or a location: overall status (normal / service_changes / disrupted, or for one line no_trains_reported when the MTA reports none of its trains running, e.g. the B on weekends, with trainsRunning and the MTA's servicePattern), counts by severity, and each disruption with affected lines, affected stations, and when it is expected to end (New York local time, when known). The system-wide overview shortens long descriptions; pass line or location for the full text",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "description": "Filter by specific train line"
+          },
+          "location": {
+            "type": "string",
+            "description": "Filter disruptions affecting a specific area or station"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "CRITICAL",
+              "MAJOR",
+              "MINOR",
+              "PLANNED"
+            ],
+            "description": "Filter by disruption severity"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "timestamp": {
+                    "type": "number"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "filteredLine": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "filteredLocation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "filteredSeverity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "systemStatus": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "service_changes",
+                      "disrupted",
+                      "no_trains_reported"
+                    ]
+                  },
+                  "trainsRunning": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "servicePattern": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "counts": {
+                    "type": "object",
+                    "properties": {
+                      "total": {
+                        "type": "number"
+                      },
+                      "critical": {
+                        "type": "number"
+                      },
+                      "major": {
+                        "type": "number"
+                      },
+                      "minor": {
+                        "type": "number"
+                      },
+                      "planned": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "total",
+                      "critical",
+                      "major",
+                      "minor",
+                      "planned"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "disruptions": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "serviceNote": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "elevator_and_escalator_status",
+      "title": "Elevator and Escalator Status",
+      "description": "Elevator and escalator outages at subway stations. Each outage includes station, lines, what the equipment serves, ADA status, reason, outage start and estimated return (New York local time), and the MTA's suggested alternative route when one exists. With station, equipmentListed also shows how many elevators and escalators each matching station has (a station with none is not listed)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string",
+            "description": "Filter by station name; matches whole words, e.g. \"union square\" or \"34th st\""
+          },
+          "equipment_type": {
+            "type": "string",
+            "enum": [
+              "elevator",
+              "escalator",
+              "all"
+            ],
+            "description": "Filter by equipment type (default: all)"
+          },
+          "ada_only": {
+            "type": "boolean",
+            "description": "Show only ADA-accessible equipment (default: false)"
+          },
+          "outage_type": {
+            "type": "string",
+            "enum": [
+              "current",
+              "upcoming",
+              "all"
+            ],
+            "description": "Filter by outage timing (default: current)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "number"
+                  },
+                  "returned": {
+                    "type": "number"
+                  },
+                  "outages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "station": {
+                          "type": "string"
+                        },
+                        "lines": {
+                          "type": "string"
+                        },
+                        "equipment": {
+                          "type": "string",
+                          "enum": [
+                            "Elevator",
+                            "Escalator"
+                          ]
+                        },
+                        "equipmentId": {
+                          "type": "string"
+                        },
+                        "serving": {
+                          "type": "string"
+                        },
+                        "ada": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "Upcoming Work",
+                            "Currently Out"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "outageStart": {
+                          "type": "string"
+                        },
+                        "estimatedReturn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "alternativeRoute": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "station",
+                        "lines",
+                        "equipment",
+                        "equipmentId",
+                        "serving",
+                        "ada",
+                        "status",
+                        "reason",
+                        "outageStart",
+                        "estimatedReturn",
+                        "alternativeRoute"
+                      ],
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "required": [
+                  "total",
+                  "returned",
+                  "outages"
+                ],
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timestamp"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "message",
+          "metadata"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "name": "check_train_arrivals",
+      "description": "Check upcoming train arrivals at a station",
+      "arguments": [
+        {
+          "name": "station",
+          "description": "Station name to check",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "check_service_alerts",
+      "description": "Check current subway service alerts",
+      "arguments": [
+        {
+          "name": "line",
+          "description": "Subway line to check (optional)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "check_elevator_status",
+      "description": "Check elevator and escalator status at a station",
+      "arguments": [
+        {
+          "name": "station",
+          "description": "Station to check elevator status",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "subway://lines",
+      "name": "subway_lines",
+      "description": "NYC Subway Lines Reference",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "subway://major-stations",
+      "name": "major_stations",
+      "description": "Major NYC Subway Transfer Stations",
+      "mimeType": "application/json"
+    }
+  ]
+}

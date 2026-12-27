@@ -1,0 +1,159 @@
+{
+  "name": "call-elevator-status",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "elevator_and_escalator_status",
+        "arguments": {
+          "station": "union square",
+          "outage_type": "all"
+        }
+      }
+    },
+    "bodyBytes": 155
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=66, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 9460,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"total\":6,\"returned\":6,\"outages\":[{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"equipment\":\"Elevator\",\"equipmentId\":\"EL218\",\"serving\":\"mezzanine to L platform for service in both directions\",\"ada\":true,\"status\":\"Upcoming Work\",\"reason\":\"Maintenance\",\"outageStart\":\"2027-01-20T22:00:00-05:00\",\"estimatedReturn\":\"2027-01-21T06:00:00-05:00\",\"alternativeRoute\":\"This elevator is out of service for replacement. \\n\\nFor L service from the mezzanine: \\nFollow signs to take an uptown N/Q/R/W to 34 St-Herald Sq. Transfer to a downtown F or M to 14 St and use elevator & OMNY transfer validators to transfer to L.\\n\\nTo exit from the platform: \\nTake an 8 Av-bound L to 6 Av and use elevators to exit the station. Then, take a LES-bound M14A or M14D to 4 Av.\\nFor access to N/Q/R/W, transfer at 14 St/6 Av to an uptown F or M to 34 St-Herald Sq and use elevators to transfer to the N/Q/R/W in either direction. \"},{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"equipment\":\"Elevator\",\"equipmentId\":\"EL220\",\"serving\":\"mezzanine to downtown N/Q/R/W platform\",\"ada\":true,\"status\":\"Upcoming Work\",\"reason\":\"Maintenance\",\"outageStart\":\"2027-01-18T22:00:00-05:00\",\"estimatedReturn\":\"2027-01-19T06:00:00-05:00\",\"alternativeRoute\":\"This elevator is out of service for replacement. Read on for alternatives: \\nIf you are on the mezzanine: Take an uptown N, Q, R or W to 34 St-Herald Sq and use elevators to transfer to a downtown N, Q, R or W. Or, exit station and take a westbound M14A or M14D bus to 14 St and 6 Av and transfer to a northbound M7 or M55 bus to 34 St-Herald Sq. If you are on the platform: Take a downtown R or W to City Hall, see agent to cross the platform and transfer to an uptown R or W to 14 St-Union Sq.\"},{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"equipment\":\"Elevator\",\"equipmentId\":\"EL217\",\"serving\":\"14 St and 4th Av (NE corner) to mezzanine for L/N/Q/R/W service in both directions.\",\"ada\":true,\"status\":\"Upcoming Work\",\"reason\":\"Maintenance\",\"outageStart\":\"2027-01-15T22:00:00-05:00\",\"estimatedReturn\":\"2027-01-16T06:00:00-05:00\",\"alternativeRoute\":\"This elevator is out of service for replacement.\\n\\nFor N/Q/R/W/L:\\nTake a Chelsea Piers-bound M14D or Abingdon Sq-bound M14A to 6 Av for 14 St F/M and 6 Av L station. For N/Q/R/W service, take an uptown F or M train to 34 St-Herald Sq and use elevators to transfer to the N/Q/R/W in either direction.\\n\\nTo exit from the mezzanine:\\nSee a station agent to re-enter through faregate and take an uptown N/Q/R/W to 34 St-Herald Sq. Use elevators to exit the station, travel to 36 St and 5 Av and take a Soho-bound M1 or East Village-bound M2 or M3 to 14 St.\"},{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"equipment\":\"Elevator\",\"equipmentId\":\"EL219\",\"serving\":\"mezzanine to uptown N/Q/R/W platform\",\"ada\":true,\"status\":\"Upcoming Work\",\"reason\":\"Maintenance\",\"outageStart\":\"2027-01-08T22:00:00-05:00\",\"estimatedReturn\":\"2027-01-09T06:00:00-05:00\",\"alternativeRoute\":\"If you are on the platform: \\nTake an uptown N,Q, R, or W to 34 St-Herald Sq and use elevators to transfer to a downtown F or M to 14 St. Use elevators to transfer to a downtown F or M to 14 St. Use elevators to exit the station and take an LES-bound M14A or M14D to 4 Av.  \\n\\nIf you are on the mezzanine: \\nTake a downtown R or W (N overnight) to City Hall, see agent to cross the platform and transfer to an uptown R or W (N overnight).Transfer to N or Q at 14 St-Union Sq.\"},{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"equipment\":\"Escalator\",\"equipmentId\":\"ES257X\",\"serving\":\"4/5/6 mezzanine to 14 St & 4th Ave (NE corner)\",\"ada\":false,\"status\":\"Currently Out\",\"reason\":\"Repair\",\"outageStart\":\"2026-12-24T22:35:00-05:00\",\"estimatedReturn\":\"2026-12-28T23:00:00-05:00\",\"alternativeRoute\":null},{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"equipment\":\"Escalator\",\"equipmentId\":\"ES258X\",\"serving\":\"14 St & 4th Ave (NE corner) to mezzanine for 4/5/6/L service and access to N/Q/R/W\",\"ada\":false,\"status\":\"Currently Out\",\"reason\":\"Repair\",\"outageStart\":\"2026-12-24T22:35:00-05:00\",\"estimatedReturn\":\"2026-12-28T23:00:00-05:00\",\"alternativeRoute\":null}],\"equipmentListed\":[{\"station\":\"14 St-Union Sq\",\"lines\":\"L/N/Q/R/W/4/5/6\",\"elevators\":4,\"escalators\":3}]},\"message\":\"Found 6 equipment outages at stations matching \\\"union square\\\"; equipmentListed shows each station's elevators and escalators (stations not listed have none)\",\"metadata\":{\"timestamp\":1798313839881,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "total": 6,
+            "returned": 6,
+            "outages": [
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "equipment": "Elevator",
+                "equipmentId": "EL218",
+                "serving": "mezzanine to L platform for service in both directions",
+                "ada": true,
+                "status": "Upcoming Work",
+                "reason": "Maintenance",
+                "outageStart": "2027-01-20T22:00:00-05:00",
+                "estimatedReturn": "2027-01-21T06:00:00-05:00",
+                "alternativeRoute": "This elevator is out of service for replacement. \n\nFor L service from the mezzanine: \nFollow signs to take an uptown N/Q/R/W to 34 St-Herald Sq. Transfer to a downtown F or M to 14 St and use elevator & OMNY transfer validators to transfer to L.\n\nTo exit from the platform: \nTake an 8 Av-bound L to 6 Av and use elevators to exit the station. Then, take a LES-bound M14A or M14D to 4 Av.\nFor access to N/Q/R/W, transfer at 14 St/6 Av to an uptown F or M to 34 St-Herald Sq and use elevators to transfer to the N/Q/R/W in either direction. "
+              },
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "equipment": "Elevator",
+                "equipmentId": "EL220",
+                "serving": "mezzanine to downtown N/Q/R/W platform",
+                "ada": true,
+                "status": "Upcoming Work",
+                "reason": "Maintenance",
+                "outageStart": "2027-01-18T22:00:00-05:00",
+                "estimatedReturn": "2027-01-19T06:00:00-05:00",
+                "alternativeRoute": "This elevator is out of service for replacement. Read on for alternatives: \nIf you are on the mezzanine: Take an uptown N, Q, R or W to 34 St-Herald Sq and use elevators to transfer to a downtown N, Q, R or W. Or, exit station and take a westbound M14A or M14D bus to 14 St and 6 Av and transfer to a northbound M7 or M55 bus to 34 St-Herald Sq. If you are on the platform: Take a downtown R or W to City Hall, see agent to cross the platform and transfer to an uptown R or W to 14 St-Union Sq."
+              },
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "equipment": "Elevator",
+                "equipmentId": "EL217",
+                "serving": "14 St and 4th Av (NE corner) to mezzanine for L/N/Q/R/W service in both directions.",
+                "ada": true,
+                "status": "Upcoming Work",
+                "reason": "Maintenance",
+                "outageStart": "2027-01-15T22:00:00-05:00",
+                "estimatedReturn": "2027-01-16T06:00:00-05:00",
+                "alternativeRoute": "This elevator is out of service for replacement.\n\nFor N/Q/R/W/L:\nTake a Chelsea Piers-bound M14D or Abingdon Sq-bound M14A to 6 Av for 14 St F/M and 6 Av L station. For N/Q/R/W service, take an uptown F or M train to 34 St-Herald Sq and use elevators to transfer to the N/Q/R/W in either direction.\n\nTo exit from the mezzanine:\nSee a station agent to re-enter through faregate and take an uptown N/Q/R/W to 34 St-Herald Sq. Use elevators to exit the station, travel to 36 St and 5 Av and take a Soho-bound M1 or East Village-bound M2 or M3 to 14 St."
+              },
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "equipment": "Elevator",
+                "equipmentId": "EL219",
+                "serving": "mezzanine to uptown N/Q/R/W platform",
+                "ada": true,
+                "status": "Upcoming Work",
+                "reason": "Maintenance",
+                "outageStart": "2027-01-08T22:00:00-05:00",
+                "estimatedReturn": "2027-01-09T06:00:00-05:00",
+                "alternativeRoute": "If you are on the platform: \nTake an uptown N,Q, R, or W to 34 St-Herald Sq and use elevators to transfer to a downtown F or M to 14 St. Use elevators to transfer to a downtown F or M to 14 St. Use elevators to exit the station and take an LES-bound M14A or M14D to 4 Av.  \n\nIf you are on the mezzanine: \nTake a downtown R or W (N overnight) to City Hall, see agent to cross the platform and transfer to an uptown R or W (N overnight).Transfer to N or Q at 14 St-Union Sq."
+              },
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "equipment": "Escalator",
+                "equipmentId": "ES257X",
+                "serving": "4/5/6 mezzanine to 14 St & 4th Ave (NE corner)",
+                "ada": false,
+                "status": "Currently Out",
+                "reason": "Repair",
+                "outageStart": "2026-12-24T22:35:00-05:00",
+                "estimatedReturn": "2026-12-28T23:00:00-05:00",
+                "alternativeRoute": null
+              },
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "equipment": "Escalator",
+                "equipmentId": "ES258X",
+                "serving": "14 St & 4th Ave (NE corner) to mezzanine for 4/5/6/L service and access to N/Q/R/W",
+                "ada": false,
+                "status": "Currently Out",
+                "reason": "Repair",
+                "outageStart": "2026-12-24T22:35:00-05:00",
+                "estimatedReturn": "2026-12-28T23:00:00-05:00",
+                "alternativeRoute": null
+              }
+            ],
+            "equipmentListed": [
+              {
+                "station": "14 St-Union Sq",
+                "lines": "L/N/Q/R/W/4/5/6",
+                "elevators": 4,
+                "escalators": 3
+              }
+            ]
+          },
+          "message": "Found 6 equipment outages at stations matching \"union square\"; equipmentListed shows each station's elevators and escalators (stations not listed have none)",
+          "metadata": {
+            "timestamp": 1798313839881,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"elevator_and_escalator_status\",\"toolArgs\":{\"station\":\"union square\",\"outage_type\":\"all\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] elevator_and_escalator_status called: { station: \"union square\", outage_type: \"all\" }",
+      "[Tool] elevator_and_escalator_status completed: 6 outage(s)"
+    ]
+  }
+}

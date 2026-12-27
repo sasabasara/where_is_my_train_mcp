@@ -1,0 +1,115 @@
+{"op":"note","text":"The JSON feeds failing. First the equipment list is down from the start: outages are listed without alternativeRoute and without equipmentListed."}
+{"op":"corpus","name":"A-equipment503"}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false,"severity":"PLANNED"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"no such place"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming","equipment_type":"elevator","ada_only":true}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"31 s later everything is up (the equipment list is asked for on every call until it loads)."}
+{"op":"corpus","name":"A"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false,"severity":"PLANNED"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"no such place"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming","equipment_type":"elevator","ada_only":true}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"31 s later alerts, outages and equipment all answer 503. Expired alerts/outages are never served as current; the equipment list is kept for 24 h."}
+{"op":"corpus","name":"A-json503"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false,"severity":"PLANNED"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"no such place"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming","equipment_type":"elevator","ada_only":true}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"31 s later they answer 200 with \"{}\" (wrong shape)."}
+{"op":"corpus","name":"A-jsonshape"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false,"severity":"PLANNED"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"no such place"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming","equipment_type":"elevator","ada_only":true}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"31 s later they answer 200 with an HTML page."}
+{"op":"corpus","name":"A-jsongarbage"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false,"severity":"PLANNED"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"no such place"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming","equipment_type":"elevator","ada_only":true}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"31 s later everything is up again."}
+{"op":"corpus","name":"A"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false,"severity":"PLANNED"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"no such place"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming","equipment_type":"elevator","ada_only":true}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"A day later the equipment list is due again and is down: the old list keeps being used."}
+{"op":"corpus","name":"A-equipment503"}
+{"op":"advance","ms":86400000}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq","outage_type":"all"}}
+{"op":"logs"}

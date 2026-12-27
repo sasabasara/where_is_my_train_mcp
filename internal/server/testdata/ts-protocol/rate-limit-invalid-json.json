@@ -1,0 +1,37 @@
+{
+  "name": "rate-limit-invalid-json",
+  "note": "over the limit, with a body that does not parse: express.json answers before the limiter runs",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream"
+    },
+    "bodyText": "{broken",
+    "bodyBytes": 7
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id"
+    },
+    "bodyBytes": 121,
+    "body": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32700,
+        "message": "Parse error: request body is not a valid JSON-RPC message"
+      },
+      "id": null
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":null,\"mcpId\":null,\"toolName\":null,\"toolArgs\":null,\"sessionId\":null,\"clientType\":\"unknown\",\"statusCode\":400,\"success\":false,\"errorCode\":-32700,\"errorMessage\":\"JSON-RPC request failed\",\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

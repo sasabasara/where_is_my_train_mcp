@@ -1,0 +1,159 @@
+{
+  "name": "call-next-trains",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "next_trains",
+        "arguments": {
+          "station": "times square",
+          "line": "1",
+          "limit": 3
+        }
+      }
+    },
+    "bodyBytes": 138
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=70, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 3462,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"station\":\"Times Sq-42 St\",\"stopIds\":[\"R16\",\"A27\",\"127\",\"725\",\"902\"],\"lines\":[\"1\",\"2\",\"3\",\"7\",\"A\",\"C\",\"E\",\"N\",\"Q\",\"R\",\"S\",\"W\"],\"availableDirections\":[\"Uptown\",\"Downtown\"],\"arrivals\":[{\"line\":\"1\",\"direction\":\"Uptown\",\"destination\":\"Van Cortlandt Park-242 St\",\"destinationBorough\":\"Bronx\",\"arrivalTime\":\"2026-12-26T14:40:35-05:00\",\"minutesAway\":3,\"arrivalTimestamp\":1798314035000,\"station\":\"Times Sq-42 St\",\"stopId\":\"127N\",\"tripId\":\"086300_1..N03R\",\"confirmed\":true,\"position\":{\"status\":\"stopped_at\",\"station\":\"28 St\",\"asOf\":\"2026-12-26T14:37:04-05:00\",\"secondsAgo\":16},\"stopsAway\":2},{\"line\":\"1\",\"direction\":\"Downtown\",\"destination\":\"South Ferry\",\"destinationBorough\":\"Manhattan\",\"arrivalTime\":\"2026-12-26T14:40:41-05:00\",\"minutesAway\":3,\"arrivalTimestamp\":1798314041000,\"station\":\"Times Sq-42 St\",\"stopId\":\"127S\",\"tripId\":\"084350_1..S03R\",\"confirmed\":true,\"position\":{\"status\":\"stopped_at\",\"station\":\"59 St-Columbus Circle\",\"asOf\":\"2026-12-26T14:36:41-05:00\",\"secondsAgo\":39},\"stopsAway\":2},{\"line\":\"1\",\"direction\":\"Downtown\",\"destination\":\"South Ferry\",\"destinationBorough\":\"Manhattan\",\"arrivalTime\":\"2026-12-26T14:45:22-05:00\",\"minutesAway\":8,\"arrivalTimestamp\":1798314322000,\"station\":\"Times Sq-42 St\",\"stopId\":\"127S\",\"tripId\":\"084950_1..S03R\",\"confirmed\":true,\"position\":{\"status\":\"stopped_at\",\"station\":\"79 St\",\"asOf\":\"2026-12-26T14:36:52-05:00\",\"secondsAgo\":28},\"stopsAway\":5}],\"count\":3},\"message\":\"Found 3 upcoming trains for Times Sq-42 St\",\"metadata\":{\"timestamp\":1798313839653,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "station": "Times Sq-42 St",
+            "stopIds": [
+              "R16",
+              "A27",
+              "127",
+              "725",
+              "902"
+            ],
+            "lines": [
+              "1",
+              "2",
+              "3",
+              "7",
+              "A",
+              "C",
+              "E",
+              "N",
+              "Q",
+              "R",
+              "S",
+              "W"
+            ],
+            "availableDirections": [
+              "Uptown",
+              "Downtown"
+            ],
+            "arrivals": [
+              {
+                "line": "1",
+                "direction": "Uptown",
+                "destination": "Van Cortlandt Park-242 St",
+                "destinationBorough": "Bronx",
+                "arrivalTime": "2026-12-26T14:40:35-05:00",
+                "minutesAway": 3,
+                "arrivalTimestamp": 1798314035000,
+                "station": "Times Sq-42 St",
+                "stopId": "127N",
+                "tripId": "086300_1..N03R",
+                "confirmed": true,
+                "position": {
+                  "status": "stopped_at",
+                  "station": "28 St",
+                  "asOf": "2026-12-26T14:37:04-05:00",
+                  "secondsAgo": 16
+                },
+                "stopsAway": 2
+              },
+              {
+                "line": "1",
+                "direction": "Downtown",
+                "destination": "South Ferry",
+                "destinationBorough": "Manhattan",
+                "arrivalTime": "2026-12-26T14:40:41-05:00",
+                "minutesAway": 3,
+                "arrivalTimestamp": 1798314041000,
+                "station": "Times Sq-42 St",
+                "stopId": "127S",
+                "tripId": "084350_1..S03R",
+                "confirmed": true,
+                "position": {
+                  "status": "stopped_at",
+                  "station": "59 St-Columbus Circle",
+                  "asOf": "2026-12-26T14:36:41-05:00",
+                  "secondsAgo": 39
+                },
+                "stopsAway": 2
+              },
+              {
+                "line": "1",
+                "direction": "Downtown",
+                "destination": "South Ferry",
+                "destinationBorough": "Manhattan",
+                "arrivalTime": "2026-12-26T14:45:22-05:00",
+                "minutesAway": 8,
+                "arrivalTimestamp": 1798314322000,
+                "station": "Times Sq-42 St",
+                "stopId": "127S",
+                "tripId": "084950_1..S03R",
+                "confirmed": true,
+                "position": {
+                  "status": "stopped_at",
+                  "station": "79 St",
+                  "asOf": "2026-12-26T14:36:52-05:00",
+                  "secondsAgo": 28
+                },
+                "stopsAway": 5
+              }
+            ],
+            "count": 3
+          },
+          "message": "Found 3 upcoming trains for Times Sq-42 St",
+          "metadata": {
+            "timestamp": 1798313839653,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"next_trains\",\"toolArgs\":{\"station\":\"times square\",\"line\":\"1\",\"limit\":3},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] next_trains called: { station: \"times square\", limit: 3, line: \"1\" }",
+      "[Tool] next_trains completed: 3 arrival(s)"
+    ]
+  }
+}

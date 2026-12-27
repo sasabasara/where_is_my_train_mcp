@@ -1,0 +1,40 @@
+{
+  "name": "call-huge-bad-array",
+  "note": "45,001 numbers where strings are expected (90 KB): one message per element",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "bodyGen": {
+      "prefix": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"nearest_station\",\"arguments\":{\"lat\":40.7,\"lon\":-74,\"service_filter\":[",
+      "fill": "1,",
+      "count": 45000,
+      "suffix": "1]}}}"
+    },
+    "bodyBytes": 90138
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=40, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 2644121,
+    "bodyTruncated": "{\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"MCP error -32602: Input validation error: Invalid arguments for tool nearest_station: Expected string, received number at service_filter[0]\\nExpected string, received number at service_filter[1]\\nExpected string, received number at service_filter[2]\\nExpected string, received number at service_filter[3]\\nExpected string, received number at service_filter[4]\\nExpected string, received number at service_filter[5]\\nExpected string, received number at service_filter[6]\\nExpected string, received number at service_filter[7]\\nExpected string, received num"
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"nearest_station\",\"toolArgs\":{\"service_filter\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+    "toolLines": []
+  }
+}

@@ -1,0 +1,684 @@
+{"op":"corpus","name":"A-express"}
+{"op":"call","tool":"find_station","args":{"query":"Times Sq-42 St"},"tag":"warmup"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"},"tag":"warmup"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"601","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"602","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"603","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"604","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"606","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"607","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"608","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"609","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"610","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"611","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"612","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"614","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"615","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"617","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"619","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"622","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"623","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"624","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"625","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"626","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"627","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"628","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"629","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"630","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"631","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"632","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"634","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"637","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"638","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"640","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639S","line":"6X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"608N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"608S","line":"6X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"640N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"640S","line":"6X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"615N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"615S","line":"6X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"station":"Astor Pl"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"astor pl","line":"6"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Astor Pl","line":"6X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Buhre Av"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"buhre av","line":"6"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Buhre Ave","line":"6X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Spring St"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"spring st","line":"6"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"spring street","line":"6X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Castle Hill Av"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"castle hill av","line":"6"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Castle Hill Avenue","line":"6X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Westchester Sq-E Tremont Av"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"westchester sq-e tremont av","line":"6"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Westchester Sq-E Tremont Av","line":"6X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"604","line":"6","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"604","line":"6X","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"604","line":"6x","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"604","line":" 6X ","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","line":"6","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","line":"6X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","line":"6","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","line":"6x","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","line":" 6X ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","line":"6","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","line":"6X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","line":"6","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","line":"6x","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","line":" 6X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639","line":"6","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639","line":"6X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639","line":"6x","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"639","line":" 6X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":"6","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":"6X","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":"6x","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":" 6X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","line":"6","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","line":"6X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","line":"6","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","line":"6x","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","line":" 6X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"uptown","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"downtown","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"manhattan","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"queens","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"queens","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"brooklyn","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"bronx","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"bronx","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"N","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"N","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"S","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"S","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"northbound","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"sideways","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"sideways","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Northbound","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Manhattan","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Pelham Bay Park","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Pelham Bay Park","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Brooklyn Bridge-City Hall","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"613","direction":"Brooklyn Bridge-City Hall","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"uptown","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"downtown","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"manhattan","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"queens","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"queens","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"brooklyn","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"bronx","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"bronx","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"N","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"N","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"S","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"S","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"northbound","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"sideways","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"sideways","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Northbound","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Manhattan","line":"6x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Pelham Bay Park","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Pelham Bay Park","line":"6"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Brooklyn Bridge-City Hall","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","direction":"Brooklyn Bridge-City Hall","line":"6X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"623","to_stop_id":"609","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"626","to_stop_id":"635","line":"6X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"626","to":"Pelham Bay Park","line":"6x"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Parkchester","line":"6","to":"pelham bay park","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","to_stop_id":"637","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","to_stop_id":"635","line":"6X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"629","to":"Longwood Av","line":"6"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"77 St","line":"6","to":"canal st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"617","to_stop_id":"608","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","to_stop_id":"616","line":"6X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","to":"Canal St","line":"6"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Morrison Av-Soundview","line":"6","to":"pelham bay park","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"626","to_stop_id":"614","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"636","to_stop_id":"638","line":"6X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"619","to":"Parkchester","line":"6x"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Astor Pl","line":"6","to":"brooklyn bridge-city hall","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"609","to_stop_id":"601","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"616","to_stop_id":"611","line":"6X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"633","to":"Canal St","line":"6"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Westchester Sq-E Tremont Av","line":"6","to":"51 st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"626","to_stop_id":"631","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"625","to_stop_id":"619","line":"6X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"618","to":"Hunts Point Av","line":"6"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"St Lawrence Av","line":"6","to":"parkchester","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"627","line":"FX"},"tag":"ex.line.other"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"638","line":"7X"},"tag":"ex.line.other"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"701","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"702","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"705","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"706","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"708","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"709","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"710","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"711","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"712","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"715","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"718","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"719","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"720","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"721","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"723","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"724","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"721N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"721S","line":"7X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716S","line":"7X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"708N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"708S","line":"7X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"720N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"720S","line":"7X"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"station":"90 St-Elmhurst Av"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"90 st-elmhurst av","line":"7"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"90 St-Elmhurst Avenue","line":"7X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Vernon Blvd-Jackson Av"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"vernon blvd-jackson av","line":"7"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Vernon Blvd-Jackson Av","line":"7X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"69 St"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"69 st","line":"7"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"69th St","line":"7X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"33 St-Rawson St"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"33 st-rawson st","line":"7"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"33rd Street-Rawson St","line":"7X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"40 St-Lowery St"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"40 st-lowery st","line":"7"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"40 St-Lowery St","line":"7X"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","line":"7","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","line":"7X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","line":"7","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","line":"7x","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","line":" 7X ","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"706","line":"7","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"706","line":"7X","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"706","line":"7","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"706","line":"7x","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"706","line":" 7X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","line":"7","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","line":"7X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","line":"7","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","line":"7x","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","line":" 7X ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","line":"7","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","line":"7X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","line":"7","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","line":"7x","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","line":" 7X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"7","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"7X","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"7","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"7x","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":" 7X ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"724","line":"7","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"724","line":"7X","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"724","line":"7x","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"724","line":" 7X ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"uptown","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"downtown","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"manhattan","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"queens","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"queens","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"brooklyn","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"bronx","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"bronx","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"N","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"N","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"S","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"S","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"northbound","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"sideways","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"sideways","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"Outbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"Outbound","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"Manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"Manhattan","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"Flushing-Main St","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"Flushing-Main St","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"34 St-Hudson Yards","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","direction":"34 St-Hudson Yards","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"uptown","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"downtown","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"manhattan","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"queens","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"queens","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"brooklyn","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"bronx","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"bronx","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"N","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"N","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"S","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"S","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"northbound","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"sideways","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"sideways","line":"7X"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"Outbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"Outbound","line":"7"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"Manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"Manhattan","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"34 St-Hudson Yards","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","direction":"34 St-Hudson Yards","line":"7x"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"701","to_stop_id":"707","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"710","to_stop_id":"726","line":"7X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","to":"90 St-Elmhurst Av","line":"7"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"111 St","line":"7","to":"52 st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"721","to_stop_id":"724","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"721","to_stop_id":"725","line":"7X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"709","to":"69 St","line":"7"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"46 St-Bliss St","line":"7","to":"court sq","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"716","to_stop_id":"725","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"707","to_stop_id":"702","line":"7X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"715","to":"33 St-Rawson St","line":"7"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Court Sq","line":"7","to":"hunters point av","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"724","to_stop_id":"706","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","to_stop_id":"726","line":"7X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"713","to":"5 Av","line":"7"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"103 St-Corona Plaza","line":"7","to":"111 st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"714","to_stop_id":"719","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"718","to_stop_id":"721","line":"7X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"719","to":"Queensboro Plaza","line":"7x"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"111 St","line":"7","to":"flushing-main st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"709","to_stop_id":"702","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"723","to_stop_id":"724","line":"7X","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"718","to":"33 St-Rawson St","line":"7x"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Grand Central-42 St","line":"7","to":"times sq-42 st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"721","line":"6X"},"tag":"ex.line.other"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"702","line":"6X"},"tag":"ex.line.other"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"A41","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D15","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D17","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D18","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D19","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D20","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D21","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D42","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D43","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F01","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F02","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F03","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F04","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F05","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F06","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F07","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F09","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F11","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F12","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F14","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F16","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F18","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F20","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F21","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F22","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F23","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F24","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F25","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F26","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F27","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F29","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F30","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F31","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F32","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F33","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F34","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F35","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F36","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F38","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F39","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G08","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G14","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G21","limit":10},"tag":"ex.stop_id"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G21N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G21S","line":"FX"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F24N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F24S","line":"FX"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F21N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F21S","line":"FX"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D19N"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D19S","line":"FX"},"tag":"ex.platform"}
+{"op":"call","tool":"next_trains","args":{"station":"14 St"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"14 st","line":"F"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"14 St","line":"FX"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"W 8 St-NY Aquarium"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"w 8 st-ny aquarium","line":"F"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"West 8 St-NY Aquarium","line":"FX"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Fort Hamilton Pkwy"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"fort hamilton pkwy","line":"F"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Fort Hamilton Pkwy","line":"FX"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Sutphin Blvd"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"sutphin blvd","line":"F"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Sutphin Blvd","line":"FX"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Jackson Hts-Roosevelt Av"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"jackson hts-roosevelt av","line":"F"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"station":"Jackson Hts-Roosevelt Avenue","line":"FX"},"tag":"ex.name"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F23","line":"F","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F23","line":"FX","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F23","line":"f","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F23","line":"fx","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F23","line":" FX ","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F27","line":"F","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F27","line":"FX","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F27","line":"f","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F27","line":"fx","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F27","line":" FX ","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F12","line":"F","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F12","line":"FX","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F12","line":"f","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F12","line":"fx","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F12","line":" FX ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F38","line":"F","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F38","line":"FX","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F38","line":"f","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F38","line":"fx","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F38","line":" FX ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F09","line":"F","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F09","line":"FX","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F09","line":"f","limit":5},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F09","line":"fx","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F09","line":" FX ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G08","line":"F","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G08","line":"FX","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G08","line":"f","limit":10},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G08","line":"fx","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G08","line":" FX ","limit":3},"tag":"ex.line"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"uptown","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"downtown","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"manhattan","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"queens","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"queens","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"brooklyn","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"bronx","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"bronx","line":"F"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"N","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"N","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"S","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"S","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"northbound","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"sideways","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"sideways","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Uptown","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Downtown","line":"F"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Coney Island-Stillwell Av","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Coney Island-Stillwell Av","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Norwood-205 St","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Norwood-205 St","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Jamaica-179 St","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","direction":"Jamaica-179 St","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"uptown","line":"F"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"downtown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"downtown","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"manhattan","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"manhattan","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"queens","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"queens","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"brooklyn","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"bronx","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"bronx","line":"F"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"N","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"N","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"S","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"S","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"northbound","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"northbound","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"sideways","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"sideways","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Uptown","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Uptown","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Brooklyn","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Brooklyn","line":"fx"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Coney Island-Stillwell Av","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Coney Island-Stillwell Av","line":"F"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Jamaica-179 St","limit":10},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","direction":"Jamaica-179 St","line":"FX"},"tag":"ex.direction"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F02","to_stop_id":"F01","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"A41","to_stop_id":"D20","line":"FX","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F02","to":"Jamaica-179 St","line":"F"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Carroll St","line":"F","to":"bay pkwy","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F20","to_stop_id":"F03","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F25","to_stop_id":"F18","line":"FX","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F22","to":"Kew Gardens-Union Tpke","line":"fx"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Sutphin Blvd","line":"F","to":"jamaica-179 st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D42","to_stop_id":"D43","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D21","to_stop_id":"F01","line":"FX","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F31","to":"Avenue N","line":"F"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"169 St","line":"F","to":"jamaica-179 st","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D15","to_stop_id":"F04","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D18","to_stop_id":"F36","line":"FX","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F33","to":"7 Av","line":"F"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Avenue U","line":"F","to":"avenue x","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F21","to_stop_id":"F38","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F14","to_stop_id":"D18","line":"FX","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F24","to":"Bay Pkwy","line":"f"},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Avenue U","line":"F","to":"2 av","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F29","to_stop_id":"D42","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D16","to_stop_id":"F05","line":"FX","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"station":"Fort Hamilton Pkwy","line":"F","to":"kings hwy","limit":10},"tag":"ex.to"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F32","line":"6X"},"tag":"ex.line.other"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F29","line":"6X"},"tag":"ex.line.other"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"631","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"631","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"631","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"725","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":10},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D17","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D17","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D17","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"A32","limit":10},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"A32","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"A32","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"A32","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"719","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"719","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"719","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G14","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G14","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G14","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"F15","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"621","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"718","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"718","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"718","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D43","line":"6X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D43","line":"7X"},"tag":"ex.hub"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"D43","line":"FX"},"tag":"ex.hub"}
+{"op":"call","tool":"service_status","args":{"line":"6"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":" 6 "},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":" 6 "},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6","severity":"ALL"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6","severity":"MAJOR"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6","severity":"PLANNED"},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6"},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6","active_only":true},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6","active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6","active_only":false,"category":"PLANNED_WORK"},"tag":"ex.alerts"}
+{"op":"call","tool":"service_status","args":{"line":"7"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":" 7 "},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":" 7 "},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7","severity":"ALL"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7","severity":"MAJOR"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7","severity":"PLANNED"},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7"},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7","active_only":true},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7","active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7","active_only":false,"category":"PLANNED_WORK"},"tag":"ex.alerts"}
+{"op":"call","tool":"service_status","args":{"line":"F"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"F"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":"f"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"f"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":" F "},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":" F "},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"F","severity":"ALL"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"F","severity":"MAJOR"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"F","severity":"PLANNED"},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"line":"F"},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"F","active_only":true},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"F","active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"f","active_only":false,"category":"PLANNED_WORK"},"tag":"ex.alerts"}
+{"op":"call","tool":"service_status","args":{"line":"6X"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6X"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":"6x"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6x"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":" 6X "},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":" 6X "},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6X","severity":"ALL"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6X","severity":"MAJOR"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"6X","severity":"PLANNED"},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6X"},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6X","active_only":true},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6X","active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"6x","active_only":false,"category":"PLANNED_WORK"},"tag":"ex.alerts"}
+{"op":"call","tool":"service_status","args":{"line":"7X"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7X"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":"7x"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7x"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":" 7X "},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":" 7X "},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7X","severity":"ALL"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7X","severity":"MAJOR"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"7X","severity":"PLANNED"},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7X"},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7X","active_only":true},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7X","active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"7x","active_only":false,"category":"PLANNED_WORK"},"tag":"ex.alerts"}
+{"op":"call","tool":"service_status","args":{"line":"FX"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"FX"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":"fx"},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":"fx"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_status","args":{"line":" FX "},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{"line":" FX "},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"FX","severity":"ALL"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"FX","severity":"MAJOR"},"tag":"ex.disruptions"}
+{"op":"call","tool":"service_disruptions","args":{"line":"FX","severity":"PLANNED"},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"line":"FX"},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"FX","active_only":true},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"FX","active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"subway_alerts","args":{"line":"fx","active_only":false,"category":"PLANNED_WORK"},"tag":"ex.alerts"}
+{"op":"call","tool":"service_status","args":{},"tag":"ex.status"}
+{"op":"call","tool":"service_disruptions","args":{},"tag":"ex.disruptions"}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false},"tag":"ex.alerts"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"614"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"Longwood Av","line":"6X"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"Longwood Av"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"longwood av"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.816104,"lon":-73.896435,"service_filter":["6x"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"621"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"125 St","line":"6X"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"125 St"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"125 st"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.804138,"lon":-73.937594,"service_filter":["6x"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"625"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"96 St","line":"6x"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"96 St"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"96 st"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.785672,"lon":-73.95107,"service_filter":["6"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"618"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"Brook Av","line":"6X"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"Brook Av"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"brook av"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.807566,"lon":-73.91924,"service_filter":["6"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"709"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"82 St-Jackson Hts","line":"7x"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"82 St-Jackson Hts"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"82 st"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.747659,"lon":-73.883697,"service_filter":["7x"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"714"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"46 St-Bliss St","line":"7"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"46 St-Bliss St"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"46 st"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.743132,"lon":-73.918435,"service_filter":["7x"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"719"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"Court Sq","line":"7x"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"Court Sq"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"court sq"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.747023,"lon":-73.945264,"service_filter":["7"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"702"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"Mets-Willets Point","line":"7X"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"Mets-Willets Point"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"mets"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.754622,"lon":-73.845625,"service_filter":["7X"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"F23"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"4 Av-9 St","line":"fx"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"4 Av-9 St"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"4 av"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.670272,"lon":-73.989779,"service_filter":["FX"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"F25"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"15 St-Prospect Park","line":"fx"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"15 St-Prospect Park"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"15 st"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.660365,"lon":-73.979493,"service_filter":["F"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"D15"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"47-50 Sts-Rockefeller Ctr","line":"F"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"47-50 Sts-Rockefeller Ctr"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"47"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.758663,"lon":-73.981329,"service_filter":["FX"],"limit":3},"tag":"ex.nearest"}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"F18"},"tag":"ex.transfers"}
+{"op":"call","tool":"station_transfers","args":{"station":"York St","line":"fx"},"tag":"ex.transfers"}
+{"op":"call","tool":"find_station","args":{"query":"York St"},"tag":"ex.find"}
+{"op":"call","tool":"find_station","args":{"query":"york st"},"tag":"ex.find"}
+{"op":"call","tool":"nearest_station","args":{"lat":40.701397,"lon":-73.986751,"service_filter":["FX"],"limit":3},"tag":"ex.nearest"}
+{"op":"logs"}

@@ -1,0 +1,59 @@
+{
+  "name": "prompt-extra-argument",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "prompts/get",
+      "params": {
+        "name": "check_train_arrivals",
+        "arguments": {
+          "station": "Canal St",
+          "other": "x"
+        }
+      }
+    },
+    "bodyBytes": 135
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=31, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 146,
+    "body": {
+      "result": {
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "What are the next trains arriving at Canal St?"
+            }
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"prompts/get\",\"mcpId\":2,\"toolName\":\"check_train_arrivals\",\"toolArgs\":{\"station\":\"Canal St\",\"other\":\"x\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "name": "call-service-disruptions",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "service_disruptions",
+        "arguments": {
+          "line": "L"
+        }
+      }
+    },
+    "bodyBytes": 111
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=67, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 1232,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"timestamp\":1798313839785,\"timezone\":\"America/New_York\",\"filteredLine\":\"L\",\"filteredLocation\":null,\"filteredSeverity\":null,\"systemStatus\":\"normal\",\"counts\":{\"total\":0,\"critical\":0,\"major\":0,\"minor\":0,\"planned\":0},\"disruptions\":[],\"descriptionsShortened\":false,\"serviceNote\":\"🗓️ Weekend service - some lines may have modified routes or reduced frequency\",\"trainsRunning\":33},\"message\":\"Service disruption analysis for L\",\"metadata\":{\"timestamp\":1798313839785,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "timestamp": 1798313839785,
+            "timezone": "America/New_York",
+            "filteredLine": "L",
+            "filteredLocation": null,
+            "filteredSeverity": null,
+            "systemStatus": "normal",
+            "counts": {
+              "total": 0,
+              "critical": 0,
+              "major": 0,
+              "minor": 0,
+              "planned": 0
+            },
+            "disruptions": [],
+            "descriptionsShortened": false,
+            "serviceNote": "🗓️ Weekend service - some lines may have modified routes or reduced frequency",
+            "trainsRunning": 33
+          },
+          "message": "Service disruption analysis for L",
+          "metadata": {
+            "timestamp": 1798313839785,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"service_disruptions\",\"toolArgs\":{\"line\":\"L\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] service_disruptions called: { line: \"L\" }",
+      "[Tool] service_disruptions completed: normal, 0 disruption(s)"
+    ]
+  }
+}

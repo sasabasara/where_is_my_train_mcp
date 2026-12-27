@@ -1,0 +1,63 @@
+{
+  "a retry answered after a regular refresh is dropped, even with a newer snapshot": {
+    "seen": [
+      "22",
+      "22"
+    ],
+    "events": [
+      "feed_drop_detected",
+      "feed_recovered"
+    ],
+    "errors": []
+  },
+  "a retry answered after a regular refresh is dropped, even if that refresh failed": {
+    "seen": [
+      "20",
+      "[\"1234567s\"]",
+      "20"
+    ],
+    "events": [
+      "feed_drop_detected"
+    ],
+    "errors": [
+      "Failed to fetch feed 1234567s: HTTP 503: Service Unavailable"
+    ]
+  },
+  "a retry answered after its protection ended is dropped": {
+    "seen": [
+      "20",
+      "5",
+      "5"
+    ],
+    "events": [
+      "feed_drop_detected",
+      "feed_protection_expired"
+    ],
+    "errors": []
+  },
+  "a regular refresh answered after a retry started is dropped": {
+    "seen": [
+      "requests=4",
+      "20",
+      "5"
+    ],
+    "events": [
+      "feed_drop_detected",
+      "feed_retry_short",
+      "feed_protection_expired"
+    ],
+    "errors": []
+  },
+  "a regular refresh that fails after a retry started is not counted as a failure": {
+    "seen": [
+      "requests=4",
+      "20",
+      "[]"
+    ],
+    "events": [
+      "feed_drop_detected",
+      "feed_retry_short"
+    ],
+    "errors": []
+  }
+}

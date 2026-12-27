@@ -1,0 +1,14 @@
+{
+  "info": [
+    "{\"event\":\"feed_drop_detected\",\"feed\":\"1234567s\",\"before\":{\"3\":20,\"6\":30,\"GS\":4,\"6X\":2,\"undefined\":1},\"after\":{\"3\":5,\"6\":30,\"GS\":4,\"6X\":2,\"undefined\":1},\"protected\":true,\"sourceAgeMs\":30000}",
+    "{\"event\":\"feed_retry_short\",\"feed\":\"1234567s\",\"sourceAgeMs\":5000}",
+    "{\"event\":\"feed_recovered\",\"feed\":\"1234567s\",\"heldForMs\":10000,\"sourceAgeMs\":0}",
+    "{\"event\":\"feed_drop_detected\",\"feed\":\"1234567s\",\"before\":{\"3\":19,\"6\":30,\"GS\":4,\"6X\":2,\"undefined\":1},\"after\":{\"3\":2,\"6\":30,\"GS\":4,\"6X\":2},\"protected\":true,\"sourceAgeMs\":30000}",
+    "{\"event\":\"feed_retry_failed\",\"feed\":\"1234567s\"}",
+    "{\"event\":\"feed_protection_expired\",\"feed\":\"1234567s\",\"heldForMs\":30000,\"sourceAgeMs\":30000}",
+    "{\"event\":\"feed_drop_detected\",\"feed\":\"1234567s\",\"before\":{\"3\":2,\"6\":30,\"GS\":4,\"6X\":2},\"after\":{\"3\":2,\"6\":10,\"GS\":4,\"6X\":2},\"protected\":false,\"sourceAgeMs\":91000}"
+  ],
+  "error": [
+    "Failed to fetch feed l: HTTP 503: Service Unavailable"
+  ]
+}

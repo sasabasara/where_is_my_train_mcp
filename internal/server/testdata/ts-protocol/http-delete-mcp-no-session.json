@@ -1,0 +1,33 @@
+{
+  "name": "http-delete-mcp-no-session",
+  "request": {
+    "method": "DELETE",
+    "path": "/mcp",
+    "headers": {}
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=95, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 79,
+    "body": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32000,
+        "message": "Invalid session"
+      },
+      "id": null
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"DELETE\",\"path\":\"/mcp\",\"mcpMethod\":null,\"mcpId\":null,\"toolName\":null,\"toolArgs\":null,\"sessionId\":null,\"clientType\":\"unknown\",\"statusCode\":400,\"success\":false,\"errorCode\":-32000,\"errorMessage\":\"JSON-RPC request failed\",\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

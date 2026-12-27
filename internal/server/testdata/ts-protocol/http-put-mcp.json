@@ -1,0 +1,35 @@
+{
+  "name": "http-put-mcp",
+  "request": {
+    "method": "PUT",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "ping"
+    },
+    "bodyBytes": 40
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=93, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 142,
+    "bodyText": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot PUT /mcp</pre>\n</body>\n</html>\n"
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"PUT\",\"path\":\"/mcp\",\"mcpMethod\":\"ping\",\"mcpId\":2,\"toolName\":null,\"toolArgs\":null,\"sessionId\":null,\"clientType\":\"unknown\",\"statusCode\":404,\"success\":false,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

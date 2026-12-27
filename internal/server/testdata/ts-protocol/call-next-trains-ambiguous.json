@@ -1,0 +1,137 @@
+{
+  "name": "call-next-trains-ambiguous",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "next_trains",
+        "arguments": {
+          "station": "23 st"
+        }
+      }
+    },
+    "bodyBytes": 110
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=69, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 2120,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"query\":\"23 st\",\"ambiguous\":true,\"options\":[{\"name\":\"23 St\",\"stopIds\":[\"130\"],\"lines\":[\"1\"],\"borough\":\"Manhattan\",\"accessibility\":\"none\",\"accessibilityNotes\":null},{\"name\":\"23 St\",\"stopIds\":[\"A30\"],\"lines\":[\"C\",\"E\"],\"borough\":\"Manhattan\",\"accessibility\":\"none\",\"accessibilityNotes\":null},{\"name\":\"23 St\",\"stopIds\":[\"D18\"],\"lines\":[\"F\",\"M\"],\"borough\":\"Manhattan\",\"accessibility\":\"none\",\"accessibilityNotes\":null},{\"name\":\"23 St\",\"stopIds\":[\"R19\"],\"lines\":[\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"none\",\"accessibilityNotes\":null},{\"name\":\"23 St-Baruch College\",\"stopIds\":[\"634\"],\"lines\":[\"6\"],\"borough\":\"Manhattan\",\"accessibility\":\"full\",\"accessibilityNotes\":null}],\"arrivals\":[],\"count\":0},\"message\":\"\\\"23 st\\\" matches 5 different stations. Ask the rider which one, then call again with its stop_id (or pass line).\",\"metadata\":{\"timestamp\":1798313839663,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "query": "23 st",
+            "ambiguous": true,
+            "options": [
+              {
+                "name": "23 St",
+                "stopIds": [
+                  "130"
+                ],
+                "lines": [
+                  "1"
+                ],
+                "borough": "Manhattan",
+                "accessibility": "none",
+                "accessibilityNotes": null
+              },
+              {
+                "name": "23 St",
+                "stopIds": [
+                  "A30"
+                ],
+                "lines": [
+                  "C",
+                  "E"
+                ],
+                "borough": "Manhattan",
+                "accessibility": "none",
+                "accessibilityNotes": null
+              },
+              {
+                "name": "23 St",
+                "stopIds": [
+                  "D18"
+                ],
+                "lines": [
+                  "F",
+                  "M"
+                ],
+                "borough": "Manhattan",
+                "accessibility": "none",
+                "accessibilityNotes": null
+              },
+              {
+                "name": "23 St",
+                "stopIds": [
+                  "R19"
+                ],
+                "lines": [
+                  "R",
+                  "W"
+                ],
+                "borough": "Manhattan",
+                "accessibility": "none",
+                "accessibilityNotes": null
+              },
+              {
+                "name": "23 St-Baruch College",
+                "stopIds": [
+                  "634"
+                ],
+                "lines": [
+                  "6"
+                ],
+                "borough": "Manhattan",
+                "accessibility": "full",
+                "accessibilityNotes": null
+              }
+            ],
+            "arrivals": [],
+            "count": 0
+          },
+          "message": "\"23 st\" matches 5 different stations. Ask the rider which one, then call again with its stop_id (or pass line).",
+          "metadata": {
+            "timestamp": 1798313839663,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"next_trains\",\"toolArgs\":{\"station\":\"23 st\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] next_trains called: { station: \"23 st\" }",
+      "[Tool] next_trains completed: ambiguous: 5 station(s)"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{"op":"note","text":"Drop protection as seen in production: the numbered-lines feed arrives without the 3 and 4, and is whole again on the retry 5 s later. Expect feed_drop_detected (protected), 3/4 trains still listed, then feed_recovered."}
+{"op":"corpus","name":"A"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"3"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"4","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"250","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"301"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"401"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"4","direction":"uptown"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","line":"3","to_stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"station":"borough hall","line":"4","to":"union sq"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"1"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"119"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G22"}}
+{"op":"call","tool":"service_status","args":{"line":"3"}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"service_status","args":{"line":"1"}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"3"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"logs"}
+{"op":"note","text":"31 s later the feed comes back without routes 3 and 4 (corpus B-partial)."}
+{"op":"corpus","name":"B-partial"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"3"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"4","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"250","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"301"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"401"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"4","direction":"uptown"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","line":"3","to_stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"station":"borough hall","line":"4","to":"union sq"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"1"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"119"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G22"}}
+{"op":"call","tool":"service_status","args":{"line":"3"}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"service_status","args":{"line":"1"}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"3"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"logs"}
+{"op":"note","text":"The background retry fires 5 s after detection and gets a newer, complete feed (corpus C)."}
+{"op":"corpus","name":"C"}
+{"op":"advance","ms":5100}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"3"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"4","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"250","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"301"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"401"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"4","direction":"uptown"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","line":"3","to_stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"station":"borough hall","line":"4","to":"union sq"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"1"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"119"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G22"}}
+{"op":"call","tool":"service_status","args":{"line":"3"}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"service_status","args":{"line":"1"}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"3"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"logs"}
+{"op":"note","text":"The next ordinary refresh, 31 s later."}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"3"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"234","line":"4","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"250","limit":10}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"301"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"401"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","line":"4","direction":"uptown"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","line":"3","to_stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"station":"borough hall","line":"4","to":"union sq"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"1"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"119"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G22"}}
+{"op":"call","tool":"service_status","args":{"line":"3"}}
+{"op":"call","tool":"service_status","args":{"line":"4"}}
+{"op":"call","tool":"service_status","args":{"line":"1"}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"3"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"4"}}
+{"op":"logs"}

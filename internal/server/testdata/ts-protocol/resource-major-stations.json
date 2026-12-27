@@ -1,0 +1,53 @@
+{
+  "name": "resource-major-stations",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "resources/read",
+      "params": {
+        "uri": "subway://major-stations"
+      }
+    },
+    "bodyBytes": 93
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=27, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 3050,
+    "body": {
+      "result": {
+        "contents": [
+          {
+            "uri": "subway://major-stations",
+            "mimeType": "application/json",
+            "text": "{\"description\":\"Major NYC Subway Transfer Stations\",\"stations\":[{\"name\":\"Times Sq-42 St\",\"stopIds\":[\"R16\",\"A27\",\"127\",\"725\",\"902\"],\"lines\":[\"1\",\"2\",\"3\",\"7\",\"A\",\"C\",\"E\",\"N\",\"Q\",\"R\",\"S\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"Times Sq-42 St\",\"42 St-Port Authority Bus Terminal\"]},{\"name\":\"Grand Central-42 St\",\"stopIds\":[\"631\",\"723\",\"901\"],\"lines\":[\"4\",\"5\",\"6\",\"7\",\"S\"],\"borough\":\"Manhattan\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"Grand Central-42 St\"]},{\"name\":\"34 St-Herald Sq\",\"stopIds\":[\"R17\",\"D17\"],\"lines\":[\"B\",\"D\",\"F\",\"M\",\"N\",\"Q\",\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"34 St-Herald Sq\"]},{\"name\":\"14 St-Union Sq\",\"stopIds\":[\"R20\",\"L03\",\"635\"],\"lines\":[\"4\",\"5\",\"6\",\"L\",\"N\",\"Q\",\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"partial\",\"accessibilityNotes\":\"Accessible: N Q R W, L. Not accessible: 4 5 6\",\"stations\":[\"14 St-Union Sq\"]},{\"name\":\"59 St-Columbus Circle\",\"stopIds\":[\"A24\",\"125\"],\"lines\":[\"1\",\"A\",\"B\",\"C\",\"D\"],\"borough\":\"Manhattan\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"59 St-Columbus Circle\"]},{\"name\":\"Lexington Av/59 St\",\"stopIds\":[\"R11\",\"629\"],\"lines\":[\"4\",\"5\",\"6\",\"N\",\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"none\",\"accessibilityNotes\":null,\"stations\":[\"Lexington Av/59 St\",\"59 St\"]},{\"name\":\"Atlantic Av-Barclays Ctr\",\"stopIds\":[\"R31\",\"D24\",\"235\"],\"lines\":[\"2\",\"3\",\"4\",\"5\",\"B\",\"D\",\"N\",\"Q\",\"R\"],\"borough\":\"Brooklyn\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"Atlantic Av-Barclays Ctr\"]},{\"name\":\"Fulton St\",\"stopIds\":[\"M22\",\"A38\",\"229\",\"418\"],\"lines\":[\"2\",\"3\",\"4\",\"5\",\"A\",\"C\",\"J\",\"Z\"],\"borough\":\"Manhattan\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"Fulton St\"]},{\"name\":\"Jay St-MetroTech\",\"stopIds\":[\"R29\",\"A41\"],\"lines\":[\"A\",\"C\",\"F\",\"R\"],\"borough\":\"Brooklyn\",\"accessibility\":\"full\",\"accessibilityNotes\":null,\"stations\":[\"Jay St-MetroTech\"]},{\"name\":\"World Trade Center\",\"stopIds\":[\"R25\",\"A36\",\"E01\",\"228\"],\"lines\":[\"2\",\"3\",\"A\",\"C\",\"E\",\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"partial\",\"accessibilityNotes\":\"Accessible: R W, E. Not accessible: A C, 2 3\",\"stations\":[\"Cortlandt St\",\"Chambers St\",\"World Trade Center\",\"Park Place\"]},{\"name\":\"Broadway Junction\",\"stopIds\":[\"J27\",\"L22\",\"A51\"],\"lines\":[\"A\",\"C\",\"J\",\"L\",\"Z\"],\"borough\":\"Brooklyn\",\"accessibility\":\"none\",\"accessibilityNotes\":null,\"stations\":[\"Broadway Junction\"]}]}"
+          }
+        ]
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"resources/read\",\"mcpId\":2,\"toolName\":null,\"toolArgs\":null,\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

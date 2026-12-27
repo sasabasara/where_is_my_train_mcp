@@ -1,0 +1,93 @@
+{"op":"note","text":"The MTA station list answers 200 with \"[]\" when the server first needs it: tools fall back to plain GTFS (no complexes, direction labels, lines or accessibility). It is tried again an hour later."}
+{"op":"corpus","name":"A-stationsempty"}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"find_station","args":{"query":"23 st"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"station_transfers","args":{"station":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"station":"57 st","line":"N"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":3}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"accessible_only":true}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"service_filter":["L"]}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"union sq","direction":"uptown","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"57 st","line":"N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to":"times sq","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"B"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq"}}
+{"op":"logs"}
+{"op":"note","text":"31 s later the list would load, but the next attempt is only due after an hour."}
+{"op":"corpus","name":"A"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"find_station","args":{"query":"23 st"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"station_transfers","args":{"station":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"station":"57 st","line":"N"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":3}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"accessible_only":true}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"service_filter":["L"]}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"union sq","direction":"uptown","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"57 st","line":"N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to":"times sq","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"B"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq"}}
+{"op":"logs"}
+{"op":"note","text":"59 min 59 s after the failure: still the fallback."}
+{"op":"advance","ms":3568000}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"find_station","args":{"query":"23 st"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"station_transfers","args":{"station":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"station":"57 st","line":"N"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":3}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"accessible_only":true}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"service_filter":["L"]}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"union sq","direction":"uptown","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"57 st","line":"N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to":"times sq","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"B"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq"}}
+{"op":"logs"}
+{"op":"note","text":"One hour after the failure: the list loads."}
+{"op":"advance","ms":1000}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"find_station","args":{"query":"23 st"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"station_transfers","args":{"station":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"station":"57 st","line":"N"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":3}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"accessible_only":true}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"service_filter":["L"]}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"union sq","direction":"uptown","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"57 st","line":"N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to":"times sq","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"B"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq"}}
+{"op":"logs"}

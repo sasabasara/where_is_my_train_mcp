@@ -1,0 +1,17 @@
+{"op":"note","text":"Order matters before static GTFS is loaded: service_disruptions does not load it, so the very first answer names affected stations by stop ID. (The real server preloads at startup; this is the handler on its own.)"}
+{"op":"corpus","name":"A"}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"note","text":"service_status for a line without trains loads GTFS (for servicePattern); from here on names are used."}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"note","text":"The first tool that needs the station list loads it."}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"logs"}

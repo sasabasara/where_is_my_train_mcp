@@ -1,0 +1,50 @@
+{"op":"note","text":"The static GTFS download is not a zip file when the server first needs it: the handlers that need stops fail (their promise rejects; the MCP layer answers \"temporarily unavailable\"), the others answer without station names. Every call tries the download again."}
+{"op":"corpus","name":"A-gtfsgarbage"}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"find_station","args":{"query":"23 st"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"station_transfers","args":{"station":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"station":"57 st","line":"N"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":3}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"accessible_only":true}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"service_filter":["L"]}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"union sq","direction":"uptown","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"57 st","line":"N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to":"times sq","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"B"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"logs"}
+{"op":"note","text":"The download works again (no clock change needed)."}
+{"op":"corpus","name":"A"}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"find_station","args":{"query":"23 st"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"station_transfers","args":{"station":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"station":"57 st","line":"N"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":3}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"accessible_only":true}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"service_filter":["L"]}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"union sq","direction":"uptown","limit":3}}
+{"op":"call","tool":"next_trains","args":{"station":"57 st","line":"N","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"726","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to":"times sq","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","line":"B"}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"B"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"times sq"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"logs"}

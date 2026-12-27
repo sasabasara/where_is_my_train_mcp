@@ -1,0 +1,63 @@
+{"op":"note","text":"Other real alerts: corpus A with the alerts feed replaced by the four-alert MTA sample the TypeScript tests use (2026-09-23). It has what the recorded day lacks: a \"Part Suspended\" alert (CRITICAL, SUSPENSIONS) split by the MTA into one entity per priority, and alerts whose periods are all over (activePeriod null)."}
+{"op":"corpus","name":"A-alerts-fixture"}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"severity":"CRITICAL"}}
+{"op":"call","tool":"subway_alerts","args":{"category":"SUSPENSIONS"}}
+{"op":"call","tool":"subway_alerts","args":{"category":"SUSPENSIONS","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"severity":"MAJOR","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"severity":"PLANNED","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"STATION_NOTICES"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"2"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"5","severity":"CRITICAL"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"S","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"SIR"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"L","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"CRITICAL"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"MAJOR"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"2"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"5"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"SIR"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"L"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"st george"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"bronx"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"2"}}
+{"op":"call","tool":"service_status","args":{"line":"5"}}
+{"op":"call","tool":"service_status","args":{"line":"SIR"}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"logs"}
+{"op":"note","text":"87 days later the station notice has ended too (2027-03-22 20:36 New York time)."}
+{"op":"advance","ms":7516800000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"severity":"CRITICAL"}}
+{"op":"call","tool":"subway_alerts","args":{"category":"SUSPENSIONS"}}
+{"op":"call","tool":"subway_alerts","args":{"category":"SUSPENSIONS","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"severity":"MAJOR","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"severity":"PLANNED","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"STATION_NOTICES"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"2"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"5","severity":"CRITICAL"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"S","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"SIR"}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"L","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"CRITICAL"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"MAJOR"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"2"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"5"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"SIR"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"L"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"st george"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"bronx"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"2"}}
+{"op":"call","tool":"service_status","args":{"line":"5"}}
+{"op":"call","tool":"service_status","args":{"line":"SIR"}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"logs"}

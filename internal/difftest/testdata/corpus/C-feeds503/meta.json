@@ -1,0 +1,165 @@
+{
+  "name": "C-feeds503",
+  "capturedAt": 1798310372853,
+  "capturedAtIso": "2026-12-26T18:39:32.853Z",
+  "derived": {
+    "from": "C",
+    "how": "feeds: HTTP 503"
+  },
+  "responses": {
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw": {
+      "key": "feed:nqrw",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs": {
+      "key": "feed:1234567s",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-g": {
+      "key": "feed:g",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace": {
+      "key": "feed:ace",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-bdfm": {
+      "key": "feed:bdfm",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-jz": {
+      "key": "feed:jz",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l": {
+      "key": "feed:l",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si": {
+      "key": "feed:si",
+      "file": "empty.bin",
+      "encoding": "identity",
+      "contentType": "text/plain",
+      "bytes": 0,
+      "status": 503,
+      "statusText": "Service Unavailable"
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json": {
+      "key": "alerts",
+      "file": "../C/subway-alerts.json.gz",
+      "encoding": "gzip",
+      "status": 200,
+      "statusText": "",
+      "contentType": "application/json",
+      "bytes": 978799,
+      "sha256": "260a0976e7900eef09acb8f47b72394b6aa1f0da2ae4f100fbf35b648a961744",
+      "requestedAt": 1798310372855,
+      "receivedAt": 1798310372998,
+      "rows": 202
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene.json": {
+      "key": "outages",
+      "file": "../C/nyct_ene.json.gz",
+      "encoding": "gzip",
+      "status": 200,
+      "statusText": "",
+      "contentType": "${header.s3FileType}",
+      "bytes": 46299,
+      "sha256": "b93ec88502ca92c7e3cdf63b7655cf57f48f44e9033c0705cc2ec0edd9443d94",
+      "requestedAt": 1798310372855,
+      "receivedAt": 1798310372970,
+      "rows": 112
+    },
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equipments.json": {
+      "key": "equipment",
+      "file": "../C/nyct_ene_equipments.json.gz",
+      "encoding": "gzip",
+      "status": 200,
+      "statusText": "",
+      "contentType": "${header.s3FileType}",
+      "bytes": 643543,
+      "sha256": "51f550146236b0b98682f3de024001701dabfc3cfe67f615fb3761616c90259e",
+      "requestedAt": 1798310372855,
+      "receivedAt": 1798310372994,
+      "rows": 707
+    },
+    "https://data.ny.gov/resource/39hk-dx4f.json?$limit=5000": {
+      "key": "stations",
+      "file": "../C/stations.json.gz",
+      "encoding": "gzip",
+      "status": 200,
+      "statusText": "OK",
+      "contentType": "application/json;charset=utf-8",
+      "bytes": 285417,
+      "sha256": "40f829816b08434dfd23ddd6e2b75a98ad7bd9bc2c00861c9a257726435cb0cb",
+      "requestedAt": 1798310372835,
+      "receivedAt": 1798310373138,
+      "rows": 496
+    },
+    "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip": {
+      "key": "gtfs",
+      "file": "../C/gtfs_subway.min.zip",
+      "encoding": "identity",
+      "status": 200,
+      "statusText": "OK",
+      "contentType": "application/zip",
+      "bytes": 19758,
+      "sha256": "37e4f20dbab85a17490e2015f214bc1441301993fc09f0d8e12328900d7e40aa",
+      "requestedAt": 1798310372852,
+      "receivedAt": 1798310373098,
+      "original": {
+        "bytes": 5606305,
+        "sha256": "acb122715bd90aeacf61f4559722ccf0b7de9c63317200a6dd7480246488f1e6"
+      },
+      "files": {
+        "stops.txt": {
+          "bytes": 63365,
+          "sha256": "f2925fb6815ab005014978bfd1b94c3b06fd29c11122566ce70c173f96d824cd"
+        },
+        "transfers.txt": {
+          "bytes": 8516,
+          "sha256": "88aa9a147785a24eb8d164de1f08c04f2efd10d16ada8a92c9599b5a36a5b42e"
+        },
+        "routes.txt": {
+          "bytes": 10900,
+          "sha256": "8f1917e6fb1feee9ad0158a5414b9de4bff8ca73ddb4818f9520c9acfae644b6"
+        }
+      }
+    }
+  }
+}

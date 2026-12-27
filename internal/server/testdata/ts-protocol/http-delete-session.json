@@ -1,0 +1,26 @@
+{
+  "name": "http-delete-session",
+  "request": {
+    "method": "DELETE",
+    "path": "/mcp",
+    "headers": {
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=66, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 0
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"DELETE\",\"path\":\"/mcp\",\"mcpMethod\":null,\"mcpId\":null,\"toolName\":null,\"toolArgs\":null,\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

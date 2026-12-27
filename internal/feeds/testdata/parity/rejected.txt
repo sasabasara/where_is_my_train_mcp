@@ -1,0 +1,11 @@
+length-past-end	index out of range
+missing-entity-id	missing required 'id'
+missing-extension-required	missing required 'nyctSubwayVersion'
+missing-header	missing required 'header'
+missing-longitude	missing required 'longitude'
+missing-translation-text	missing required 'text'
+missing-trip	missing required 'trip'
+missing-version	missing required 'gtfsRealtimeVersion'
+no-bytes	missing required 'header'
+truncated	index out of range
+unterminated-group	index out of range: 22 + 1 > 22

@@ -1,0 +1,86 @@
+{
+  "name": "odd-argument-keys",
+  "note": "unknown keys are logged with the request, in JavaScript key order, and not passed to the tool",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "bodyText": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"nearest_station\",\"arguments\":{\"radius\":500,\"lon\":-73.990612345,\"b\":1,\"0\":true,\"lat\":40.735912345,\"a\":\"<&> \"}}}",
+    "bodyBytes": 176
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=70, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 1066,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":[{\"name\":\"14 St-Union Sq\",\"stopIds\":[\"R20\",\"L03\",\"635\"],\"lines\":[\"4\",\"5\",\"6\",\"L\",\"N\",\"Q\",\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"partial\",\"accessibilityNotes\":\"Accessible: N Q R W, L. Not accessible: 4 5 6\",\"stopId\":\"R20\",\"distance\":20,\"coordinates\":{\"lat\":40.735736,\"lon\":-73.990568}}],\"message\":\"Found 1 stations within 500m\",\"metadata\":{\"timestamp\":1798313840537,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": [
+            {
+              "name": "14 St-Union Sq",
+              "stopIds": [
+                "R20",
+                "L03",
+                "635"
+              ],
+              "lines": [
+                "4",
+                "5",
+                "6",
+                "L",
+                "N",
+                "Q",
+                "R",
+                "W"
+              ],
+              "borough": "Manhattan",
+              "accessibility": "partial",
+              "accessibilityNotes": "Accessible: N Q R W, L. Not accessible: 4 5 6",
+              "stopId": "R20",
+              "distance": 20,
+              "coordinates": {
+                "lat": 40.735736,
+                "lon": -73.990568
+              }
+            }
+          ],
+          "message": "Found 1 stations within 500m",
+          "metadata": {
+            "timestamp": 1798313840537,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"nearest_station\",\"toolArgs\":{\"0\":true,\"radius\":500,\"b\":1,\"a\":\"<&> \"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] nearest_station called: { radius: 500 }",
+      "[Tool] nearest_station completed: 1 result(s)"
+    ]
+  }
+}

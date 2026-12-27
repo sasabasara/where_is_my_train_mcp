@@ -1,19 +1,26 @@
-FROM node:24-alpine
+FROM golang:1.27-alpine AS build
 
-WORKDIR /app
+WORKDIR /src
 
-# Copy package files
-COPY package*.json ./
-COPY tsconfig.json ./
+# Download modules first, so this layer is cached until go.mod changes
+COPY go.mod go.sum ./
+RUN go mod download
 
-# Install dependencies
-RUN npm ci
-
-# Copy source code
 COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server .
 
-# Build TypeScript
-RUN npm run build
+FROM alpine:3
 
-# Start the MCP server
-CMD ["node", "dist/src/server.js"]
+# TLS roots for the MTA and data.ny.gov requests
+RUN apk add --no-cache ca-certificates \
+    && adduser -D -H app \
+    && mkdir -p /app/cache \
+    && chown -R app:app /app
+
+# The server keeps its disk cache in ./cache
+WORKDIR /app
+COPY --from=build /out/server /usr/local/bin/server
+
+USER app
+
+CMD ["server"]

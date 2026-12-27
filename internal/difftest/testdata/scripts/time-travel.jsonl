@@ -1,0 +1,225 @@
+{"op":"note","text":"Long idle periods with unchanged upstream data (corpus A, Saturday 13:38 New York time): alert periods start and end, the weekend/late-night service note changes, feeds are too old, and the long caches come due (GTFS re-read daily and re-downloaded after 7 days, station list after 30 days)."}
+{"op":"corpus","name":"A"}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+6 h: Saturday evening."}
+{"op":"advance","ms":21600000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+12 h: Sunday 01:38, late night on a weekend."}
+{"op":"advance","ms":21600000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+36 h: Monday 01:38, late night on a weekday. GTFS is re-read from the disk cache (gtfs_refreshed)."}
+{"op":"advance","ms":86400000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+44 h: Monday 09:38, morning rush: no service note."}
+{"op":"advance","ms":28800000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+3 days 20 h."}
+{"op":"advance","ms":172800000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+8 days: the GTFS disk cache is over 7 days old; the download fails (404): gtfs_load_failed, old data keeps being served."}
+{"op":"corpus","name":"A-gtfs404"}
+{"op":"advance","ms":360000000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"4 minutes later: the next attempt is only due 5 minutes after a failure."}
+{"op":"corpus","name":"A"}
+{"op":"advance","ms":240000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"2 minutes later: downloaded again (gtfs_refreshed)."}
+{"op":"advance","ms":120000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+31 days: the station list is due and answers 503; the stale disk copy is used."}
+{"op":"corpus","name":"A-stations503"}
+{"op":"advance","ms":1987200000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}
+{"op":"note","text":"An hour and a minute later it is fetched again."}
+{"op":"corpus","name":"A"}
+{"op":"advance","ms":3660000}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"subway_alerts","args":{"category":"PLANNED_WORK","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"service_disruptions","args":{"location":"times sq"}}
+{"op":"call","tool":"service_disruptions","args":{"severity":"PLANNED"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"outage_type":"upcoming"}}
+{"op":"call","tool":"find_station","args":{"query":"times sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127","limit":2}}
+{"op":"logs"}

@@ -1,0 +1,120 @@
+{
+  "name": "call-subway-alerts",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "subway_alerts",
+        "arguments": {
+          "severity": "MAJOR"
+        }
+      }
+    },
+    "bodyBytes": 113
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=68, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 3808,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"total\":3,\"returned\":3,\"alerts\":[{\"header\":\"[2] trains have resumed stopping at Winthrop St in both directions after NYPD conducted an investigation at that station.\\n[2] running with delays in both directions.\",\"description\":null,\"alertType\":\"Stops Skipped\",\"severity\":\"MAJOR\",\"category\":\"REROUTES\",\"affectedLines\":[\"2\"],\"isActive\":true,\"activePeriod\":{\"start\":\"2026-12-26T14:11:34-05:00\",\"end\":null},\"updatedAt\":\"2026-12-26T14:33:56-05:00\"},{\"header\":\"[C] trains are running with delays in both directions.\\nEuclid Av-bound [C] express in Brooklyn.\\nSome uptown [C] express in Brooklyn.\",\"description\":\"What’s Happening?\\nWe’re performing urgent track maintenance near Euclid Av\\nListen for train crew announcements to hear how your train will run.\\n\\nBoarding Change:\\nAt Nostrand Av, board Euclid Av-bound [C] trains on the upper-level express platform.\\n\\nTravel Alternatives:\\nFor service between Brooklyn and Manhattan, consider using [F][J][L] trains.\\nIn Manhattan, consider using [D][E][F] trains.\",\"alertType\":\"Stops Skipped\",\"severity\":\"MAJOR\",\"category\":\"REROUTES\",\"affectedLines\":[\"C\"],\"isActive\":true,\"activePeriod\":{\"start\":\"2026-12-26T06:44:09-05:00\",\"end\":null},\"updatedAt\":\"2026-12-26T12:56:36-05:00\"},{\"header\":\"Uptown [R] trains are running with delays after we removed debris from the track near 25 St.\",\"description\":\"Uptown [R] trains have resumed making scheduled stops.\",\"alertType\":\"Delays\",\"severity\":\"MAJOR\",\"category\":\"DELAYS\",\"affectedLines\":[\"R\"],\"isActive\":true,\"activePeriod\":{\"start\":\"2026-12-26T12:59:20-05:00\",\"end\":\"2026-12-26T14:45:00-05:00\"},\"updatedAt\":\"2026-12-26T14:29:09-05:00\"}]},\"message\":\"Found 3 alerts for system\",\"metadata\":{\"timestamp\":1798313839774,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "total": 3,
+            "returned": 3,
+            "alerts": [
+              {
+                "header": "[2] trains have resumed stopping at Winthrop St in both directions after NYPD conducted an investigation at that station.\n[2] running with delays in both directions.",
+                "description": null,
+                "alertType": "Stops Skipped",
+                "severity": "MAJOR",
+                "category": "REROUTES",
+                "affectedLines": [
+                  "2"
+                ],
+                "isActive": true,
+                "activePeriod": {
+                  "start": "2026-12-26T14:11:34-05:00",
+                  "end": null
+                },
+                "updatedAt": "2026-12-26T14:33:56-05:00"
+              },
+              {
+                "header": "[C] trains are running with delays in both directions.\nEuclid Av-bound [C] express in Brooklyn.\nSome uptown [C] express in Brooklyn.",
+                "description": "What’s Happening?\nWe’re performing urgent track maintenance near Euclid Av\nListen for train crew announcements to hear how your train will run.\n\nBoarding Change:\nAt Nostrand Av, board Euclid Av-bound [C] trains on the upper-level express platform.\n\nTravel Alternatives:\nFor service between Brooklyn and Manhattan, consider using [F][J][L] trains.\nIn Manhattan, consider using [D][E][F] trains.",
+                "alertType": "Stops Skipped",
+                "severity": "MAJOR",
+                "category": "REROUTES",
+                "affectedLines": [
+                  "C"
+                ],
+                "isActive": true,
+                "activePeriod": {
+                  "start": "2026-12-26T06:44:09-05:00",
+                  "end": null
+                },
+                "updatedAt": "2026-12-26T12:56:36-05:00"
+              },
+              {
+                "header": "Uptown [R] trains are running with delays after we removed debris from the track near 25 St.",
+                "description": "Uptown [R] trains have resumed making scheduled stops.",
+                "alertType": "Delays",
+                "severity": "MAJOR",
+                "category": "DELAYS",
+                "affectedLines": [
+                  "R"
+                ],
+                "isActive": true,
+                "activePeriod": {
+                  "start": "2026-12-26T12:59:20-05:00",
+                  "end": "2026-12-26T14:45:00-05:00"
+                },
+                "updatedAt": "2026-12-26T14:29:09-05:00"
+              }
+            ]
+          },
+          "message": "Found 3 alerts for system",
+          "metadata": {
+            "timestamp": 1798313839774,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"subway_alerts\",\"toolArgs\":{\"severity\":\"MAJOR\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] subway_alerts called: { severity: \"MAJOR\" }",
+      "[Tool] subway_alerts completed: 3 alert(s)"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "name": "call-find-station",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "mcp-protocol-version": "2025-06-18"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "find_station",
+        "arguments": {
+          "query": "union square"
+        }
+      }
+    },
+    "bodyBytes": 116
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "00000000-0000-4000-8000-000000000000",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=74, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 1202,
+    "body": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"success\",\"data\":{\"searchQuery\":\"union square\",\"stationsFound\":1,\"stations\":[{\"name\":\"14 St-Union Sq\",\"stopIds\":[\"R20\",\"L03\",\"635\"],\"lines\":[\"4\",\"5\",\"6\",\"L\",\"N\",\"Q\",\"R\",\"W\"],\"borough\":\"Manhattan\",\"accessibility\":\"partial\",\"accessibilityNotes\":\"Accessible: N Q R W, L. Not accessible: 4 5 6\",\"score\":55,\"matchType\":\"partial_contains\"}],\"timestamp\":1798313839623},\"message\":\"Found 1 stations matching \\\"union square\\\"\",\"metadata\":{\"timestamp\":1798313839623,\"source\":\"MTA data feeds; may not be real time\"}}"
+          }
+        ],
+        "structuredContent": {
+          "status": "success",
+          "data": {
+            "searchQuery": "union square",
+            "stationsFound": 1,
+            "stations": [
+              {
+                "name": "14 St-Union Sq",
+                "stopIds": [
+                  "R20",
+                  "L03",
+                  "635"
+                ],
+                "lines": [
+                  "4",
+                  "5",
+                  "6",
+                  "L",
+                  "N",
+                  "Q",
+                  "R",
+                  "W"
+                ],
+                "borough": "Manhattan",
+                "accessibility": "partial",
+                "accessibilityNotes": "Accessible: N Q R W, L. Not accessible: 4 5 6",
+                "score": 55,
+                "matchType": "partial_contains"
+              }
+            ],
+            "timestamp": 1798313839623
+          },
+          "message": "Found 1 stations matching \"union square\"",
+          "metadata": {
+            "timestamp": 1798313839623,
+            "source": "MTA data feeds; may not be real time"
+          }
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 2
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/mcp\",\"mcpMethod\":\"tools/call\",\"mcpId\":2,\"toolName\":\"find_station\",\"toolArgs\":{\"query\":\"union square\"},\"sessionId\":\"00000000\",\"clientType\":\"unknown\",\"statusCode\":200,\"success\":true,\"errorCode\":null,\"errorMessage\":null,\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": [
+      "[Tool] find_station called: { query: \"union square\" }",
+      "[Tool] find_station completed: 1 station(s)"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "rate-limit-request-1",
+  "note": "first request of a window (the answer is the session error; only the headers matter)",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "ping"
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "ratelimit": "limit=100, remaining=99, reset=60",
+      "ratelimit-policy": "100;w=60"
+    }
+  }
+}

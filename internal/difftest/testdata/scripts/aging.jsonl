@@ -1,0 +1,165 @@
+{"op":"note","text":"No new data from upstream: corpus A is served again and again while the clock runs. A feed whose header timestamp is 5 minutes old is rejected, so the feeds drop out one after another (unavailableFeeds), then all are gone."}
+{"op":"corpus","name":"A"}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"logs"}
+{"op":"note","text":"4 min 40 s later: every feed is still younger than 5 minutes."}
+{"op":"advance","ms":280000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"logs"}
+{"op":"note","text":"+290 s: the G feed (header 10.9 s before capture) is too old."}
+{"op":"advance","ms":10000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"G22"}}
+{"op":"call","tool":"service_status","args":{"line":"G"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"G"}}
+{"op":"logs"}
+{"op":"note","text":"+292.5 s: g, si and bdfm are out."}
+{"op":"advance","ms":2500}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"service_status","args":{"line":"G"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"SIR"}}
+{"op":"logs"}
+{"op":"note","text":"+294.5 s: only the J/Z feed is left."}
+{"op":"advance","ms":2000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"M11"}}
+{"op":"call","tool":"service_status","args":{"line":"J"}}
+{"op":"call","tool":"service_status","args":{"line":"1"}}
+{"op":"call","tool":"service_disruptions","args":{"line":"1"}}
+{"op":"logs"}
+{"op":"note","text":"+299.5 s: all eight feeds are out; arrivals and service_status fail, alerts still answer."}
+{"op":"advance","ms":5000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"call","tool":"service_disruptions","args":{"line":"1"}}
+{"op":"logs"}
+{"op":"note","text":"Fresh data again (corpus C, about 4.5 minutes old on this clock but valid)."}
+{"op":"corpus","name":"C"}
+{"op":"advance","ms":31000}
+{"op":"call","tool":"next_trains","args":{"stop_id":"127"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"635","limit":3}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"L08"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"S31"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"H04","direction":"rockaways"}}
+{"op":"call","tool":"next_trains","args":{"stop_id":"120","to_stop_id":"127","limit":10}}
+{"op":"call","tool":"next_trains","args":{"station":"court sq","to":"23 st"}}
+{"op":"call","tool":"service_status","args":{}}
+{"op":"call","tool":"service_status","args":{"line":"L"}}
+{"op":"call","tool":"service_status","args":{"line":"B"}}
+{"op":"call","tool":"subway_alerts","args":{}}
+{"op":"call","tool":"subway_alerts","args":{"line":"A","active_only":false}}
+{"op":"call","tool":"service_disruptions","args":{}}
+{"op":"call","tool":"service_disruptions","args":{"line":"A"}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{}}
+{"op":"call","tool":"elevator_and_escalator_status","args":{"station":"125 St"}}
+{"op":"call","tool":"find_station","args":{"query":"union sq"}}
+{"op":"call","tool":"station_transfers","args":{"stop_id":"635"}}
+{"op":"call","tool":"nearest_station","args":{"lat":40.7359,"lon":-73.9911,"limit":2}}
+{"op":"logs"}

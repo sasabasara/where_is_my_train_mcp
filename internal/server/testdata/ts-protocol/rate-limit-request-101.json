@@ -1,0 +1,44 @@
+{
+  "name": "rate-limit-request-101",
+  "note": "request 101 inside one minute from one client",
+  "request": {
+    "method": "POST",
+    "path": "/mcp",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "ping"
+    },
+    "bodyBytes": 40
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "60",
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+      "access-control-allow-headers": "Content-Type, mcp-session-id, mcp-protocol-version",
+      "access-control-expose-headers": "mcp-session-id",
+      "ratelimit": "limit=100, remaining=0, reset=60",
+      "ratelimit-policy": "100;w=60"
+    },
+    "bodyBytes": 107,
+    "body": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32000,
+        "message": "Rate limit exceeded. Try again in a minute."
+      },
+      "id": null
+    }
+  },
+  "log": {
+    "event": "{\"requestId\":\"00000000\",\"timestamp\":\"2000-01-01T00:00:00.000Z\",\"method\":\"POST\",\"path\":\"/\",\"mcpMethod\":\"ping\",\"mcpId\":1,\"toolName\":null,\"toolArgs\":null,\"sessionId\":null,\"clientType\":\"unknown\",\"statusCode\":429,\"success\":false,\"errorCode\":-32000,\"errorMessage\":\"JSON-RPC request failed\",\"durationMs\":0,\"activeSessions\":0}",
+    "toolLines": []
+  }
+}

@@ -1,0 +1,642 @@
+{
+  "toolResults": [
+    {
+      "text": "",
+      "line": "[Tool] some_tool completed: empty response"
+    },
+    {
+      "text": "not json",
+      "line": "[Tool] some_tool completed"
+    },
+    {
+      "text": "null",
+      "line": "[Tool] some_tool completed"
+    },
+    {
+      "text": "5",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "\"abc\"",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "[]",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "true",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": " {\"status\":\"success\",\"data\":{}} ",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"error\",\"data\":null,\"message\":\"Please provide a valid station name.\"}",
+      "line": "[Tool] some_tool completed: error: Please provide a valid station name."
+    },
+    {
+      "text": "{\"status\":\"error\",\"data\":[1,2]}",
+      "line": "[Tool] some_tool completed: error: undefined"
+    },
+    {
+      "text": "{\"status\":\"error\",\"message\":404}",
+      "line": "[Tool] some_tool completed: error: 404"
+    },
+    {
+      "text": "{\"status\":\"error\",\"message\":null}",
+      "line": "[Tool] some_tool completed: error: null"
+    },
+    {
+      "text": "{\"status\":\"error\",\"message\":{\"a\":1}}",
+      "line": "[Tool] some_tool completed: error: [object Object]"
+    },
+    {
+      "text": "{\"status\":\"error\",\"message\":[\"a\",null,[\"b\",1.5]]}",
+      "line": "[Tool] some_tool completed: error: a,,b,1.5"
+    },
+    {
+      "text": "{\"status\":\"error\",\"message\":\"Señal “rota”   <&> 🚇\"}",
+      "line": "[Tool] some_tool completed: error: Señal “rota”   <&> 🚇"
+    },
+    {
+      "text": "{\"status\":\"Error\",\"data\":{}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":[],\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 0 result(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":[{},{},{}],\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3 result(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":null,\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":\"text\",\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":7,\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":true,\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":true,\"options\":[1,2,3,4]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ambiguous: 4 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":true},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":true,\"options\":null},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":\"yes\",\"options\":\"abc\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ambiguous: 3 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":1,\"options\":5},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ambiguous: undefined station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":false,\"stations\":[1]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 1 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"ambiguous\":true,\"options\":[],\"stations\":[1,2]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ambiguous: 0 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":[]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 0 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":[1,2]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 2 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":\"abc\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":7},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":{}},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":\"\",\"arrivals\":[1]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 1 arrival(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":[1],\"arrivals\":[1,2]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 1 station(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"arrivals\":[]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 0 arrival(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"arrivals\":[1,2,3]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3 arrival(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"arrivals\":true},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined arrival(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"alerts\":[],\"total\":14},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 14 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"alerts\":[1]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"alerts\":[1],\"total\":\"3\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"alerts\":[1],\"total\":1.5},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 1.5 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"alerts\":[1],\"total\":1e+21},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 1e+21 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"alerts\":[1],\"total\":null},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: null alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"disruptions\":[],\"systemStatus\":\"normal\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: normal, 0 disruption(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"disruptions\":[1,2],\"systemStatus\":\"disrupted\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: disrupted, 2 disruption(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"disruptions\":[1]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined, 1 disruption(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"disruptions\":\"x\",\"systemStatus\":3},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3, 1 disruption(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"outages\":[],\"total\":0},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 0 outage(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"outages\":[1,2],\"total\":6},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 6 outage(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"outages\":[1]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined outage(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"connections\":[],\"lines\":[\"4\",\"5\",\"6\"]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3 line(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"connections\":[1]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"connections\":[1],\"lines\":null},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"connections\":[1],\"lines\":\"ab\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 2 line(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"connections\":[1],\"lines\":3},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: undefined line(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"activeTrips\":552,\"activeAlerts\":17},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 552 trip(s), 17 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"activeTrips\":0,\"activeAlerts\":0},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 0 trip(s), 0 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"activeTrips\":null},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: null trip(s), undefined alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"activeTrips\":3},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 3 trip(s), undefined alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"activeTrips\":\"9\",\"activeAlerts\":[1,2]},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: 9 trip(s), 1,2 alert(s)"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"line\":\"L\"},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"total\":4,\"returned\":4},\"message\":\"m\",\"metadata\":{\"timestamp\":1}}",
+      "line": "[Tool] some_tool completed: ok"
+    },
+    {
+      "text": "{\"status\":\"success\",\"data\":{\"stations\":[1],\"stations\":[1,2,3]}}",
+      "line": "[Tool] some_tool completed: 3 station(s)"
+    },
+    {
+      "text": "{\"data\":{\"arrivals\":[1]},\"status\":\"success\",\"data\":{\"alerts\":[1],\"total\":2}}",
+      "line": "[Tool] some_tool completed: 2 alert(s)"
+    }
+  ],
+  "toolCalls": [
+    {
+      "tool": "find_station",
+      "args": {
+        "query": "union square"
+      },
+      "line": "[Tool] find_station called: { query: \"union square\" }"
+    },
+    {
+      "tool": "find_station",
+      "args": {
+        "query": ""
+      },
+      "line": "[Tool] find_station called: { query: \"\" }"
+    },
+    {
+      "tool": "find_station",
+      "args": {
+        "query": "Señal \"rota\" \\   <&> 🚇 \b\f\n\r\t\u0000\u001f"
+      },
+      "line": "[Tool] find_station called: { query: \"Señal \\\"rota\\\" \\\\   <&> 🚇 \\b\\f\\n\\r\\t\\u0000\\u001f\" }"
+    },
+    {
+      "tool": "nearest_station",
+      "args": {
+        "lat": 40.735912345,
+        "lon": -73.990612345,
+        "limit": 2
+      },
+      "line": "[Tool] nearest_station called: { limit: 2 }"
+    },
+    {
+      "tool": "nearest_station",
+      "args": {
+        "lat": 40.7,
+        "lon": -74
+      },
+      "line": "[Tool] nearest_station called: {  }"
+    },
+    {
+      "tool": "nearest_station",
+      "args": {
+        "lat": 40.7,
+        "lon": -74,
+        "limit": 5,
+        "radius": 800.5,
+        "accessible_only": true,
+        "service_filter": [
+          "A",
+          "7"
+        ]
+      },
+      "line": "[Tool] nearest_station called: { limit: 5, radius: 800.5, accessible_only: true, service_filter: [\"A\",\"7\"] }"
+    },
+    {
+      "tool": "nearest_station",
+      "args": {
+        "lat": 40.7,
+        "lon": -74,
+        "service_filter": []
+      },
+      "line": "[Tool] nearest_station called: { service_filter: [] }"
+    },
+    {
+      "tool": "next_trains",
+      "args": {
+        "station": "times square",
+        "limit": 3,
+        "line": "1"
+      },
+      "line": "[Tool] next_trains called: { station: \"times square\", limit: 3, line: \"1\" }"
+    },
+    {
+      "tool": "next_trains",
+      "args": {
+        "stop_id": "635N",
+        "limit": 1e+21
+      },
+      "line": "[Tool] next_trains called: { stop_id: \"635N\", limit: 1e+21 }"
+    },
+    {
+      "tool": "next_trains",
+      "args": {
+        "limit": 1e-7
+      },
+      "line": "[Tool] next_trains called: { limit: 1e-7 }"
+    },
+    {
+      "tool": "next_trains",
+      "args": {
+        "limit": 0
+      },
+      "line": "[Tool] next_trains called: { limit: 0 }"
+    },
+    {
+      "tool": "next_trains",
+      "args": {
+        "limit": 0.30000000000000004
+      },
+      "line": "[Tool] next_trains called: { limit: 0.30000000000000004 }"
+    },
+    {
+      "tool": "next_trains",
+      "args": {
+        "limit": 123456789012345680000
+      },
+      "line": "[Tool] next_trains called: { limit: 123456789012345680000 }"
+    },
+    {
+      "tool": "service_status",
+      "args": {},
+      "line": "[Tool] service_status called: {  }"
+    },
+    {
+      "tool": "subway_alerts",
+      "args": {
+        "active_only": false,
+        "category": "DELAYS"
+      },
+      "line": "[Tool] subway_alerts called: { active_only: false, category: \"DELAYS\" }"
+    },
+    {
+      "tool": "find_station",
+      "args": {
+        "lat": 1,
+        "lon": 2,
+        "query": "x"
+      },
+      "line": "[Tool] find_station called: { lat: 1, lon: 2, query: \"x\" }"
+    }
+  ],
+  "clientTypes": [
+    {
+      "userAgent": null,
+      "clientType": "unknown"
+    },
+    {
+      "userAgent": "",
+      "clientType": "unknown"
+    },
+    {
+      "userAgent": "curl/8.7.1",
+      "clientType": "curl"
+    },
+    {
+      "userAgent": "Claude-User",
+      "clientType": "claude-desktop"
+    },
+    {
+      "userAgent": "claude-code/2.1.0 (cli)",
+      "clientType": "claude-desktop"
+    },
+    {
+      "userAgent": "node",
+      "clientType": "mcp-client"
+    },
+    {
+      "userAgent": "undici",
+      "clientType": "mcp-client"
+    },
+    {
+      "userAgent": "node-fetch/1.0",
+      "clientType": "mcp-client"
+    },
+    {
+      "userAgent": "Mozilla/5.0 (Macintosh) Chrome/131",
+      "clientType": "browser"
+    },
+    {
+      "userAgent": "python-httpx/0.27.0",
+      "clientType": "unknown"
+    },
+    {
+      "userAgent": "Go-http-client/1.1",
+      "clientType": "unknown"
+    },
+    {
+      "userAgent": "Mozilla/5.0 (compatible; curl)",
+      "clientType": "curl"
+    },
+    {
+      "userAgent": "node Claude",
+      "clientType": "claude-desktop"
+    },
+    {
+      "userAgent": "Mozilla/5.0 Claude/1.0 Electron",
+      "clientType": "claude-desktop"
+    },
+    {
+      "userAgent": "CURL/8",
+      "clientType": "unknown"
+    },
+    {
+      "userAgent": "Node",
+      "clientType": "unknown"
+    },
+    {
+      "userAgent": "mcp-remote undici",
+      "clientType": "mcp-client"
+    }
+  ],
+  "redactions": [
+    {
+      "tool": "nearest_station",
+      "args": {
+        "lat": 1,
+        "lon": 2,
+        "limit": 3
+      },
+      "result": {
+        "limit": 3
+      }
+    },
+    {
+      "tool": "nearest_station",
+      "args": {},
+      "result": {}
+    },
+    {
+      "tool": "nearest_station",
+      "args": null,
+      "result": null
+    },
+    {
+      "tool": "nearest_station",
+      "args": [
+        1,
+        2
+      ],
+      "result": null
+    },
+    {
+      "tool": "nearest_station",
+      "args": "x",
+      "result": null
+    },
+    {
+      "tool": "nearest_station",
+      "args": 5,
+      "result": null
+    },
+    {
+      "tool": "nearest_station",
+      "args": true,
+      "result": null
+    },
+    {
+      "tool": "find_station",
+      "args": {
+        "lat": 1,
+        "lon": 2,
+        "query": "x"
+      },
+      "result": {
+        "lat": 1,
+        "lon": 2,
+        "query": "x"
+      }
+    },
+    {
+      "tool": null,
+      "args": {
+        "lat": 1
+      },
+      "result": {
+        "lat": 1
+      }
+    },
+    {
+      "tool": {
+        "a": 1
+      },
+      "args": {
+        "lat": 1,
+        "lon": 2
+      },
+      "result": {
+        "lat": 1,
+        "lon": 2
+      }
+    },
+    {
+      "tool": 0,
+      "args": {
+        "lat": 1
+      },
+      "result": {
+        "lat": 1
+      }
+    },
+    {
+      "tool": "NEAREST_STATION",
+      "args": {
+        "lat": 1
+      },
+      "result": {
+        "lat": 1
+      }
+    }
+  ],
+  "stringify": [
+    {
+      "json": "{\"b\":1,\"a\":2,\"10\":3,\"9\":4,\"01\":5,\"-1\":6,\"1.5\":7,\"4294967294\":8,\"4294967295\":9}",
+      "out": "{\"9\":4,\"10\":3,\"4294967294\":8,\"b\":1,\"a\":2,\"01\":5,\"-1\":6,\"1.5\":7,\"4294967295\":9}"
+    },
+    {
+      "json": "{\"a\":1,\"b\":2,\"a\":3}",
+      "out": "{\"a\":3,\"b\":2}"
+    },
+    {
+      "json": "{\"__proto__\":{\"x\":1},\"constructor\":2}",
+      "out": "{\"__proto__\":{\"x\":1},\"constructor\":2}"
+    },
+    {
+      "json": "[1.0,1e2,1E+2,0.000001,1e-7,123456789012345680000,1e21,1e400,-1e400,-0,0.1,100,1.10,9007199254740993]",
+      "out": "[1,100,100,0.000001,1e-7,123456789012345680000,1e+21,null,null,0,0.1,100,1.1,9007199254740992]"
+    },
+    {
+      "json": "\"\\u00e9\\u2028\\u2029\\ud83d\\ude00\"",
+      "out": "\"é  😀\""
+    },
+    {
+      "json": "\"\\b\\f\\n\\r\\t\\u0000\\u001f\\u007f\"",
+      "out": "\"\\b\\f\\n\\r\\t\\u0000\\u001f\""
+    },
+    {
+      "json": "\"<script>&amp;</script>\"",
+      "out": "\"<script>&amp;</script>\""
+    },
+    {
+      "json": "\"\\/\\\\\\\"\"",
+      "out": "\"/\\\\\\\"\""
+    },
+    {
+      "json": "{\"nested\":{\"z\":[{\"y\":null,\"x\":[true,false]}]}}",
+      "out": "{\"nested\":{\"z\":[{\"y\":null,\"x\":[true,false]}]}}"
+    },
+    {
+      "json": " [ 1 , { \"a\" : \"b\" } ] ",
+      "out": "[1,{\"a\":\"b\"}]"
+    },
+    {
+      "json": "null",
+      "out": "null"
+    },
+    {
+      "json": "true",
+      "out": "true"
+    },
+    {
+      "json": "0",
+      "out": "0"
+    },
+    {
+      "json": "\"\"",
+      "out": "\"\""
+    },
+    {
+      "json": "{}",
+      "out": "{}"
+    },
+    {
+      "json": "[]",
+      "out": "[]"
+    }
+  ]
+}
