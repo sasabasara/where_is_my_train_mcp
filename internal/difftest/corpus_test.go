@@ -16,7 +16,7 @@ import (
 )
 
 // Every corpus on disk loads, is complete, and (for the recorded parts) still has the bytes
-// that record.mjs wrote.
+// that were recorded.
 func TestCorpora(t *testing.T) {
 	names, err := library.Names()
 	if err != nil {

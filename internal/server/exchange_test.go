@@ -12,11 +12,11 @@ import (
 	"whereismytrain/internal/tools"
 )
 
-// Every request recorded against the reference server (testdata/ts-protocol,
-// see testdata/record-ts.mjs) is replayed against the Go server. The reference
-// server is version 1.x of this server (see the package comment). For each request
-// this table says what the Go server answers: the same as the reference server, or
-// something else, and then why. The request log is compared too.
+// Every request recorded against the reference server (testdata/ts-protocol) is
+// replayed against the Go server. The reference server is version 1.x of this
+// server (see the package comment). For each request this table says what the Go
+// server answers: the same as the reference server, or something else, and then
+// why. The request log is compared too.
 //
 // A recorded exchange without an entry fails the test, so does an entry
 // without a recording.

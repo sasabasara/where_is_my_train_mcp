@@ -10,8 +10,7 @@ import (
 )
 
 // testdata/ts-logging.json holds what the reference server's logging functions
-// wrote for a set of inputs (see testdata/record-ts-logging.mjs and
-// exchange_test.go).
+// wrote for a set of inputs (see exchange_test.go).
 type loggingGolden struct {
 	ToolResults []struct {
 		Text string `json:"text"`

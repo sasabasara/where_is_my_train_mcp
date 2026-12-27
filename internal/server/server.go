@@ -4,8 +4,9 @@
 // per request, no sessions) with the official Go SDK. The tools, prompts and
 // resources that a client and the model see are served from protocol.json, which
 // was recorded from the previous TypeScript implementation of this server
-// (version 1.x, last present at commit c9a6b19). The tool logic itself lives
-// behind tools.Caller.
+// (version 1.x), like the ts-* files under testdata. The recording scripts are no
+// longer in the repository; they and that implementation are in git history at
+// commit c9a6b19. The tool logic itself lives behind tools.Caller.
 package server
 
 import (

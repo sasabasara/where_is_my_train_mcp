@@ -3,8 +3,7 @@
 // for byte with what the reference server answered to the same script on the same data at the same
 // (fake) time.
 //
-// The reference server is the previous TypeScript implementation of this server, last present at
-// commit c9a6b19.
+// The reference server is the previous TypeScript implementation of this server.
 //
 // # Pieces
 //
@@ -22,8 +21,11 @@
 // clock cannot show: cache expiry, the feed drop protection, upstream faults, long idle periods.
 //
 // The expected answers (testdata/expected/<name>.jsonl.gz) come from the reference server's tool
-// handlers themselves, run by oracle/run.mjs with fetch, Date and the timers faked. They are only as
-// current as the last run of oracle/build.mjs.
+// handlers themselves, run with fetch, Date and the timers faked. That run is what comments and
+// messages in this package call the oracle.
+//
+// The audit files (testdata/audit/<corpus>.json.gz) list what the raw feeds of a corpus predict at
+// every station, worked out without any server code; see audit_test.go.
 //
 // # Running
 //
@@ -37,17 +39,11 @@
 // DIFFTEST_* variables. TestReplay runs the same scripts against a stand-in that replays the
 // expected answers, which checks the rig and its data without any Go handler.
 //
-// # Regenerating (needs Node and the repository's node_modules; the Go tests need neither)
+// # Origin of the data
 //
-//	node internal/difftest/oracle/record.mjs NAME     record a corpus now into testdata/corpus/NAME
-//	node internal/difftest/oracle/build.mjs           derive fault corpora, generate scripts, run the
-//	                                                  oracle twice per script (must be identical),
-//	                                                  write testdata/expected
-//	node internal/difftest/oracle/stats.mjs SCRIPT EXPECTED [--tags]   what a script exercised
-//
-// A new recording becomes a generated script by adding its name to MAIN in oracle/build.mjs.
-//
-// The recording and build scripts no longer work at HEAD: they need the reference server and its
-// npm dependencies, which have been removed from the repository. Re-recording requires checking out
-// commit c9a6b19, the last one that contains them.
+// The files under testdata cannot be regenerated from the current tree. The corpora were recorded
+// from the MTA's endpoints and the expected answers from the reference server, with Node programs
+// that are no longer in the repository; both the programs and the reference server are in git
+// history at commit c9a6b19. The scripts, the expected answers and the audit files belong to the
+// corpora they were made with, so none of them should be edited by hand.
 package difftest

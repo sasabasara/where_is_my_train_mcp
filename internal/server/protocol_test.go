@@ -118,7 +118,8 @@ func TestResourcesListIsTheTypeScriptOne(t *testing.T) {
 }
 
 // The embedded file is the recording: someone editing a description in
-// protocol.json changes what the model sees, and must re-record to do so.
+// protocol.json changes what the model sees, and must make the same change in
+// the recorded tools-list, prompts-list or resources-list exchange.
 func TestEmbeddedProtocolIsTheRecording(t *testing.T) {
 	var embedded map[string]any
 	if err := json.Unmarshal(protocolJSON, &embedded); err != nil {

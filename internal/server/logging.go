@@ -47,7 +47,7 @@ var jsonNull = json.RawMessage("null")
 type requestBody struct {
 	mcpMethod, mcpID, toolName, toolArgs json.RawMessage
 
-	// For the "method not found" answer (see finishSDKResponse): set when the
+	// For the "method not found" answer (see sdkWriter.finish): set when the
 	// body is one JSON-RPC message with a string method.
 	method string
 	hasID  bool

@@ -144,15 +144,15 @@ func LoadCase(dir, name string) (*Case, error) {
 	expectedPath := filepath.Join(dir, "expected", name+".jsonl.gz")
 	expected, err := ReadJSONL[Expected](expectedPath)
 	if err != nil {
-		return nil, fmt.Errorf("%w (regenerate with: node internal/difftest/oracle/build.mjs %s)", err, name)
+		return nil, fmt.Errorf("%w (script %s needs the expected answers generated with it; see the package documentation)", err, name)
 	}
 	if len(steps) != len(expected) {
-		return nil, fmt.Errorf("%s: %d steps but %d expected lines: regenerate with oracle/build.mjs", name, len(steps), len(expected))
+		return nil, fmt.Errorf("%s: %d steps but %d expected lines (the files under testdata/scripts and testdata/expected were generated together and must match; see the package documentation)", name, len(steps), len(expected))
 	}
 	for i, step := range steps {
 		exp := expected[i]
 		if exp.I != i || exp.Op != step.Op || (step.Op == "call" && exp.Tool != step.Tool) {
-			return nil, fmt.Errorf("%s: step %d is %s %s but expected line is %d %s %s: regenerate with oracle/build.mjs",
+			return nil, fmt.Errorf("%s: step %d is %s %s but expected line is %d %s %s (the files under testdata/scripts and testdata/expected were generated together and must match; see the package documentation)",
 				name, i, step.Op, step.Tool, exp.I, exp.Op, exp.Tool)
 		}
 		if step.Op == "call" && (exp.Text == nil) == (exp.Threw == nil) {

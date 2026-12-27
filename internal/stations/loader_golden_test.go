@@ -1,8 +1,7 @@
 package stations
 
-// Replays testdata/golden/loader.json.gz: scenarios that testdata/gen/scenario.mjs
-// recorded (see golden_test.go) with a fake clock, a fake fetch and a temporary
-// cache directory. After every step the result, the log lines, the URLs fetched,
+// Replays testdata/golden/loader.json.gz: scenarios recorded (see golden_test.go)
+// with a fake clock, a fake fetch and a temporary cache directory. After every step the result, the log lines, the URLs fetched,
 // the loaded data and the files of the cache must be the same.
 
 import (

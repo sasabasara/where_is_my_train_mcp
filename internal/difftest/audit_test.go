@@ -14,16 +14,16 @@ import (
 )
 
 // The independent audit checks a server against the raw MTA data rather than against the
-// reference server's answers. oracle/audit.mjs works out, with protobufjs and a few lines of its
-// own (no server code), which arrivals the recorded feeds predict at every station; the checks
-// below hold any server's answers against that.
+// reference server's answers. The files in testdata/audit list which arrivals the recorded feeds
+// predict at every station, worked out with protobufjs and a few lines of separate code (no server
+// code); the checks below hold any server's answers against that.
 //
 //   - TestIndependentAudit runs them on the Go server (newCaller).
 //   - TestAuditChecker runs the very same checks on the reference server's recorded answers:
 //     that is what shows the checker itself is right.
 //   - TestAuditCheckerCatches feeds it wrong answers, to show it is not passing by default.
 
-// auditCorpora are the corpora with an audit file (AUDIT in oracle/build.mjs).
+// auditCorpora are the corpora with an audit file (testdata/audit).
 var auditCorpora = []string{"A", "B", "C", "A-express"}
 
 // auditArrival is one arrival the raw feeds predict: [stopId, tripId, routeId, time in Unix ms].
@@ -89,7 +89,7 @@ func loadAudit(t testing.TB, corpus string) (*auditFile, []auditStep) {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(testdata, "audit", corpus+".json.gz"))
 	if err != nil {
-		t.Fatalf("%v (write it with: node internal/difftest/oracle/audit.mjs %s)", err, corpus)
+		t.Fatalf("%v (corpus %s needs its recorded audit file; see the package documentation)", err, corpus)
 	}
 	if raw, err = gunzip(raw); err != nil {
 		t.Fatal(err)
@@ -448,7 +448,7 @@ func (a *auditor) complete() error {
 // of four corpora, station by station, without the reference server's answers: next_trains for
 // every station must list exactly the first arrivals the decoded feeds predict there, and
 // find_station, station_transfers, nearest_station and elevator_and_escalator_status must find
-// every station and every recorded outage. It skips while newCaller skips.
+// every station and every recorded outage.
 func TestIndependentAudit(t *testing.T) {
 	for _, corpus := range auditCorpora {
 		t.Run(corpus, func(t *testing.T) {
@@ -458,7 +458,7 @@ func TestIndependentAudit(t *testing.T) {
 				t.Fatal(err)
 			}
 			if recorded.CapturedAtMs != file.CapturedAt {
-				t.Fatalf("the audit file is for capture time %d, the corpus was captured at %d: run oracle/audit.mjs again", file.CapturedAt, recorded.CapturedAtMs)
+				t.Fatalf("the audit file is for capture time %d, the corpus was captured at %d (the two were made together and must match; see the package documentation)", file.CapturedAt, recorded.CapturedAtMs)
 			}
 			audit := newAuditor(file)
 			skipped := false
@@ -502,7 +502,7 @@ func TestAuditChecker(t *testing.T) {
 			file, steps := loadAudit(t, corpus)
 			answers := loadCase(t, "audit-"+corpus)
 			if len(answers.Expected) != len(steps) {
-				t.Fatalf("%d steps but %d recorded answers: run oracle/build.mjs", len(steps), len(answers.Expected))
+				t.Fatalf("%d steps but %d recorded answers (the files under testdata/scripts and testdata/expected were generated together and must match; see the package documentation)", len(steps), len(answers.Expected))
 			}
 			audit := newAuditor(file)
 			for i, step := range steps {

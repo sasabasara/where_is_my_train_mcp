@@ -284,7 +284,7 @@ func trimPlatformSuffix(stopID string) string {
 	return stopID
 }
 
-// liveTripsOnLine is the number of trips on a line in the live feeds (canceled ones excluded).
+// liveTripsOnLine is the number of trips on a line in the trip feeds (canceled ones excluded).
 // known is false when there are none but a feed is down, so "no trains"
 // is only claimed when every feed answered. data is nil when the feeds could not be fetched.
 func liveTripsOnLine(data *feeds.Data, line string) (trips int, known bool) {

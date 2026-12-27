@@ -19,9 +19,9 @@ import (
 // only if its protection is still the one in force. Each case here pins one half
 // of that rule on its own.
 //
-// The expected outcomes are not hand-written: testdata/gen/retry-ownership.mjs
-// ran the same sequences against the reference server (see parity_test.go) and
-// saved what each call returned and what was logged.
+// The expected outcomes are not hand-written: the same sequences were run against
+// the reference server (see parity_test.go), and what each call returned and what
+// was logged was saved.
 func TestRetryOwnership(t *testing.T) {
 	var typescript map[string]struct {
 		Seen   []string `json:"seen"`   // what the calls returned, in order

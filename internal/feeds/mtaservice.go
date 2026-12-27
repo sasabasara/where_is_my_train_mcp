@@ -177,10 +177,13 @@ type Service struct {
 	cacheExpiresAt float64
 	inFlight       *refresh
 	// Accepted snapshots remain separate from suspicious candidates until recovery or expiry.
-	lastGoodFeeds    map[string]*feed
-	protections      *jsx.OMap[string, *protection]
-	feedErrors       map[string]bool
-	revisions        map[string]int
+	lastGoodFeeds map[string]*feed
+	protections   *jsx.OMap[string, *protection]
+	feedErrors    map[string]bool
+	revisions     map[string]int
+	// drops counts the suspicious drops seen. The poller reads it to notice
+	// that one of its polls met a partial feed.
+	drops            int
 	refreshExpiresAt float64
 
 	alerts  *cachedJSON[*AlertFeed]
@@ -228,6 +231,13 @@ func (s *Service) Close() {
 
 // now is the current time in Unix milliseconds.
 func (s *Service) now() float64 { return float64(s.env.NowMs()) }
+
+// dropsSeen is the number of suspicious drops detected so far.
+func (s *Service) dropsSeen() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.drops
+}
 
 func isFinite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
@@ -604,6 +614,7 @@ func (s *Service) selectFeed(name string, decoded *gtfsrt.FeedMessage) {
 	after := tripCounts(candidate, now)
 	if previous != nil && now-previous.fetchedAt < comparisonAgeMs && suspiciousDrop(before, after) {
 		canProtect := isFinite(sourceTime(previous)) && now-sourceTime(previous) < silentFallbackAgeMs
+		s.drops++
 		s.logProtection("drop_detected", name, "before", countsObject(before), "after", countsObject(after),
 			"protected", canProtect, "sourceAgeMs", now-previous.fetchedAt)
 		if canProtect {

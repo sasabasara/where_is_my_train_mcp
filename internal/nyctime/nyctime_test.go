@@ -78,9 +78,10 @@ func TestNewYorkISOTimes(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Golden tests: testdata/golden.json.gz (gzipped JSON) was recorded with
-// testdata/gen/gen.mjs from the previous TypeScript implementation of this
-// server (last present at commit c9a6b19). Every input is replayed here.
+// Golden tests: testdata/golden.json.gz (gzipped JSON) was recorded from the
+// previous TypeScript implementation of this server with a script that is no
+// longer in the repository; both are in git history at commit c9a6b19. Every
+// input is replayed here.
 // ---------------------------------------------------------------------------
 
 type series struct {

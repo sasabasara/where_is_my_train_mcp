@@ -12,10 +12,9 @@ import (
 )
 
 // protocol.json holds the answers to tools/list, prompts/list and
-// resources/list, as recorded by testdata/record-ts.mjs (see the package
-// comment). It is the single source of the names, titles, descriptions,
-// annotations and schemas that clients (and the model) see: the server serves it
-// back unchanged.
+// resources/list, as recorded from version 1.x (see the package comment). It is
+// the single source of the names, titles, descriptions, annotations and schemas
+// that clients (and the model) see: the server serves it back unchanged.
 //
 //go:embed protocol.json
 var protocolJSON []byte

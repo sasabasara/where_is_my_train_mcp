@@ -21,16 +21,16 @@ import (
 
 // Decode parity with the reference server.
 //
-// The reference server is the previous TypeScript implementation of this server
-// (last present at commit c9a6b19). The scripts in testdata/gen recorded from it
-// the expected values of this file, logparity_test.go, protectioncases_test.go
-// and retry_test.go.
+// The reference server is the previous TypeScript implementation of this server.
+// The expected values of this file, logparity_test.go, protectioncases_test.go
+// and retry_test.go were recorded from it with scripts that are no longer in the
+// repository; both are in git history at commit c9a6b19.
 //
 // testdata/parity holds, for every saved feed, what its decoder (protobufjs) made
-// of it (see testdata/gen/dump-feeds.mjs). toObject renders the Go message in the
-// same shape; the two must be identical, byte for byte. This pins what "unset"
-// means in both decoders: a field appears in the dump only if it was on the wire,
-// and here only if the Go pointer is non-nil.
+// of it. toObject renders the Go message in the same shape; the two must be
+// identical, byte for byte. This pins what "unset" means in both decoders: a field
+// appears in the dump only if it was on the wire, and here only if the Go pointer
+// is non-nil.
 
 // camelCase is protobufjs's util.camelCase, which names the object keys: an
 // underscore followed by a lower-case letter is dropped and the letter raised.
@@ -157,7 +157,7 @@ func TestDecodeParity(t *testing.T) {
 	}{
 		{"live", 8},                    // the 8 feeds, fetched 2026-12-26 18:38 UTC
 		{"mta-numbered-2026-10-11", 3}, // before / partial / recovered
-		{"edge", 8},                    // hand-encoded, see testdata/gen/make-edge-feeds.mjs
+		{"edge", 8},                    // hand-encoded edge cases
 	}
 	for _, set := range sets {
 		names := parityFeeds(t, set.name)

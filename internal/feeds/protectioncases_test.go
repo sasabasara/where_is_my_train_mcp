@@ -17,9 +17,9 @@ import (
 	"whereismytrain/internal/jsx"
 )
 
-// TestProtectionCases runs the service through the random scenarios of
-// testdata/gen/protection-cases.mjs, and requires the same answer to every call
-// and the same log as the reference server gave (see parity_test.go).
+// TestProtectionCases runs the service through randomly generated, recorded
+// scenarios, and requires the same answer to every call and the same log as the
+// reference server gave (see parity_test.go).
 //
 // A scenario is one feed that changes at a few moments (losing trips, gaining
 // cancellations, deleted entities and SKIPPED / NO_DATA stops, with

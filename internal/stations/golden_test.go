@@ -1,10 +1,10 @@
 package stations
 
 // Golden tests. testdata/golden/*.json.gz (gzipped JSON; csv.json is plain) was
-// recorded with testdata/gen/gen.mjs from the previous TypeScript implementation
-// of this server (last present at commit c9a6b19), over the inputs below on the
-// same MTA files (testdata/gtfs, testdata/stations). Every input is replayed here
-// and the result must be identical.
+// recorded from the previous TypeScript implementation of this server, over the
+// inputs below on the same MTA files (testdata/gtfs, testdata/stations), with
+// scripts that are no longer in the repository; both are in git history at commit
+// c9a6b19. Every input is replayed here and the result must be identical.
 
 import (
 	"crypto/sha256"
