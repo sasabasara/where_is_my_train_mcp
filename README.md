@@ -74,21 +74,26 @@ If a name fits several stations ("23rd St"), your agent gets the options and can
 
 ## Run locally
 
-Requires Node.js 22+.
+Requires Go 1.27.5 or newer.
 
 ```bash
 git clone https://github.com/sasabasara/where_is_my_train_mcp.git
 cd where_is_my_train_mcp
-npm install
-npm run build
-npm start        # http://localhost:3000/mcp
-npm test         # unit tests
+go run .              # http://localhost:3000/mcp (set PORT to change the port)
+go test ./...         # tests
+go build -o server .  # build a binary
 ```
 
-Tests include local HTTP/MCP integration checks and require permission to listen on localhost.
-For an optional read-only audit against MTA data and the hosted server, run `node scripts/audit-live.mjs` after building. It checks every station, compares arrivals with independently decoded feeds, and writes its results to `.dev_docs/audit-results.json`.
+Or with Docker:
 
-The hosted server uses in-memory MCP sessions and currently requires a single instance. Request logs omit GPS coordinates from `nearest_station` calls.
+```bash
+docker build -t where-is-my-train .
+docker run -p 3000:3000 where-is-my-train
+```
+
+Tests run on recorded MTA data and include local HTTP/MCP integration checks, which require permission to listen on localhost.
+
+The server is stateless: it keeps no MCP sessions. Request logs omit GPS coordinates from `nearest_station` calls.
 
 ## License
 

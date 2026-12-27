@@ -43,4 +43,8 @@
 //	node internal/difftest/oracle/stats.mjs SCRIPT EXPECTED [--tags]   what a script exercised
 //
 // A new recording becomes a generated script by adding its name to MAIN in oracle/build.mjs.
+//
+// The recording and build scripts no longer work at HEAD: they need the TypeScript server and its
+// npm dependencies, which have been removed from the repository. Re-recording requires checking out
+// commit c9a6b19, the last one that contains them.
 package difftest
