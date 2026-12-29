@@ -188,16 +188,6 @@ func sessionIDPrefix(h http.Header) *string {
 	return &prefix
 }
 
-// headerOrNil is a header's value for a log event, or nil when it was not sent.
-func headerOrNil(h http.Header, name string) *string {
-	values := h.Values(name)
-	if len(values) == 0 {
-		return nil
-	}
-	v := truncate(strings.Join(values, ", "), 200)
-	return &v
-}
-
 // maxSDKLogLine bounds one line of the SDK's own log.
 const maxSDKLogLine = 500
 

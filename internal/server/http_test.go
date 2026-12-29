@@ -754,35 +754,15 @@ func TestLargeResponsesAreNotReadForTheLog(t *testing.T) {
 	}
 }
 
-func TestProxyHeadersAreSampledOnce(t *testing.T) {
+// Addresses are for the rate limit only.
+func TestAddressesAreNeverLogged(t *testing.T) {
 	ts := newTestServer(t)
-	ts.do(t, httpRequest{Method: "GET", Path: "/"}) // not /mcp: no sample
 	ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"ping"}`, "X-Forwarded-For", "203.0.113.7, 100.64.0.3", "X-Real-IP", "203.0.113.7")
-	ts.post(t, `{"jsonrpc":"2.0","id":2,"method":"ping"}`, "X-Forwarded-For", "198.51.100.1")
-
-	var samples []string
-	for _, line := range ts.stdout.Lines() {
-		if strings.Contains(line, "proxy_headers_sample") {
-			samples = append(samples, line)
+	log := ts.stdout.String() + ts.stderr.String()
+	for _, address := range []string{"203.0.113.7", "100.64.0.3", "127.0.0.1"} {
+		if strings.Contains(log, address) {
+			t.Errorf("the log contains %s:\n%s", address, log)
 		}
-	}
-	if len(samples) != 1 {
-		t.Fatalf("%d samples logged, want 1:\n%s", len(samples), ts.stdout.String())
-	}
-	var sample map[string]any
-	if err := json.Unmarshal([]byte(samples[0]), &sample); err != nil {
-		t.Fatal(err)
-	}
-	remote, _ := sample["remoteAddr"].(string)
-	if !strings.HasPrefix(samples[0], `{"event":"proxy_headers_sample","xForwardedFor":"203.0.113.7, 100.64.0.3","xRealIp":"203.0.113.7","remoteAddr":"127.0.0.1:`) || !strings.HasPrefix(remote, "127.0.0.1:") || len(sample) != 4 {
-		t.Errorf("sample: %s", samples[0])
-	}
-
-	// Without the headers they are null, not missing.
-	ts = newTestServer(t)
-	ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"ping"}`)
-	if first := ts.stdout.Lines()[0]; !strings.HasPrefix(first, `{"event":"proxy_headers_sample","xForwardedFor":null,"xRealIp":null,"remoteAddr":"127.0.0.1:`) {
-		t.Errorf("sample: %s", first)
 	}
 }
 
@@ -1050,22 +1030,10 @@ func TestSDKLogHandler(t *testing.T) {
 	}
 }
 
-// Two messages the SDK really logs, reaching the error log through the server.
+// A message the SDK really logs, reaching the error log through the server.
 func TestSDKWarningsReachTheErrorLog(t *testing.T) {
 	ts := newTestServer(t)
-	// A second initialize in one request (a batch, which a client without a
-	// declared protocol version may still send).
-	init := strings.TrimSuffix(strings.TrimPrefix(initializeBody("2025-03-26"), "{"), "}")
-	resp := ts.post(t, `[{`+init+`},{`+strings.Replace(init, `"id":1`, `"id":2`, 1)+`}]`)
-	if resp.Status != 200 || at(t, resp.JSON(t), 1, "error", "code") != float64(-32603) {
-		t.Fatalf("%d %s", resp.Status, resp.Body)
-	}
-	if got := ts.stderr.String(); got != "[MCP] sdk: duplicate initialize request\n" {
-		t.Errorf("error log: %q", got)
-	}
-
 	// A 2026-07-28 client calling a method that revision removed.
-	ts.stderr.Reset()
 	ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"ping","params":{`+newProtocolMeta+`}}`, newProtocolHeaders("ping", "")...)
 	if got := ts.stderr.String(); got != "[MCP] sdk: method removed in the new protocol method=ping\n" {
 		t.Errorf("error log: %q", got)
@@ -1079,5 +1047,20 @@ func TestSDKWarningsReachTheErrorLog(t *testing.T) {
 	ts.post(t, `{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{`+newProtocolMeta+`}}`, newProtocolHeaders("tools/list", "")...)
 	if got := ts.stderr.String(); got != "" {
 		t.Errorf("error log after ordinary requests: %q", got)
+	}
+}
+
+// A batch would be many calls for one count against the rate limit.
+func TestBatchesAreRefused(t *testing.T) {
+	ts := newTestServer(t)
+	call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"service_status","arguments":{}}}`
+	for _, body := range []string{"[" + call + "," + call + "]", " \n[" + call + "]"} {
+		resp := ts.post(t, body)
+		if want := rpcErrorJSON(-32600, "Invalid request: batches are not supported"); resp.Status != 400 || string(resp.Body) != want {
+			t.Errorf("%d %s", resp.Status, resp.Body)
+		}
+	}
+	if calls := ts.tools.Calls(); len(calls) != 0 {
+		t.Errorf("a batch reached the tools: %v", calls)
 	}
 }

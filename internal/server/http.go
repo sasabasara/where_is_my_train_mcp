@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -29,8 +28,6 @@ type app struct {
 	d       Deps
 	mcp     http.Handler // the SDK handler behind /mcp
 	limiter *rateLimiter
-
-	proxySample sync.Once
 }
 
 func newApp(d Deps) *app {
@@ -133,16 +130,6 @@ func (a *app) route(w http.ResponseWriter, r *http.Request, body *requestBody) {
 }
 
 func (a *app) serveMCP(w http.ResponseWriter, r *http.Request, body *requestBody) {
-	a.proxySample.Do(func() {
-		// Logged once, to check in production which header carries the
-		// client's address (see clientKey).
-		a.d.Env.Log.Event(struct {
-			Event         string  `json:"event"`
-			XForwardedFor *string `json:"xForwardedFor"`
-			XRealIP       *string `json:"xRealIp"`
-			RemoteAddr    string  `json:"remoteAddr"`
-		}{"proxy_headers_sample", headerOrNil(r.Header, "X-Forwarded-For"), headerOrNil(r.Header, "X-Real-IP"), r.RemoteAddr})
-	})
 	if !a.allow(w, r) {
 		return
 	}
@@ -159,6 +146,12 @@ func (a *app) serveMCP(w http.ResponseWriter, r *http.Request, body *requestBody
 			*body = describeRequestBody(parsed)
 			if !ok {
 				writeRPCError(w, http.StatusBadRequest, -32700, "Parse error: request body is not a valid JSON-RPC message")
+				return
+			}
+			if isBatch(raw) {
+				// One call per request: a batch would be many calls for one count
+				// against the rate limit. The protocol dropped batches in 2025-06-18.
+				writeRPCError(w, http.StatusBadRequest, -32600, "Invalid request: batches are not supported")
 				return
 			}
 		}
@@ -217,6 +210,11 @@ func readRequestBody(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
 func isJSONType(contentType string) bool {
 	mediaType, _, err := mime.ParseMediaType(contentType)
 	return err == nil && mediaType == "application/json"
+}
+
+// isBatch reports whether a JSON body is an array of messages.
+func isBatch(raw []byte) bool {
+	return bytes.HasPrefix(bytes.TrimLeft(raw, " \t\r\n"), []byte("["))
 }
 
 // parseJSONRPCBody parses a request body and reports false when it is not JSON

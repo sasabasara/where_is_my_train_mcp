@@ -97,9 +97,9 @@ var answers = map[string]goAnswer{
 	"request-id-zero":          {same: true},
 	"unknown-method":           {same: true},
 	"unknown-notification":     {same: true},
-	"batch-ping": {status: 400, body: rpcErrorJSON(-32000, "JSON-RPC batching is not supported in 2025-06-18 and later (request version: 2025-06-18)"),
-		why:   "SDK streamable.go:1615-1618: batching left the protocol in 2025-06-18 and the request declares that version; the reference server still answered batches",
-		event: failed(400, -32000)},
+	"batch-ping": {status: 400, body: rpcErrorJSON(-32600, "Invalid request: batches are not supported"),
+		why:   "a batch would be many calls for one count against the rate limit, and batching left the protocol in 2025-06-18; the reference server still answered batches",
+		event: failed(400, -32600)},
 	"not-jsonrpc-object": {status: 400, body: rpcErrorJSON(-32700, "Parse error: request body is not a valid JSON-RPC message"),
 		why: "same status and code; one message for a body that is not JSON and one that is not JSON-RPC"},
 	"logging-set-level": {status: 200, body: `{"jsonrpc":"2.0","id":2,"result":{}}`,
@@ -199,7 +199,7 @@ var answers = map[string]goAnswer{
 	"http-root":       versionAnswer,
 	"http-root-query": versionAnswer,
 	"http-head-root":  {same: true},
-	"http-server-card": {status: 200, why: "decision 5: the two descriptions no longer say \"real-time\"/\"live\"; version 2.1.1",
+	"http-server-card": {status: 200, why: "decision 5: the two descriptions no longer say \"real-time\"/\"live\"; version 2.1.2",
 		check: func(t *testing.T, e *exchange, resp *httpResponse) {
 			want := e.responseJSON(t).(map[string]any)
 			want["description"] = "NYC Subway MCP server providing train arrivals, service alerts, and station information from MTA data feeds (may not be real time)."
@@ -329,7 +329,7 @@ const noListChanges = `{"prompts":{},"resources":{},"tools":{}}`
 // initializeAnswer: the recorded result with the new version and without
 // listChanged. No session is created, so there is no Mcp-Session-Id to log.
 var initializeAnswer = goAnswer{status: 200,
-	why:   "decision 8: version 2.1.1; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
+	why:   "decision 8: version 2.1.2; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
 	event: `{"sessionId":null}`,
 	check: func(t *testing.T, e *exchange, resp *httpResponse) {
 		want := e.responseJSON(t)
@@ -345,7 +345,7 @@ var initializeAnswer = goAnswer{status: 200,
 	}}
 
 // versionAnswer: the recorded body with the new version.
-var versionAnswer = goAnswer{status: 200, why: "decision 8: version 2.1.1",
+var versionAnswer = goAnswer{status: 200, why: "decision 8: version 2.1.2",
 	check: func(t *testing.T, e *exchange, resp *httpResponse) {
 		want := e.responseJSON(t)
 		want.(map[string]any)["version"] = Version
