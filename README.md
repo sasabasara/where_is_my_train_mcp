@@ -6,7 +6,7 @@ Ask your agent about NYC subway arrivals, delays, and elevators.
 
 ```text
 Connect to this MCP server so you can check the NYC subway for me.
-https://whereismytrainmcp-production.up.railway.app/mcp
+https://train.nycmcp.com/mcp
 ```
 
 <picture>
@@ -22,13 +22,13 @@ Using Instinct, Muse, Dot, Claude, or ChatGPT? Remote MCP support varies by app 
 If your app supports custom MCP servers, add this URL using Streamable HTTP. No API key required.
 
 ```text
-https://whereismytrainmcp-production.up.railway.app/mcp
+https://train.nycmcp.com/mcp
 ```
 
 For Claude Code, run
 
 ```bash
-claude mcp add --transport http where-is-my-train https://whereismytrainmcp-production.up.railway.app/mcp
+claude mcp add --transport http where-is-my-train https://train.nycmcp.com/mcp
 ```
 
 </details>
