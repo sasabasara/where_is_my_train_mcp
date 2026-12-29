@@ -532,7 +532,7 @@
           {
             "name": "service_status",
             "title": "Service Status",
-            "description": "Quick service snapshot for the whole system or one line: number of trains currently running, number of alerts in effect, the 3 most severe alerts, and any MTA train feeds that are currently unavailable. A note says when more alerts are in effect than shown (subway_alerts has them all), or when the MTA reports no trains on the line (with servicePattern)",
+            "description": "Quick service snapshot for the whole system or one line: number of trains currently running, number of alerts in effect, the 3 most severe alerts, and any MTA train feeds that are currently unavailable. A note says when more alerts are in effect than shown (subway_alerts has them all), or when the MTA reports no trains on the line (with servicePattern). For whether a line is running normally, service_disruptions gives the verdict; this one gives the counts",
             "inputSchema": {
               "type": "object",
               "properties": {
@@ -680,7 +680,7 @@
           {
             "name": "subway_alerts",
             "title": "Subway Alerts",
-            "description": "Official MTA subway service alerts, most severe first. Each alert includes the MTA alert type (e.g. \"Delays\", \"Part Suspended\", \"Planned - Stops Skipped\"), severity, category, affected lines, and active period (New York local time, ISO 8601). Only alerts in effect right now by default; set active_only=false to include upcoming planned work",
+            "description": "Official MTA subway service alerts, most severe first: the full wording of each alert, and upcoming planned work (service_disruptions sums up how a line is running now). Each alert includes the MTA alert type (e.g. \"Delays\", \"Part Suspended\", \"Planned - Stops Skipped\"), severity, category, affected lines, and active period (New York local time, ISO 8601). Only alerts in effect right now by default; set active_only=false to include upcoming planned work",
             "inputSchema": {
               "type": "object",
               "properties": {
@@ -1153,7 +1153,7 @@
           {
             "name": "service_disruptions",
             "title": "Service Disruptions",
-            "description": "Is subway service disrupted right now? Summarizes alerts in effect for the system, one line, or a location: overall status (normal / service_changes / disrupted, or for one line no_trains_reported when the MTA reports none of its trains running, e.g. the B on weekends, with trainsRunning and the MTA's servicePattern), counts by severity, and each disruption with affected lines, affected stations, and when it is expected to end (New York local time, when known). The system-wide overview shortens long descriptions; pass line or location for the full text",
+            "description": "Is subway service disrupted right now? Answers \"is the L running normally\": summarizes alerts in effect for the system, one line, or a location: overall status (normal / service_changes / disrupted, or for one line no_trains_reported when the MTA reports none of its trains running, e.g. the B on weekends, with trainsRunning and the MTA's servicePattern), counts by severity, and each disruption with affected lines, affected stations, and when it is expected to end (New York local time, when known). The system-wide overview shortens long descriptions; pass line or location for the full text",
             "inputSchema": {
               "type": "object",
               "properties": {
