@@ -82,7 +82,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if p == http.ErrAbortHandler {
 			panic(p)
 		}
-		a.d.Env.Log.ErrLine("[HTTP] panic: " + truncate(fmt.Sprint(p), maxLoggedError))
+		a.d.Env.Log.ErrLine("[HTTP] panic at " + panicSite())
 		if rec.status == 0 {
 			writeRPCError(rec, http.StatusInternalServerError, -32603, "Internal error")
 		}
@@ -104,13 +104,18 @@ func setCORSHeaders(h http.Header, r *http.Request) {
 	h.Set("Access-Control-Expose-Headers", "mcp-session-id")
 }
 
-func (a *app) route(w http.ResponseWriter, r *http.Request, body *requestBody) {
-	// Paths match as they were sent (still percent-encoded), without regard
-	// to case or one trailing slash.
+// requestPath is the path routes are matched by: as it was sent (still
+// percent-encoded), without regard to case or one trailing slash.
+func requestPath(r *http.Request) string {
 	path := strings.ToLower(r.URL.EscapedPath())
 	if len(path) > 1 {
 		path = strings.TrimSuffix(path, "/")
 	}
+	return path
+}
+
+func (a *app) route(w http.ResponseWriter, r *http.Request, body *requestBody) {
+	path := requestPath(r)
 	read := r.Method == http.MethodGet || r.Method == http.MethodHead
 	switch {
 	case path == "/" && read:
@@ -323,8 +328,9 @@ func (s *sdkWriter) finish(req *requestBody, log *env.Logger) {
 		switch {
 		case status >= 500:
 			// Something broke inside the SDK. As for any internal error, the
-			// client is not told what; the log is.
-			log.ErrLine("[MCP] HTTP " + strconv.Itoa(status) + ": " + truncate(text, maxLoggedError))
+			// client is not told what. The text is not logged either: it can
+			// quote the request.
+			log.ErrLine("[MCP] HTTP " + strconv.Itoa(status))
 			body = rpcErrorBody(-32603, "Internal error")
 		case status == http.StatusBadRequest && req.method != "" && strings.Contains(text, fmt.Sprintf("%q unsupported", req.method)):
 			// A method the SDK does not know, under a protocol version before
@@ -457,14 +463,11 @@ func (a *app) logRequest(rec *responseRecorder, r *http.Request, start time.Time
 		RequestID: newRequestID(),
 		Timestamp: compat.ISOString(now),
 
-		Method:    r.Method,
-		Path:      r.URL.EscapedPath(),
+		Method:    knownName(httpMethods, r.Method),
+		Path:      loggedPath(r),
 		MCPMethod: body.mcpMethod,
-		MCPID:     body.mcpID,
 		ToolName:  body.toolName,
-		ToolArgs:  body.toolArgs,
 
-		SessionID:  sessionIDPrefix(r.Header),
 		ClientType: detectClientType(r.Header.Get("User-Agent")),
 
 		StatusCode:   status,

@@ -16,6 +16,7 @@ package server
 import (
 	"context"
 	"errors"
+	stdlog "log"
 	"net"
 	"net/http"
 	"os"
@@ -99,6 +100,7 @@ func serve(ctx context.Context, d Deps, ln net.Listener) error {
 	a := newApp(d)
 	log, now := a.d.Env.Log, a.d.Env.Now
 	srv := newHTTPServer(a)
+	srv.ErrorLog = stdlog.New(httpErrorLog{log}, "", 0)
 
 	// PORT is logged as it was given: a string from the environment, the
 	// number 3000 by default.

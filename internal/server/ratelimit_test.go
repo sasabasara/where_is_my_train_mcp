@@ -82,7 +82,7 @@ func TestRateLimitHeadersMatchReference(t *testing.T) {
 		t.Fatalf("the recorded event is not what this test assumes: %s", *over.Log.Event)
 	}
 	got := normalizeEvent(eventLine(t, ts))
-	want := expectedEvent(t, *over.Log.Event, `{"path":"/mcp","mcpMethod":null,"mcpId":null}`)
+	want := expectedEvent(t, *over.Log.Event, `{"path":"/mcp","mcpMethod":null}`)
 	if got != want {
 		t.Errorf("429 event:\n got %s\nwant %s", got, want)
 	}
@@ -112,7 +112,7 @@ func TestRateLimitCoversOnlyMCP(t *testing.T) {
 		}
 	}
 	// A refused request is logged with its own path.
-	if got := ts.lastEvent(t)["path"]; got != "/mcp/extra" {
+	if got := ts.lastEvent(t)["path"]; got != "/mcp/*" {
 		t.Errorf("logged path of the refused /mcp/extra: %v", got)
 	}
 	for _, req := range []httpRequest{

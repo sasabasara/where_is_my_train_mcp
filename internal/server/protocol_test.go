@@ -232,9 +232,6 @@ func TestClientWithASessionFromTheOldServer(t *testing.T) {
 	if resp.Status != 200 || at(t, resp.JSON(t), "result", "structuredContent", "status") != "success" {
 		t.Fatalf("tools/call with an old session id: %d %s", resp.Status, resp.Body)
 	}
-	if got := ts.lastEvent(t)["sessionId"]; got != "f792f443" {
-		t.Errorf("logged sessionId %v, want the first 8 characters the client sent", got)
-	}
 	if resp := ts.post(t, `{"jsonrpc":"2.0","id":8,"method":"tools/list"}`, session...); resp.Status != 200 {
 		t.Errorf("tools/list with an old session id: %d", resp.Status)
 	}

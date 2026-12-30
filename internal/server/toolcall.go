@@ -26,7 +26,7 @@ var unavailableText = map[string]string{
 	"elevator_and_escalator_status": "Elevator and escalator status temporarily unavailable. Please try again later.",
 }
 
-// maxLoggedError bounds the error text written to the log.
+// maxLoggedError bounds the text of an upstream error written to the log.
 const maxLoggedError = 500
 
 // toolError is a tool result flagged isError with one text item.
@@ -63,12 +63,11 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 			return toolError("MCP error -32602: Input validation error: Invalid arguments for tool " + def.Name + ": " + issues.text()), nil
 		}
 
-		a.logToolCall(def.Name, accepted)
+		a.d.Env.Log.Line("[Tool] " + def.Name + " called")
 		result, err := a.callTool(ctx, def.Name, valJSON(accepted))
 		if err != nil {
-			// The reason is logged; the arguments never are. (A tool must not put
-			// rider coordinates into its errors.)
-			a.d.Env.Log.ErrLine("[Tool] " + def.Name + " error: " + truncate(err.Error(), maxLoggedError))
+			// Only the kind of failure is logged: the text can quote arguments.
+			a.d.Env.Log.ErrLine("[Tool] " + def.Name + " error: " + errorKind(err))
 			return toolError(unavailableText[def.Name]), nil
 		}
 		a.logToolResult(def.Name, result.Text)
@@ -92,14 +91,9 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 				return toolError("MCP error -32602: Output validation error: Tool " + def.Name + " has an output schema but no structured content was provided"), nil
 			}
 			if err := def.checkOutput(result.Text); err != nil {
-				// The reason is for the log only: it quotes the result. Not
-				// even there for nearest_station, whose results are tied to
-				// the rider's position.
-				reason := ""
-				if def.Name != "nearest_station" {
-					reason = ": " + truncate(strings.Join(strings.Fields(err.Error()), " "), maxLoggedError)
-				}
-				a.d.Env.Log.ErrLine("[Tool] " + def.Name + " error: result does not match the output schema" + reason)
+				// The reason is not logged: it quotes the result, which can
+				// repeat what the rider asked for.
+				a.d.Env.Log.ErrLine("[Tool] " + def.Name + " error: result does not match the output schema")
 				return toolError("MCP error -32602: Output validation error: Invalid structured content for tool " + def.Name), nil
 			}
 		}
@@ -113,7 +107,7 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 func (a *app) callTool(ctx context.Context, name string, args json.RawMessage) (result tools.Result, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = fmt.Errorf("panic: %v", r)
+			err = panicError{panicSite()}
 		}
 	}()
 	if a.d.Tools == nil {
@@ -134,19 +128,6 @@ func jsonTextTruthy(text string) bool {
 	}
 	v, err := parseJSON([]byte(text))
 	return err == nil && valTruthy(v)
-}
-
-// logToolCall writes "[Tool] <name> called: { key: value, ... }" for the
-// accepted arguments, with GPS coordinates left out.
-func (a *app) logToolCall(name string, args *compat.Object) {
-	var parts []string
-	if safe := redactToolArgs(name, args); safe != nil {
-		for _, k := range safe.Keys() {
-			v, _ := safe.Get(k)
-			parts = append(parts, k+": "+string(valJSON(v)))
-		}
-	}
-	a.d.Env.Log.Line("[Tool] " + name + " called: { " + strings.Join(parts, ", ") + " }")
 }
 
 // logToolResult writes "[Tool] <name> completed: <summary>", the summary
@@ -180,7 +161,7 @@ func resultSummary(text string) (string, bool) {
 		return valString(valLength(x)), true
 	}
 	if valGet(parsed, "status") == "error" {
-		return "error: " + valString(valGet(parsed, "message")), true
+		return "error", true // the message can quote the rider's search
 	}
 	if arr, isArray := data.([]any); isArray {
 		return fmt.Sprintf("%d result(s)", len(arr)), true
@@ -215,26 +196,6 @@ func resultSummary(text string) (string, bool) {
 		return valString(v) + " trip(s), " + valString(valGet(data, "activeAlerts")) + " alert(s)", true
 	}
 	return "ok", true
-}
-
-// redactToolArgs keeps rider GPS coordinates out of the logs: a copy of args
-// without lat and lon for nearest_station. Anything but an object gives nil
-// (logged as null). tool is the request's params.name, of any JSON type.
-func redactToolArgs(tool any, args any) *compat.Object {
-	obj, ok := args.(*compat.Object)
-	if !ok || obj == nil {
-		return nil
-	}
-	safe := compat.NewObject()
-	for _, k := range obj.Keys() {
-		v, _ := obj.Get(k)
-		safe.Set(k, v)
-	}
-	if tool == "nearest_station" {
-		safe.Delete("lat")
-		safe.Delete("lon")
-	}
-	return safe
 }
 
 // truncate cuts s to at most max bytes, on a character boundary.

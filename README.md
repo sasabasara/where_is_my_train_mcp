@@ -93,7 +93,7 @@ docker run -p 3000:3000 where-is-my-train
 
 Tests run on recorded MTA data and include local HTTP/MCP integration checks, which require permission to listen on localhost.
 
-The server is stateless: it keeps no MCP sessions. Request logs omit GPS coordinates from `nearest_station` calls.
+The server is stateless: it keeps no MCP sessions. Logs hold operational fields only (tool, outcome, timing), never tool arguments, coordinates or client addresses.
 
 ## License
 

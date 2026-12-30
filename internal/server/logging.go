@@ -5,16 +5,21 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
+	"path/filepath"
+	"runtime"
+	"strconv"
 	"strings"
 
-	"whereismytrain/internal/compat"
 	"whereismytrain/internal/env"
 )
 
-// requestEvent is the "wide event": one JSON line per HTTP request. The fields
-// and their order are fixed, so that existing log queries keep working.
+// requestEvent is the "wide event": one JSON line per HTTP request. It holds
+// operational fields only. Whatever a client can choose freely (arguments,
+// request ids, session ids, unknown names and paths) is left out or logged as
+// "other".
 type requestEvent struct {
 	RequestID string `json:"requestId"`
 	Timestamp string `json:"timestamp"`
@@ -22,12 +27,9 @@ type requestEvent struct {
 	Method    string          `json:"method"`
 	Path      string          `json:"path"`
 	MCPMethod json.RawMessage `json:"mcpMethod"`
-	MCPID     json.RawMessage `json:"mcpId"`
 	ToolName  json.RawMessage `json:"toolName"`
-	ToolArgs  json.RawMessage `json:"toolArgs"`
 
-	SessionID  *string `json:"sessionId"`
-	ClientType string  `json:"clientType"`
+	ClientType string `json:"clientType"`
 
 	StatusCode   int             `json:"statusCode"`
 	Success      bool            `json:"success"`
@@ -43,9 +45,115 @@ type requestEvent struct {
 
 var jsonNull = json.RawMessage("null")
 
-// requestBody is what the log needs from a parsed JSON-RPC request body.
+// otherValue is logged for a value that is not one the server knows.
+const otherValue = "other"
+
+var (
+	jsonOther = json.RawMessage(`"` + otherValue + `"`)
+
+	httpMethods = nameSet("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "CONNECT", "TRACE")
+
+	mcpMethods = nameSet("initialize", "ping", "server/discover", "subscriptions/listen",
+		"tools/list", "tools/call", "prompts/list", "prompts/get",
+		"resources/list", "resources/read", "resources/templates/list", "resources/subscribe", "resources/unsubscribe",
+		"completion/complete", "logging/setLevel",
+		"notifications/initialized", "notifications/cancelled", "notifications/progress", "notifications/roots/list_changed")
+
+	// calledNames are the names params.name can have: tools and prompts.
+	calledNames = func() map[string]bool {
+		names := map[string]bool{}
+		for _, def := range protocol.Tools {
+			names[def.Name] = true
+		}
+		for _, def := range protocol.Prompts {
+			names[def.Name] = true
+		}
+		return names
+	}()
+)
+
+func nameSet(names ...string) map[string]bool {
+	set := map[string]bool{}
+	for _, name := range names {
+		set[name] = true
+	}
+	return set
+}
+
+// knownName is s when it is in the set, and "other" otherwise.
+func knownName(set map[string]bool, s string) string {
+	if set[s] {
+		return s
+	}
+	return otherValue
+}
+
+// knownJSON is knownName for a JSON value of any type.
+func knownJSON(set map[string]bool, v any) json.RawMessage {
+	if s, ok := v.(string); ok && set[s] {
+		return valJSON(s)
+	}
+	return jsonOther
+}
+
+// loggedPath is the route a request is for, not the path as it was sent.
+func loggedPath(r *http.Request) string {
+	switch path := requestPath(r); {
+	case path == "/", path == "/mcp", path == "/.well-known/mcp/server-card.json":
+		return path
+	case strings.HasPrefix(path, "/mcp/"):
+		return "/mcp/*"
+	}
+	return otherValue
+}
+
+// panicError is a panic in a tool, by the place in the code where it happened.
+type panicError struct{ site string }
+
+func (e panicError) Error() string { return "panic at " + e.site }
+
+// panicSite names the file and line that panicked. The panic value is not
+// logged: it can hold input. Call it from the deferred function that recovers.
+func panicSite() string {
+	pcs := make([]uintptr, 64)
+	frames := runtime.CallersFrames(pcs[:runtime.Callers(1, pcs)])
+	for panicking := false; ; {
+		frame, more := frames.Next()
+		if panicking && !strings.HasPrefix(frame.Function, "runtime.") {
+			return codeSite(frame)
+		}
+		panicking = panicking || frame.Function == "runtime.gopanic"
+		if !more {
+			return "unknown"
+		}
+	}
+}
+
+// codeSite is "file.go:12", without the directory.
+func codeSite(frame runtime.Frame) string {
+	if frame.File == "" {
+		return "unknown"
+	}
+	return filepath.Base(frame.File) + ":" + strconv.Itoa(frame.Line)
+}
+
+// errorKind describes a tool's error without its text.
+func errorKind(err error) string {
+	var p panicError
+	switch {
+	case errors.As(err, &p):
+		return p.Error()
+	case errors.Is(err, context.DeadlineExceeded):
+		return "timeout"
+	case errors.Is(err, context.Canceled):
+		return "canceled"
+	}
+	return "internal error"
+}
+
+// requestBody is what the server needs from a parsed JSON-RPC request body.
 type requestBody struct {
-	mcpMethod, mcpID, toolName, toolArgs json.RawMessage
+	mcpMethod, toolName json.RawMessage // for the log
 
 	// For the "method not found" answer (see sdkWriter.finish): set when the
 	// body is one JSON-RPC message with a string method.
@@ -55,32 +163,26 @@ type requestBody struct {
 }
 
 func emptyRequestBody() requestBody {
-	return requestBody{mcpMethod: jsonNull, mcpID: jsonNull, toolName: jsonNull, toolArgs: jsonNull}
+	return requestBody{mcpMethod: jsonNull, toolName: jsonNull}
 }
 
-// describeRequestBody reads the logged fields from a parsed body: method, id,
-// params.name and params.arguments (redacted, see redactToolArgs). A field that
-// is missing or null is logged as null; so is an empty method or name.
+// describeRequestBody reads method, id and params.name from a parsed body. The
+// id is for the answer only. A method or name that is missing, null or empty is
+// logged as null, and one the server does not know as "other".
 func describeRequestBody(body any) requestBody {
 	rb := emptyRequestBody()
 	if method := valGet(body, "method"); valTruthy(method) {
-		rb.mcpMethod = valJSON(method)
+		rb.mcpMethod = knownJSON(mcpMethods, method)
 		if s, ok := method.(string); ok {
 			rb.method = s
 		}
 	}
 	if id := valGet(body, "id"); !valNullish(id) {
-		rb.mcpID = valJSON(id)
 		rb.hasID = true
-		rb.id = rb.mcpID
+		rb.id = valJSON(id)
 	}
-	params := valGet(body, "params")
-	name := valGet(params, "name")
-	if valTruthy(name) {
-		rb.toolName = valJSON(name)
-	}
-	if safe := redactToolArgs(name, valGet(params, "arguments")); safe != nil {
-		rb.toolArgs = valJSON(safe)
+	if name := valGet(valGet(body, "params"), "name"); valTruthy(name) {
+		rb.toolName = knownJSON(calledNames, name)
 	}
 	return rb
 }
@@ -173,31 +275,13 @@ func newRequestID() string {
 	return hex.EncodeToString(b[:])
 }
 
-// sessionIDPrefix is the first 8 characters of the Mcp-Session-Id a client sent
-// (one it got from version 1.x, which had sessions), or nil. The server ignores
-// the header; it is logged to see how many such clients remain.
-func sessionIDPrefix(h http.Header) *string {
-	values := h.Values("Mcp-Session-Id")
-	if len(values) == 0 {
-		return nil
-	}
-	prefix := compat.Slice(strings.Join(values, ", "), 0, 8)
-	if prefix == "" {
-		return nil
-	}
-	return &prefix
-}
-
-// maxSDKLogLine bounds one line of the SDK's own log.
-const maxSDKLogLine = 500
-
-// sdkLogHandler passes the MCP SDK's warnings and errors on to the error log,
-// one line each: "[MCP] sdk: <message> key=value ...". The SDK's routine
-// records (a stateless server opens a session per request, logged at info
-// level) are dropped.
+// sdkLogHandler notes the MCP SDK's warnings and errors in the error log, one
+// line each: "[MCP] sdk: ERROR server.go:12 method=ping". The text and the other
+// attributes are left out, because they can quote the request; the place in the
+// SDK's code tells which message it was. The SDK's routine records (a stateless
+// server opens a session per request, logged at info level) are dropped.
 type sdkLogHandler struct {
-	log   *env.Logger
-	attrs []slog.Attr
+	log *env.Logger
 }
 
 func newSDKLogger(log *env.Logger) *slog.Logger {
@@ -209,26 +293,32 @@ func (h sdkLogHandler) Enabled(_ context.Context, level slog.Level) bool {
 }
 
 func (h sdkLogHandler) Handle(_ context.Context, record slog.Record) error {
-	var line strings.Builder
-	line.WriteString("[MCP] sdk: ")
-	line.WriteString(record.Message)
-	add := func(a slog.Attr) bool {
-		line.WriteString(" " + a.Key + "=" + a.Value.Resolve().String())
+	frame, _ := runtime.CallersFrames([]uintptr{record.PC}).Next()
+	line := "[MCP] sdk: " + record.Level.String() + " " + codeSite(frame)
+	record.Attrs(func(a slog.Attr) bool {
+		if a.Key == "method" {
+			line += " method=" + knownName(mcpMethods, a.Value.Resolve().String())
+		}
 		return true
-	}
-	for _, a := range h.attrs {
-		add(a)
-	}
-	record.Attrs(add)
-	// One line, whatever the message holds, and not a long one.
-	h.log.ErrLine(truncate(strings.Join(strings.Fields(line.String()), " "), maxSDKLogLine))
+	})
+	h.log.ErrLine(line)
 	return nil
 }
 
-func (h sdkLogHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
-	h.attrs = append(h.attrs[:len(h.attrs):len(h.attrs)], attrs...)
-	return h
-}
+// WithAttrs and WithGroup keep the handler as it is: only "method" is logged,
+// and the SDK gives it with the record.
+func (h sdkLogHandler) WithAttrs([]slog.Attr) slog.Handler { return h }
+func (h sdkLogHandler) WithGroup(string) slog.Handler      { return h }
 
-// WithGroup keeps the handler as it is: the lines are flat.
-func (h sdkLogHandler) WithGroup(string) slog.Handler { return h }
+// httpErrorLog takes what net/http itself logs. That can hold a client address
+// or a panic value, so only failures to accept connections are passed on.
+type httpErrorLog struct{ log *env.Logger }
+
+func (w httpErrorLog) Write(p []byte) (int, error) {
+	line := "[HTTP] server warning"
+	if strings.HasPrefix(string(p), "http: Accept error") {
+		line = "[HTTP] " + strings.TrimSpace(string(p))
+	}
+	w.log.ErrLine(line)
+	return len(p), nil
+}

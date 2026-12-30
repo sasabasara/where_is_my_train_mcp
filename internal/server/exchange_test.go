@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"testing"
@@ -73,7 +75,7 @@ const (
 	jsonNotFound = "decision 5: errors are JSON-RPC shaped; Express answered with an HTML page"
 	// A 404 is a JSON-RPC error now; and request bodies are only read on /mcp.
 	notFoundEvent  = `{"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`
-	bodyNotParsed  = `{"mcpMethod":null,"mcpId":null,"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`
+	bodyNotParsed  = `{"mcpMethod":null,"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`
 	noEcho         = "decision 3: the answer does not repeat the offending value"
 	requestShape   = "the request itself is malformed: a JSON-RPC error as from the reference server, with code -32602 (invalid params) where that said -32603 with a dump of the validation error"
 	methodNotAllow = "Method Not Allowed"
@@ -235,7 +237,7 @@ var answers = map[string]goAnswer{
 	"http-delete-mcp-no-session":      notAllowedAnswer.withEvent(failed(405, -32000)),
 	"http-delete-mcp-unknown-session": notAllowedAnswer.withEvent(failed(405, -32000)),
 	"http-delete-session":             notAllowedAnswer.withEvent(failed(405, -32000)),
-	"http-put-mcp":                    {status: 405, body: rpcErrorJSON(-32000, methodNotAllow), why: "SDK streamable.go:417-423: /mcp exists, the method does not (Express: 404 HTML page); the body is not read", event: `{"mcpMethod":null,"mcpId":null,"statusCode":405,"errorCode":-32000,"errorMessage":"JSON-RPC request failed"}`},
+	"http-put-mcp":                    {status: 405, body: rpcErrorJSON(-32000, methodNotAllow), why: "SDK streamable.go:417-423: /mcp exists, the method does not (Express: 404 HTML page); the body is not read", event: `{"mcpMethod":null,"statusCode":405,"errorCode":-32000,"errorMessage":"JSON-RPC request failed"}`},
 	"http-post-unknown-session":       {sdkExtras: true, why: stateless, event: succeeded},
 	"http-post-inherited-key-session": {sdkExtras: true, why: stateless, event: succeeded},
 	"http-post-deleted-session":       {sdkExtras: true, why: stateless, event: succeeded},
@@ -243,12 +245,12 @@ var answers = map[string]goAnswer{
 	"http-post-no-session-ping":       {status: 200, body: `{"jsonrpc":"2.0","id":2,"result":{}}`, why: stateless, event: succeeded},
 	"http-post-no-session-tools-call": {status: 200, why: stateless, event: succeeded,
 		body:      fmt.Sprintf(`{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":%q}],"structuredContent":%s}}`, okText, okText),
-		toolLines: []string{`[Tool] find_station called: { query: "union square" }`, `[Tool] find_station completed: 3 trip(s), 1 alert(s)`}},
+		toolLines: []string{`[Tool] find_station called`, `[Tool] find_station completed: 3 trip(s), 1 alert(s)`}},
 	"http-empty-body": {status: 400, body: rpcErrorJSON(-32000, "POST requires a non-empty body"),
 		why: "same status and code; SDK streamable.go:1594-1597 (reference server: the session error, having read an empty body as {})"},
 	"http-gzip-body": {status: 415, body: rpcErrorJSON(-32600, "Invalid request: unsupported content encoding"),
 		why:   "decision 5: compressed request bodies are refused (the reference server inflated them)",
-		event: `{"mcpMethod":null,"mcpId":null,"statusCode":415,"success":false,"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`},
+		event: `{"mcpMethod":null,"statusCode":415,"success":false,"errorCode":-32600,"errorMessage":"JSON-RPC request failed"}`},
 	"http-unknown-content-encoding": {status: 415, body: rpcErrorJSON(-32600, "Invalid request: unsupported content encoding"),
 		why: "same status and code; the encoding's name is not repeated"},
 	"http-wrong-content-type": {status: 415, body: rpcErrorJSON(-32000, "Content-Type must be 'application/json'"), why: sdkWording},
@@ -311,7 +313,7 @@ var answers = map[string]goAnswer{
 		}},
 	"new-protocol-tools-call": {status: 200, why: "decision 1: the 2026-07-28 revision is served", event: succeeded,
 		body:      fmt.Sprintf(`{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"where-is-my-train-mta","version":%q}},"content":[{"type":"text","text":%q}],"structuredContent":%s}}`, Version, okText, okText),
-		toolLines: []string{`[Tool] find_station called: { query: "union square" }`, `[Tool] find_station completed: 3 trip(s), 1 alert(s)`}},
+		toolLines: []string{`[Tool] find_station called`, `[Tool] find_station completed: 3 trip(s), 1 alert(s)`}},
 
 	// ---- rate limit ----
 	"rate-limit-request-1":    {elsewhere: "TestRateLimitHeadersMatchReference"},
@@ -327,10 +329,9 @@ var answers = map[string]goAnswer{
 const noListChanges = `{"prompts":{},"resources":{},"tools":{}}`
 
 // initializeAnswer: the recorded result with the new version and without
-// listChanged. No session is created, so there is no Mcp-Session-Id to log.
+// listChanged.
 var initializeAnswer = goAnswer{status: 200,
-	why:   "decision 8: version 2.1.3; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
-	event: `{"sessionId":null}`,
+	why: "decision 8: version 2.1.3; decision 1: no session, so no Mcp-Session-Id; the lists never change, so listChanged is not announced (lead's decision)",
 	check: func(t *testing.T, e *exchange, resp *httpResponse) {
 		want := e.responseJSON(t)
 		result := at(t, want, "result").(map[string]any)
@@ -408,8 +409,10 @@ func normalizeEvent(line string) string {
 	return timestampPattern.ReplaceAllString(line, `"timestamp":"2000-01-01T00:00:00.000Z"`)
 }
 
-// expectedEvent is the recorded event with the given members replaced. The
-// order of the members is kept.
+// expectedEvent is the recorded event as this server logs it: without the
+// members a client fills in, with unknown names as "other", with the route for
+// the path, and with the given members replaced. The order of the members is
+// kept.
 func expectedEvent(t *testing.T, recordedEvent, overrides string) string {
 	t.Helper()
 	parsed, err := parseJSON([]byte(recordedEvent))
@@ -417,6 +420,18 @@ func expectedEvent(t *testing.T, recordedEvent, overrides string) string {
 		t.Fatalf("recorded event is not JSON: %v", err)
 	}
 	event := parsed.(*compat.Object)
+	for _, k := range []string{"mcpId", "toolArgs", "sessionId"} {
+		event.Delete(k)
+	}
+	for k, known := range map[string]map[string]bool{"mcpMethod": mcpMethods, "toolName": calledNames} {
+		if v, _ := event.Get(k); v != nil {
+			name, _ := v.(string)
+			event.Set(k, knownName(known, name))
+		}
+	}
+	if path, ok := event.Get("path"); ok {
+		event.Set("path", loggedPath(&http.Request{URL: &url.URL{Path: path.(string)}}))
+	}
 	if overrides != "" {
 		changes, err := parseJSON([]byte(overrides))
 		if err != nil {
@@ -431,6 +446,21 @@ func expectedEvent(t *testing.T, recordedEvent, overrides string) string {
 		}
 	}
 	return string(valJSON(event))
+}
+
+// withoutInput is the recorded tool lines without the arguments and the error
+// messages, which this server does not log.
+func withoutInput(lines []string) []string {
+	var out []string
+	for _, line := range lines {
+		if before, _, found := strings.Cut(line, " called: {"); found {
+			line = before + " called"
+		} else if before, _, found := strings.Cut(line, " completed: error: "); found {
+			line = before + " completed: error"
+		}
+		out = append(out, line)
+	}
+	return out
 }
 
 func TestExchangesAgainstReference(t *testing.T) {
@@ -562,6 +592,7 @@ func TestExchangesAgainstReference(t *testing.T) {
 			if want.toolLines != nil {
 				wantLines = want.toolLines
 			}
+			wantLines = withoutInput(wantLines)
 			if (len(calls) == 1) != (len(wantLines) > 0) {
 				t.Errorf("tool handler called %d time(s), expected log lines %q", len(calls), wantLines)
 			}
@@ -597,12 +628,13 @@ func TestExchangesAgainstReference(t *testing.T) {
 			recordedEvent := *e.Log.Event
 			if !strings.HasSuffix(recordedEvent, "}") {
 				// The recorder cut an event too long to keep (90 KB of tool
-				// arguments). Its start must match; the rest is the outcome.
-				if !strings.HasPrefix(events[0], recordedEvent) {
-					t.Errorf("event starts\n     %s\nwant %s", truncate(events[0], 300), truncate(recordedEvent, 300))
-				}
-				if !strings.HasSuffix(events[0], `,"sessionId":"00000000","clientType":"unknown","statusCode":200,"success":false,"errorCode":null,"errorMessage":"Tool returned an error","durationMs":0,"activeSessions":0}`) {
-					t.Errorf("event ends %s", events[0][max(0, len(events[0])-220):])
+				// arguments, which are not logged here). Compare what comes
+				// before them; the rest is the outcome.
+				before, _, _ := strings.Cut(recordedEvent, `,"toolArgs":`)
+				wantEvent := expectedEvent(t, before+"}", "")
+				wantEvent = strings.TrimSuffix(wantEvent, "}") + `,"clientType":"unknown","statusCode":200,"success":false,"errorCode":null,"errorMessage":"Tool returned an error","durationMs":0,"activeSessions":0}`
+				if events[0] != wantEvent {
+					t.Errorf("request event:\n got %s\nwant %s", truncate(events[0], 600), wantEvent)
 				}
 				return
 			}

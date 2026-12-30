@@ -118,7 +118,7 @@ func (a *app) recoverMiddleware(next mcp.MethodHandler) mcp.MethodHandler {
 	return func(ctx context.Context, method string, req mcp.Request) (result mcp.Result, err error) {
 		defer func() {
 			if r := recover(); r != nil {
-				a.d.Env.Log.ErrLine("[MCP] " + truncate(method, 100) + " panic: " + truncate(fmt.Sprint(r), maxLoggedError))
+				a.d.Env.Log.ErrLine("[MCP] " + knownName(mcpMethods, method) + " panic at " + panicSite())
 				result, err = nil, &jsonrpc.Error{Code: jsonrpc.CodeInternalError, Message: "Internal error"}
 			}
 		}()

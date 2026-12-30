@@ -8,11 +8,11 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-	"unicode/utf8"
 
 	"whereismytrain/internal/env"
 	"whereismytrain/internal/tools"
@@ -135,7 +135,7 @@ func TestAPanicBehindMCPIsAnInternalError(t *testing.T) {
 	if strings.Contains(string(resp.Body), "private") {
 		t.Error("the answer repeats the panic")
 	}
-	if got := ts.stderr.String(); got != "[HTTP] panic: private stack details\n" {
+	if got := ts.stderr.String(); !strings.HasPrefix(got, "[HTTP] panic at http_test.go:") {
 		t.Errorf("error log: %q", got)
 	}
 	if event := ts.lastEvent(t); event["statusCode"] != float64(500) || event["success"] != false || event["errorCode"] != float64(-32603) {
@@ -156,7 +156,7 @@ func TestAToolFailureIsLoggedDespiteHTTP200(t *testing.T) {
 	if resp.Status != 200 || at(t, resp.JSON(t), "result", "isError") != true || at(t, resp.JSON(t), "id") != float64(0) {
 		t.Fatalf("%d %s", resp.Status, resp.Body)
 	}
-	if event := ts.lastEvent(t); event["mcpId"] != float64(0) || event["success"] != false || event["errorMessage"] != "Tool returned an error" {
+	if event := ts.lastEvent(t); event["success"] != false || event["errorMessage"] != "Tool returned an error" {
 		t.Errorf("event: %v", event)
 	}
 }
@@ -194,58 +194,80 @@ func TestInvalidArgumentsAreLoggedAsAFailure(t *testing.T) {
 	}
 }
 
-// Rider coordinates never reach the log: not in the request event, not in the
-// tool lines, not when the call fails, not when the arguments are refused.
-func TestGPSCoordinatesAreNotLogged(t *testing.T) {
-	ts := newTestServer(t)
-	const lat, lon = "40.735912345", "-73.990612345"
-	call := func(arguments string) string {
-		return `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"nearest_station","arguments":` + arguments + `}}`
+// Nothing a client chooses reaches the log: not in the request event, not in
+// the tool lines, not when the call fails, panics or is refused.
+func TestInputIsNeverLogged(t *testing.T) {
+	const secret, lat, lon = "zq-secret", "40.735912345", "-73.990612345"
+	call := func(tool, arguments string) string {
+		return `{"jsonrpc":"2.0","id":"` + secret + `","method":"tools/call","params":{"name":"` + tool + `","arguments":` + arguments + `}}`
 	}
-	assertClean := func(what string) {
-		t.Helper()
-		for _, log := range []string{ts.stdout.String(), ts.stderr.String()} {
-			if strings.Contains(log, lat) || strings.Contains(log, lon) || strings.Contains(log, "40.7359") {
-				t.Errorf("%s: coordinates in the log:\n%s", what, log)
+	search := call("find_station", `{"query":"`+secret+`"}`)
+	near := call("nearest_station", `{"lat":`+lat+`,"lon":`+lon+`,"service_filter":["`+secret+`"]}`)
+	refused := call("nearest_station", `{"lat":`+lat+`,"lon":`+lon+`,"limit":"`+secret+`"}`)
+	misplaced := call("find_station", `{"query":"x","lat":`+lat+`,"`+secret+`":1}`)
+
+	quote := func(_ string, args json.RawMessage) string { return secret + " " + string(args) }
+	answers := map[string]func(string, json.RawMessage) (tools.Result, error){
+		"success": nil,
+		"tool error": func(name string, args json.RawMessage) (tools.Result, error) {
+			text, _ := json.Marshal(map[string]any{"status": "error", "data": nil, "message": quote(name, args), "metadata": map[string]any{"timestamp": 1}})
+			return tools.Result{Text: string(text), IsError: true}, nil
+		},
+		"schema mismatch": func(name string, args json.RawMessage) (tools.Result, error) {
+			text, _ := json.Marshal(map[string]any{"status": quote(name, args)})
+			return tools.Result{Text: string(text)}, nil
+		},
+		"failure": func(name string, args json.RawMessage) (tools.Result, error) {
+			return tools.Result{}, errors.New(quote(name, args))
+		},
+		"panic": func(name string, args json.RawMessage) (tools.Result, error) { panic(quote(name, args)) },
+	}
+	for kind, answer := range answers {
+		ts := newTestServer(t)
+		if answer != nil {
+			ts.tools.setAnswer(answer)
+		}
+		for _, body := range []string{search, near, refused, misplaced,
+			call(secret, `{}`),
+			`{"jsonrpc":"2.0","id":1,"method":"` + secret + `"}`,
+			`{"jsonrpc":"2.0","id":1,"method":"prompts/get","params":{"name":"check_train_arrivals","arguments":{"station":"` + secret + `"}}}`,
+			`{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"subway://` + secret + `"}}`,
+			`{"` + secret + `":`, `["` + secret + `"]`, `"` + secret + `"`,
+		} {
+			ts.post(t, body, "Mcp-Session-Id", secret, "User-Agent", secret)
+		}
+		ts.post(t, search, "MCP-Protocol-Version", secret)
+		ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"`+secret+`","params":{`+newProtocolMeta+`}}`, newProtocolHeaders(secret, "")...)
+		for _, path := range []string{"/" + secret, "/mcp/" + secret, "/mcp?q=" + secret + "&lat=" + lat} {
+			ts.do(t, httpRequest{Method: "GET", Path: path})
+		}
+		ts.do(t, httpRequest{Method: "ZQ-SECRET", Path: "/mcp"})
+
+		log := ts.stdout.String() + ts.stderr.String()
+		for _, value := range []string{secret, "ZQ-SECRET", "zq-secre", lat, lon, "40.7359"} {
+			if strings.Contains(log, value) {
+				t.Errorf("%s: %q is in the log:\n%s", kind, value, log)
 			}
 		}
+		// The tool itself does get the arguments, and its call is logged.
+		if calls := ts.tools.Calls(); len(calls) != 3 || calls[0].Args != `{"query":"`+secret+`"}` || !strings.Contains(calls[1].Args, lat) {
+			t.Errorf("%s: calls %v", kind, calls)
+		}
+		if !strings.Contains(log, "[Tool] nearest_station called\n") {
+			t.Errorf("%s: tool line missing:\n%s", kind, log)
+		}
 	}
+}
 
-	resp := ts.post(t, call(`{"lat":`+lat+`,"lon":`+lon+`,"limit":2}`))
-	if at(t, resp.JSON(t), "result").(map[string]any)["isError"] == true {
-		t.Fatalf("%s", resp.Body)
+// What net/http logs by itself can hold a client address or a panic value.
+func TestHTTPErrorLog(t *testing.T) {
+	out := &lockedBuffer{}
+	w := httpErrorLog{env.NewLogger(io.Discard, out)}
+	fmt.Fprint(w, "http: panic serving 203.0.113.7:4711: union square\ngoroutine 1\n")
+	fmt.Fprint(w, "http: Accept error: too many open files; retrying in 5ms\n")
+	if got, want := out.String(), "[HTTP] server warning\n[HTTP] http: Accept error: too many open files; retrying in 5ms\n"; got != want {
+		t.Errorf("logged %q, want %q", got, want)
 	}
-	// The tool itself does get them.
-	if calls := ts.tools.Calls(); len(calls) != 1 || calls[0].Args != `{"lat":`+lat+`,"lon":`+lon+`,"limit":2}` {
-		t.Errorf("calls: %v", calls)
-	}
-	if got := ts.lastEvent(t)["toolArgs"]; fmt.Sprint(got) != "map[limit:2]" {
-		t.Errorf("toolArgs: %v", got)
-	}
-	if !strings.Contains(ts.stdout.String(), "[Tool] nearest_station called: { limit: 2 }\n") {
-		t.Errorf("tool line missing:\n%s", ts.stdout.String())
-	}
-	assertClean("a successful call")
-
-	ts.post(t, call(`{"lat":`+lat+`,"lon":`+lon+`}`))
-	if got := ts.lastEvent(t)["toolArgs"]; fmt.Sprint(got) != "map[]" {
-		t.Errorf("toolArgs: %v", got)
-	}
-	assertClean("only coordinates")
-
-	ts.post(t, call(`{"lat":`+lat+`,"lon":`+lon+`,"limit":"many"}`))
-	assertClean("refused arguments")
-
-	ts.tools.setAnswer(func(string, json.RawMessage) (tools.Result, error) { return tools.Result{}, errors.New("feed down") })
-	ts.post(t, call(`{"lat":`+lat+`,"lon":`+lon+`}`))
-	if !strings.Contains(ts.stderr.String(), "[Tool] nearest_station error: feed down") {
-		t.Errorf("error log: %q", ts.stderr.String())
-	}
-	assertClean("a failing call")
-
-	ts.tools.setAnswer(func(string, json.RawMessage) (tools.Result, error) { panic("boom") })
-	ts.post(t, call(`{"lat":`+lat+`,"lon":`+lon+`}`))
-	assertClean("a panicking call")
 }
 
 func TestPreflightAllowsNewerMCPHeaders(t *testing.T) {
@@ -288,11 +310,11 @@ func TestToolErrorsAndPanicsGetTheGenericAnswer(t *testing.T) {
 				t.Errorf("%s %s: %d %s", def.Name, kind, resp.Status, resp.Body)
 			}
 			wantLog := map[string]string{
-				"error":         "[Tool] " + def.Name + " error: GTFS-RT feed ace: unexpected EOF\n",
-				"panic":         "[Tool] " + def.Name + " error: panic: index out of range [3] with length 2\n",
-				"panic (error)": "[Tool] " + def.Name + " error: panic: nil map\n",
+				"error":         "[Tool] " + def.Name + " error: internal error\n",
+				"panic":         "[Tool] " + def.Name + " error: panic at http_test.go:",
+				"panic (error)": "[Tool] " + def.Name + " error: panic at http_test.go:",
 			}[kind]
-			if got := ts.stderr.String(); got != wantLog {
+			if got := ts.stderr.String(); !strings.HasPrefix(got, wantLog) || strings.Count(got, "\n") != 1 {
 				t.Errorf("%s %s: error log %q, want %q", def.Name, kind, got, wantLog)
 			}
 			// The call was announced; no "completed" line follows a failure.
@@ -302,7 +324,7 @@ func TestToolErrorsAndPanicsGetTheGenericAnswer(t *testing.T) {
 					toolLines = append(toolLines, line)
 				}
 			}
-			if len(toolLines) != 1 || !strings.HasPrefix(toolLines[0], "[Tool] "+def.Name+" called: {") {
+			if len(toolLines) != 1 || toolLines[0] != "[Tool] "+def.Name+" called" {
 				t.Errorf("%s %s: tool lines %q", def.Name, kind, toolLines)
 			}
 			if event := ts.lastEvent(t); event["success"] != false || event["errorMessage"] != "Tool returned an error" || event["statusCode"] != float64(200) {
@@ -313,19 +335,6 @@ func TestToolErrorsAndPanicsGetTheGenericAnswer(t *testing.T) {
 				t.Errorf("%s %s: ping afterwards: %d", def.Name, kind, resp.Status)
 			}
 		}
-	}
-}
-
-func TestLoggedToolErrorIsBounded(t *testing.T) {
-	ts := newTestServer(t)
-	ts.tools.setAnswer(func(string, json.RawMessage) (tools.Result, error) {
-		return tools.Result{}, errors.New(strings.Repeat("é", 2000))
-	})
-	ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"service_status"}}`)
-	line := strings.TrimSuffix(ts.stderr.String(), "\n")
-	text := strings.TrimPrefix(line, "[Tool] service_status error: ")
-	if len(text) != 500 || strings.Trim(text, "é") != "" {
-		t.Errorf("logged error text is %d bytes: %s", len(text), truncate(line, 80))
 	}
 }
 
@@ -417,7 +426,7 @@ func TestResultsAreCheckedAgainstTheOutputSchema(t *testing.T) {
 	meta := `"message":"m","metadata":{"timestamp":1,"source":"s"}`
 	cases := []struct {
 		tool, text string
-		problem    string // part of the logged reason; "" means the result passes
+		problem    string // what is wrong with it; "" means the result passes
 	}{
 		{"service_status", `{"status":"success","data":{"line":"L","activeTrips":3},` + meta + `}`, ""},
 		{"service_status", `{"status":"success","data":null,` + meta + `}`, ""},
@@ -454,15 +463,9 @@ func TestResultsAreCheckedAgainstTheOutputSchema(t *testing.T) {
 			t.Errorf("%s %s: answered %s", c.tool, c.text, resp.Body)
 		}
 		prefix := "[Tool] " + c.tool + " error: result does not match the output schema"
-		if c.tool == "nearest_station" {
-			// No detail: it would quote the result, here with coordinates.
-			if errLog != prefix+"\n" {
-				t.Errorf("%s: error log %q", c.tool, errLog)
-			}
-			continue
-		}
-		if !strings.HasPrefix(errLog, prefix+": ") || !strings.Contains(errLog, c.problem) || strings.Count(errLog, "\n") != 1 || len(errLog) > 600 {
-			t.Errorf("%s %s: error log %q, want the reason to name %s", c.tool, c.text, errLog, c.problem)
+		// No detail: it would quote the result.
+		if errLog != prefix+"\n" {
+			t.Errorf("%s %s (%s): error log %q", c.tool, c.text, c.problem, errLog)
 		}
 	}
 }
@@ -525,7 +528,7 @@ func TestResourceFailures(t *testing.T) {
 		if d := diffJSON("", want, resp.JSON(t)); resp.Status != 200 || d != nil {
 			t.Errorf("%d %s", resp.Status, resp.Body)
 		}
-		if got := ts.stderr.String(); got != "[MCP] resources/read panic: nil pointer in describeComplex\n" {
+		if got := ts.stderr.String(); !strings.HasPrefix(got, "[MCP] resources/read panic at http_test.go:") {
 			t.Errorf("error log: %q", got)
 		}
 		if resp := ts.post(t, `{"jsonrpc":"2.0","id":2,"method":"ping"}`); resp.Status != 200 {
@@ -693,7 +696,7 @@ func TestRequestEventLines(t *testing.T) {
 		return tools.Result{Text: okText}, nil
 	})
 	ts.post(t, `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"next_trains","arguments":{"station":"times square"}}}`, userAgent...)
-	want := `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":"tools/call","mcpId":3,"toolName":"next_trains","toolArgs":{"station":"times square"},"sessionId":"ee3b853a","clientType":"claude-desktop","statusCode":200,"success":true,"errorCode":null,"errorMessage":null,"durationMs":74,"activeSessions":0}`
+	want := `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":"tools/call","toolName":"next_trains","clientType":"claude-desktop","statusCode":200,"success":true,"errorCode":null,"errorMessage":null,"durationMs":74,"activeSessions":0}`
 	if got := eventLine(t, ts); got != want {
 		t.Errorf("tool call:\n got %s\nwant %s", got, want)
 	}
@@ -701,28 +704,28 @@ func TestRequestEventLines(t *testing.T) {
 	// A tool call that fails.
 	ts.tools.setAnswer(func(string, json.RawMessage) (tools.Result, error) { return tools.Result{}, errors.New("no feeds") })
 	ts.post(t, `{"jsonrpc":"2.0","id":"req-4","method":"tools/call","params":{"name":"nearest_station","arguments":{"lat":40.75,"lon":-73.99,"radius":500}}}`)
-	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":"tools/call","mcpId":"req-4","toolName":"nearest_station","toolArgs":{"radius":500},"sessionId":null,"clientType":"unknown","statusCode":200,"success":false,"errorCode":null,"errorMessage":"Tool returned an error","durationMs":0,"activeSessions":0}`
+	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":"tools/call","toolName":"nearest_station","clientType":"unknown","statusCode":200,"success":false,"errorCode":null,"errorMessage":"Tool returned an error","durationMs":0,"activeSessions":0}`
 	if got := eventLine(t, ts); got != want {
 		t.Errorf("tool error:\n got %s\nwant %s", got, want)
 	}
 
 	// A JSON-RPC error.
 	ts.post(t, `{"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"no_such_prompt"}}`, "User-Agent", "node")
-	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":"prompts/get","mcpId":5,"toolName":"no_such_prompt","toolArgs":null,"sessionId":null,"clientType":"mcp-client","statusCode":200,"success":false,"errorCode":-32602,"errorMessage":"JSON-RPC request failed","durationMs":0,"activeSessions":0}`
+	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":"prompts/get","toolName":"other","clientType":"mcp-client","statusCode":200,"success":false,"errorCode":-32602,"errorMessage":"JSON-RPC request failed","durationMs":0,"activeSessions":0}`
 	if got := eventLine(t, ts); got != want {
 		t.Errorf("JSON-RPC error:\n got %s\nwant %s", got, want)
 	}
 
 	// A body that is not JSON.
 	ts.post(t, `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"nearest_station","arguments":{"lat":40.75,`, "User-Agent", "curl/8.7.1")
-	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":null,"mcpId":null,"toolName":null,"toolArgs":null,"sessionId":null,"clientType":"curl","statusCode":400,"success":false,"errorCode":-32700,"errorMessage":"JSON-RPC request failed","durationMs":0,"activeSessions":0}`
+	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"POST","path":"/mcp","mcpMethod":null,"toolName":null,"clientType":"curl","statusCode":400,"success":false,"errorCode":-32700,"errorMessage":"JSON-RPC request failed","durationMs":0,"activeSessions":0}`
 	if got := eventLine(t, ts); got != want {
 		t.Errorf("unparseable body:\n got %s\nwant %s", got, want)
 	}
 
 	// A page, by a browser.
 	ts.do(t, httpRequest{Method: "GET", Path: "/?utm=1", Headers: map[string]string{"User-Agent": "Mozilla/5.0 (Macintosh) Chrome/131"}})
-	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"GET","path":"/","mcpMethod":null,"mcpId":null,"toolName":null,"toolArgs":null,"sessionId":null,"clientType":"browser","statusCode":200,"success":true,"errorCode":null,"errorMessage":null,"durationMs":0,"activeSessions":0}`
+	want = `{"requestId":"00000000","timestamp":"2026-12-26T18:00:00.074Z","method":"GET","path":"/","mcpMethod":null,"toolName":null,"clientType":"browser","statusCode":200,"success":true,"errorCode":null,"errorMessage":null,"durationMs":0,"activeSessions":0}`
 	if got := eventLine(t, ts); got != want {
 		t.Errorf("page:\n got %s\nwant %s", got, want)
 	}
@@ -790,13 +793,13 @@ func TestNewHandlerWithMinimalDeps(t *testing.T) {
 	}
 }
 
-// Paths are matched and logged as they were sent.
-func TestPathsAreLoggedAsSent(t *testing.T) {
+// Paths are matched as they were sent, and logged as the route they match.
+func TestPathsAreLoggedAsRoutes(t *testing.T) {
 	ts := newTestServer(t)
 	if resp := ts.do(t, httpRequest{Method: "GET", Path: "/caf%C3%A9%20menu?x=%20"}); resp.Status != 404 {
 		t.Errorf("status %d", resp.Status)
 	}
-	if got := ts.lastEvent(t)["path"]; got != "/caf%C3%A9%20menu" {
+	if got := ts.lastEvent(t)["path"]; got != "other" {
 		t.Errorf("logged path %v", got)
 	}
 	// An encoded slash does not make another path of /mcp.
@@ -850,25 +853,6 @@ func TestBoundRPCError(t *testing.T) {
 	}
 }
 
-func TestSessionIDPrefix(t *testing.T) {
-	for _, c := range []struct {
-		values []string
-		want   string // "" = null
-	}{
-		{nil, ""}, {[]string{""}, ""}, {[]string{"ee3b853a-1111"}, "ee3b853a"}, {[]string{"short"}, "short"}, {[]string{"a", "b"}, "a, b"}, {[]string{"🚇🚇🚇🚇🚇"}, "🚇🚇🚇🚇"},
-	} {
-		h := http.Header{}
-		for _, v := range c.values {
-			h.Add("Mcp-Session-Id", v)
-		}
-		got := sessionIDPrefix(h)
-		if (got == nil) != (c.want == "") || (got != nil && *got != c.want) {
-			t.Errorf("sessionIDPrefix(%q) = %v, want %q", c.values, got, c.want)
-		}
-	}
-}
-
-// Whatever the SDK answers in plain text reaches the client as JSON-RPC.
 func TestPlainTextFromTheSDKBecomesJSONRPC(t *testing.T) {
 	cases := []struct {
 		status   int
@@ -880,7 +864,7 @@ func TestPlainTextFromTheSDKBecomesJSONRPC(t *testing.T) {
 		{400, "first line\nsecond line\n", rpcErrorJSON(-32000, "first line"), ""},
 		{409, "", rpcErrorJSON(-32000, "Conflict"), ""},
 		{400, strings.Repeat("a", 5000), rpcErrorJSON(-32000, strings.Repeat("a", 300)+"…"), ""},
-		{500, "failed connection\n", rpcErrorJSON(-32603, "Internal error"), "[MCP] HTTP 500: failed connection\n"},
+		{500, "failed connection\n", rpcErrorJSON(-32603, "Internal error"), "[MCP] HTTP 500\n"},
 	}
 	for _, c := range cases {
 		ts := newTestServer(t)
@@ -991,9 +975,9 @@ func TestUnknownToolNamedLikeAnObjectMember(t *testing.T) {
 	}
 }
 
-// The SDK's own warnings and errors are not dropped: they go to the error log
-// as single lines, "[MCP] sdk: ...", at most 500 bytes long. Its routine
-// records (one per request on a stateless server) are.
+// The SDK's own warnings and errors are not dropped: each is a line in the error
+// log with its place in the code. Its routine records (one per request on a
+// stateless server) are dropped.
 func TestSDKLogHandler(t *testing.T) {
 	out := &lockedBuffer{}
 	logger := newSDKLogger(env.NewLogger(io.Discard, out))
@@ -1005,28 +989,16 @@ func TestSDKLogHandler(t *testing.T) {
 	}
 
 	logger.Warn("failed to write response", "method", "tools/call", "id", 7, "error", errors.New("broken pipe"))
+	logger.Error("method invalid", "method", "no/such")
 	logger.Error("duplicate initialize request")
 	logger.With("session_id", "s1").Error("server\nconnect\tfailed", "error", "line one\nline two")
-	want := "[MCP] sdk: failed to write response method=tools/call id=7 error=broken pipe\n" +
-		"[MCP] sdk: duplicate initialize request\n" +
-		"[MCP] sdk: server connect failed session_id=s1 error=line one line two\n"
-	if got := out.String(); got != want {
-		t.Errorf("logged:\n%s\nwant:\n%s", got, want)
-	}
-
-	// With does not leak attributes into the logger it came from.
-	out.Reset()
-	logger.Warn("plain")
-	if got := out.String(); got != "[MCP] sdk: plain\n" {
-		t.Errorf("after With: %q", got)
-	}
-
-	// A long line is cut, on a character boundary.
-	out.Reset()
-	logger.Error("rejecting request", "version", strings.Repeat("é", 2000))
-	line := strings.TrimSuffix(out.String(), "\n")
-	if len(line) < 499 || len(line) > 500 || !strings.HasPrefix(line, "[MCP] sdk: rejecting request version=ééé") || !utf8.ValidString(line) {
-		t.Errorf("long line: %d bytes: %s", len(line), truncate(line, 80))
+	want := regexp.MustCompile(`^\[MCP\] sdk: WARN http_test\.go:\d+ method=tools/call
+\[MCP\] sdk: ERROR http_test\.go:\d+ method=other
+\[MCP\] sdk: ERROR http_test\.go:\d+
+\[MCP\] sdk: ERROR http_test\.go:\d+
+$`)
+	if got := out.String(); !want.MatchString(got) {
+		t.Errorf("logged:\n%s", got)
 	}
 }
 
@@ -1035,7 +1007,7 @@ func TestSDKWarningsReachTheErrorLog(t *testing.T) {
 	ts := newTestServer(t)
 	// A 2026-07-28 client calling a method that revision removed.
 	ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"ping","params":{`+newProtocolMeta+`}}`, newProtocolHeaders("ping", "")...)
-	if got := ts.stderr.String(); got != "[MCP] sdk: method removed in the new protocol method=ping\n" {
+	if got := ts.stderr.String(); !strings.HasPrefix(got, "[MCP] sdk: ERROR server.go:") || !strings.HasSuffix(got, " method=ping\n") {
 		t.Errorf("error log: %q", got)
 	}
 
