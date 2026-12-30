@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"hash/maphash"
 	"io"
 	"net"
 	"net/http"
@@ -325,8 +326,8 @@ func TestRateLimiterWithAFullTable(t *testing.T) {
 
 	// a's window has ended, b's and c's have not: there is room for one.
 	clock.Advance(30 * time.Second)
-	if remaining, reset, _ := l.hit("late"); remaining != 99 || reset != 60 || l.clients["late"] == nil || l.clients["a"] != nil {
-		t.Errorf("after one window ended: remaining %d, reset %d, table %v", remaining, reset, l.clients)
+	if _, reset, limited := l.hit("late"); !limited || reset != 30 || l.clients["late"] == nil || l.clients["a"] != nil {
+		t.Errorf("after one window ended: limited %v, reset %d, table %v", limited, reset, l.clients)
 	}
 	if !limited("b") {
 		t.Error("b lost its count when room was made")
@@ -349,4 +350,49 @@ func TestRateLimiterWithAFullTable(t *testing.T) {
 	}
 	l.maxKeys = 1
 	use("another", rateLimitMax)
+}
+
+// A client that moves from a shared window to one of its own keeps its count
+// and its deadline.
+func TestRateLimiterKeepsTheWindowWhenASlotFrees(t *testing.T) {
+	for _, used := range []int{40, rateLimitMax} {
+		clock := &fakeClock{now: time.Date(2026, 12, 26, 18, 0, 0, 0, time.UTC)}
+		l := newRateLimiter(clock.Now)
+		l.maxKeys = 1
+		l.hit("first")
+		clock.Advance(20 * time.Second)
+		for i := 0; i < used; i++ {
+			l.hit("rider")
+		}
+		if len(l.clients) != 1 || l.clients["rider"] != nil {
+			t.Fatalf("the table is not full: %v", l.clients)
+		}
+
+		// first's window ends; rider's has 20 seconds left.
+		clock.Advance(40 * time.Second)
+		remaining, reset, limited := l.hit("rider")
+		if l.clients["rider"] == nil || len(l.clients) != 1 {
+			t.Fatalf("rider did not get the free place: %v", l.clients)
+		}
+		if remaining != max(rateLimitMax-used-1, 0) || reset != 20 || limited != (used == rateLimitMax) {
+			t.Errorf("after %d requests: remaining %d, reset %d, limited %v", used, remaining, reset, limited)
+		}
+		// The shared window is left as it was, and is not the rider's any more.
+		shared := l.shared[maphash.String(l.seed, "rider")%rateLimitShared]
+		if shared.hits != used {
+			t.Errorf("the shared window has %d hits, want %d", shared.hits, used)
+		}
+		// When the window ends, a full allowance.
+		clock.Advance(20 * time.Second)
+		if remaining, reset, _ := l.hit("rider"); remaining != 99 || reset != 60 {
+			t.Errorf("next window: remaining %d, reset %d", remaining, reset)
+		}
+	}
+
+	// Without a live shared window a client starts at zero.
+	clock := &fakeClock{now: time.Date(2026, 12, 26, 18, 0, 0, 0, time.UTC)}
+	l := newRateLimiter(clock.Now)
+	if remaining, reset, _ := l.hit("new"); remaining != 99 || reset != 60 {
+		t.Errorf("new client: remaining %d, reset %d", remaining, reset)
+	}
 }

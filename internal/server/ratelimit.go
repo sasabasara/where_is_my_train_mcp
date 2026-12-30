@@ -66,11 +66,14 @@ func (l *rateLimiter) hit(key string) (remaining, resetSeconds int, limited bool
 
 	w := l.clients[key]
 	if w == nil {
+		w = &l.shared[maphash.String(l.seed, key)%rateLimitShared]
 		if len(l.clients) < l.maxKeys {
-			w = &rateWindow{}
+			// A client that was counted in a shared window goes on from there:
+			// its own window starts as a copy, which is renewed below when it
+			// has ended. The copy can hold other clients' requests too.
+			own := *w
+			w = &own
 			l.clients[key] = w
-		} else {
-			w = &l.shared[maphash.String(l.seed, key)%rateLimitShared]
 		}
 	}
 	if !now.Before(w.reset) {
