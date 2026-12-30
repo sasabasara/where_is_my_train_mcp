@@ -93,6 +93,8 @@ docker run -p 3000:3000 where-is-my-train
 
 Tests run on recorded MTA data and include local HTTP/MCP integration checks, which require permission to listen on localhost.
 
+Clients without an `Origin` header are allowed. For browser clients, the default is same-origin. To trust more, set `MCP_ALLOWED_ORIGINS` to exact comma-separated origins such as `https://example.org,https://example.org:8443`. Include the public HTTPS origin if TLS ends at a proxy and a browser calls the server through it. Paths and wildcards are ignored.
+
 The server is stateless: it keeps no MCP sessions. Logs hold operational fields only (tool, outcome, timing), never tool arguments, coordinates or client addresses.
 
 ## License

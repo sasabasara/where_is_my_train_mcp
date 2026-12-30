@@ -70,7 +70,7 @@ func TestRateLimitHeadersMatchReference(t *testing.T) {
 		t.Errorf("429 body differs from the reference server's:\n%s", strings.Join(d, "\n"))
 	}
 	for _, name := range []string{"ratelimit", "ratelimit-policy", "retry-after", "content-type",
-		"access-control-allow-origin", "access-control-allow-methods", "access-control-allow-headers", "access-control-expose-headers"} {
+		"access-control-allow-methods", "access-control-allow-headers", "access-control-expose-headers"} {
 		if got, want := resp.Header.Get(name), over.Response.Headers[name]; got != want || want == "" {
 			t.Errorf("429 %s = %q, the reference server sent %q", name, got, want)
 		}

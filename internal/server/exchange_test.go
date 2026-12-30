@@ -464,6 +464,7 @@ func withoutInput(lines []string) []string {
 }
 
 func TestExchangesAgainstReference(t *testing.T) {
+	t.Setenv("MCP_ALLOWED_ORIGINS", "https://example.com") // the origin of the recorded preflight
 	exchanges := loadExchanges(t)
 	for name := range exchanges {
 		if _, ok := answers[name]; !ok {
@@ -574,8 +575,14 @@ func TestExchangesAgainstReference(t *testing.T) {
 
 			// ---- headers every answer carries ----
 			for _, h := range []string{"access-control-allow-origin", "access-control-allow-methods", "access-control-allow-headers", "access-control-expose-headers"} {
-				if got := resp.Header.Get(h); got != e.Response.Headers[h] {
-					t.Errorf("%s: %q, the reference server sent %q", h, got, e.Response.Headers[h])
+				want := e.Response.Headers[h]
+				path, _, _ := strings.Cut(strings.ToLower(e.Request.Path), "?")
+				if h == "access-control-allow-origin" && strings.TrimSuffix(path, "/") == "/mcp" {
+					// The reference server allowed every origin on /mcp too.
+					want = e.Request.Headers["Origin"]
+				}
+				if got := resp.Header.Get(h); got != want {
+					t.Errorf("%s: %q, want %q", h, got, want)
 				}
 			}
 			if id := resp.Header.Get("Mcp-Session-Id"); id != "" {

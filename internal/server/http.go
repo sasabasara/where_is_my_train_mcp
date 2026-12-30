@@ -8,6 +8,8 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -28,6 +30,7 @@ type app struct {
 	d       Deps
 	mcp     http.Handler // the SDK handler behind /mcp
 	limiter *rateLimiter
+	origins map[string]bool // trusted browser origins, besides the server's own
 }
 
 func newApp(d Deps) *app {
@@ -44,7 +47,15 @@ func newApp(d Deps) *app {
 	}
 	d.Env = &e
 
-	a := &app{d: d, limiter: newRateLimiter(e.Now)}
+	a := &app{d: d, limiter: newRateLimiter(e.Now), origins: map[string]bool{}}
+	for _, entry := range strings.Split(os.Getenv("MCP_ALLOWED_ORIGINS"), ",") {
+		origin := strings.TrimSpace(entry)
+		u, err := url.Parse(origin)
+		if err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Hostname() != "" &&
+			origin == u.Scheme+"://"+u.Host && !strings.ContainsAny(origin, "*,") {
+			a.origins[origin] = true
+		}
+	}
 	server := a.newMCPServer()
 	a.mcp = mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return server },
@@ -63,9 +74,13 @@ func newApp(d Deps) *app {
 }
 
 func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	setCORSHeaders(w.Header(), r)
+	allowed := a.setCORSHeaders(w.Header(), r)
 	if r.Method == http.MethodOptions {
 		// Preflight: answered for every path, and not logged.
+		if !allowed {
+			writeOriginRefused(w)
+			return
+		}
 		writeBody(w, http.StatusOK, "text/plain; charset=utf-8", []byte("OK"))
 		return
 	}
@@ -87,14 +102,40 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeRPCError(rec, http.StatusInternalServerError, -32603, "Internal error")
 		}
 	}()
+	if !allowed {
+		writeOriginRefused(rec)
+		return
+	}
 	a.route(rec, r, &body)
 }
 
-// setCORSHeaders allows any origin. The allowed headers repeat what the
-// preflight asks for, so headers added by newer MCP versions work without
-// listing each one (there are no cookies or credentials here).
-func setCORSHeaders(h http.Header, r *http.Request) {
-	h.Set("Access-Control-Allow-Origin", "*")
+func writeOriginRefused(w http.ResponseWriter) {
+	writeRPCError(w, http.StatusForbidden, -32000, "Origin not allowed")
+}
+
+// setCORSHeaders sets the CORS headers and reports whether the request may go
+// on. On /mcp a browser must come from this server's own origin or a trusted one;
+// a client that sends no Origin is not a browser. Other paths allow any origin.
+// The allowed headers repeat what the preflight asks for, so headers added by
+// newer MCP versions work without listing each one (there are no cookies or
+// credentials here).
+func (a *app) setCORSHeaders(h http.Header, r *http.Request) bool {
+	if requestPath(r) == "/mcp" {
+		h.Add("Vary", "Origin")
+		if values := r.Header.Values("Origin"); len(values) != 0 {
+			scheme := "http://"
+			if r.TLS != nil {
+				scheme = "https://"
+			}
+			origin := values[0]
+			if len(values) != 1 || (origin != scheme+r.Host && !a.origins[origin]) {
+				return false
+			}
+			h.Set("Access-Control-Allow-Origin", origin)
+		}
+	} else {
+		h.Set("Access-Control-Allow-Origin", "*")
+	}
 	h.Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
 	if requested, ok := r.Header["Access-Control-Request-Headers"]; ok {
 		h.Set("Access-Control-Allow-Headers", strings.Join(requested, ", "))
@@ -102,6 +143,7 @@ func setCORSHeaders(h http.Header, r *http.Request) {
 		h.Set("Access-Control-Allow-Headers", "Content-Type, mcp-session-id, mcp-protocol-version")
 	}
 	h.Set("Access-Control-Expose-Headers", "mcp-session-id")
+	return true
 }
 
 // requestPath is the path routes are matched by: as it was sent (still

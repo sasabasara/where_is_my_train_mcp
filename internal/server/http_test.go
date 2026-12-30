@@ -270,6 +270,57 @@ func TestHTTPErrorLog(t *testing.T) {
 	}
 }
 
+func TestOriginPolicy(t *testing.T) {
+	t.Setenv("MCP_ALLOWED_ORIGINS", "https://trusted.test:444, *, null, https://other.test/path")
+	out := &lockedBuffer{}
+	handler := NewHandler(Deps{Env: &env.Env{Log: env.NewLogger(out, out)}})
+	send := func(method, path string, origins ...string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, "https://train.test"+path, strings.NewReader(pingBody))
+		for k, v := range jsonHeaders {
+			req.Header.Set(k, v)
+		}
+		for _, origin := range origins {
+			req.Header.Add("Origin", origin)
+		}
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+		return w
+	}
+	for _, path := range []string{"/mcp", "/MCP/"} {
+		for _, method := range []string{"POST", "OPTIONS"} {
+			for _, tc := range []struct {
+				origins []string
+				want    int
+			}{
+				{nil, 200}, {[]string{"https://train.test"}, 200}, {[]string{"https://trusted.test:444"}, 200},
+				{[]string{"https://train.test.invalid"}, 403}, {[]string{"http://train.test"}, 403},
+				{[]string{"https://trusted.test"}, 403}, {[]string{"null"}, 403}, {[]string{""}, 403},
+				{[]string{"https://train.test", "https://train.test"}, 403}, {[]string{"https://other.test/path"}, 403},
+			} {
+				w := send(method, path, tc.origins...)
+				wantOrigin := ""
+				if tc.want == 200 && len(tc.origins) == 1 {
+					wantOrigin = tc.origins[0]
+				}
+				if w.Code != tc.want || w.Header().Get("Access-Control-Allow-Origin") != wantOrigin || w.Header().Get("Vary") != "Origin" {
+					t.Errorf("%s %s %q: %d %v", method, path, tc.origins, w.Code, w.Header())
+				}
+			}
+		}
+	}
+	// Other paths stay open to every origin.
+	for _, path := range []string{"/", "/.well-known/mcp/server-card.json"} {
+		for _, method := range []string{"GET", "OPTIONS"} {
+			if w := send(method, path, "https://elsewhere.test"); w.Code != 200 || w.Header().Get("Access-Control-Allow-Origin") != "*" {
+				t.Errorf("%s %s: %d %v", method, path, w.Code, w.Header())
+			}
+		}
+	}
+	if strings.Contains(out.String(), ".test") || !strings.Contains(out.String(), `"statusCode":403`) {
+		t.Errorf("refused requests are logged without the origin:\n%s", out.String())
+	}
+}
+
 func TestPreflightAllowsNewerMCPHeaders(t *testing.T) {
 	ts := newTestServer(t)
 	resp := ts.do(t, httpRequest{Method: "OPTIONS", Path: "/mcp", Headers: map[string]string{"Access-Control-Request-Headers": "mcp-protocol-version,x-client-feature"}})
