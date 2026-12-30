@@ -1,6 +1,7 @@
 package server
 
 import (
+	"hash/maphash"
 	"math"
 	"net"
 	"net/http"
@@ -16,9 +17,11 @@ import (
 const (
 	rateLimitMax    = 100
 	rateLimitWindow = 60 * time.Second
-	// rateLimitMaxKeys bounds the table. When it is full of live windows a new
-	// client is let through uncounted rather than refused.
+	// rateLimitMaxKeys bounds the table. When it is full of live windows, new
+	// clients are counted in rateLimitShared windows, each shared by the clients
+	// whose key hashes to it.
 	rateLimitMaxKeys = 10000
+	rateLimitShared  = 64
 )
 
 type rateWindow struct {
@@ -27,15 +30,18 @@ type rateWindow struct {
 }
 
 type rateLimiter struct {
-	now func() time.Time
+	now     func() time.Time
+	maxKeys int
+	seed    maphash.Seed
 
 	mu        sync.Mutex
 	clients   map[string]*rateWindow
+	shared    [rateLimitShared]rateWindow
 	lastSweep time.Time
 }
 
 func newRateLimiter(now func() time.Time) *rateLimiter {
-	return &rateLimiter{now: now, clients: map[string]*rateWindow{}}
+	return &rateLimiter{now: now, maxKeys: rateLimitMaxKeys, seed: maphash.MakeSeed(), clients: map[string]*rateWindow{}}
 }
 
 // hit counts one request for key. It returns how many requests remain in the
@@ -49,7 +55,7 @@ func (l *rateLimiter) hit(key string) (remaining, resetSeconds int, limited bool
 	// Drop finished windows once per window, or once a second while the table
 	// is full.
 	since := now.Sub(l.lastSweep)
-	if since >= rateLimitWindow || since < 0 || (len(l.clients) >= rateLimitMaxKeys && since >= time.Second) {
+	if since >= rateLimitWindow || since < 0 || (len(l.clients) >= l.maxKeys && since >= time.Second) {
 		for k, w := range l.clients {
 			if !now.Before(w.reset) {
 				delete(l.clients, k)
@@ -59,11 +65,16 @@ func (l *rateLimiter) hit(key string) (remaining, resetSeconds int, limited bool
 	}
 
 	w := l.clients[key]
-	if w == nil || !now.Before(w.reset) {
-		w = &rateWindow{reset: now.Add(rateLimitWindow)}
-		if len(l.clients) < rateLimitMaxKeys {
+	if w == nil {
+		if len(l.clients) < l.maxKeys {
+			w = &rateWindow{}
 			l.clients[key] = w
+		} else {
+			w = &l.shared[maphash.String(l.seed, key)%rateLimitShared]
 		}
+	}
+	if !now.Before(w.reset) {
+		*w = rateWindow{reset: now.Add(rateLimitWindow)}
 	}
 	w.hits++
 	remaining = max(rateLimitMax-w.hits, 0)

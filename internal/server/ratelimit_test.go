@@ -271,29 +271,82 @@ func TestRateLimiterWindowsAndSweep(t *testing.T) {
 	if len(l.clients) != 1 {
 		t.Errorf("%d windows kept after all but one ended", len(l.clients))
 	}
+}
 
-	// The table is bounded. While it is full of live windows, clients that
-	// are in it are still counted; a new one is let through uncounted.
-	for i := 0; len(l.clients) < rateLimitMaxKeys; i++ {
-		l.hit(fmt.Sprint("fill-", i))
-	}
-	for i := 0; i < 150; i++ {
-		if _, _, limited := l.hit("newcomer"); limited {
-			t.Fatalf("a client outside the full table was limited at request %d", i+1)
+// When the table is full, the clients in it keep their counts, new ones are
+// limited in shared windows, and ended windows make room again.
+func TestRateLimiterWithAFullTable(t *testing.T) {
+	clock := &fakeClock{now: time.Date(2026, 12, 26, 18, 0, 0, 0, time.UTC)}
+	l := newRateLimiter(clock.Now)
+	l.maxKeys = 3
+	use := func(key string, n int) {
+		t.Helper()
+		for i := 0; i < n; i++ {
+			if _, _, limited := l.hit(key); limited {
+				t.Fatalf("%s limited at request %d of %d", key, i+1, n)
+			}
 		}
 	}
-	if len(l.clients) != rateLimitMaxKeys {
-		t.Errorf("table grew to %d", len(l.clients))
+	limited := func(key string) bool {
+		_, _, limited := l.hit(key)
+		return limited
 	}
-	for i := 0; i < 100; i++ {
-		l.hit("c")
+
+	use("a", 60)
+	clock.Advance(30 * time.Second)
+	use("b", 1)
+	use("c", 1)
+
+	// A new client gets the usual allowance, and no more.
+	use("newcomer", rateLimitMax)
+	if !limited("newcomer") {
+		t.Error("a client outside the full table is not limited")
 	}
-	if _, _, limited := l.hit("c"); !limited {
-		t.Error("a client in the full table is no longer limited")
+	// Many new clients together get at most what the shared windows allow, and
+	// take no memory.
+	passed := 0
+	for i := 0; i < 3*rateLimitShared*rateLimitMax; i++ {
+		if !limited(fmt.Sprint("flood-", i)) {
+			passed++
+		}
 	}
-	// When the windows end, there is room again.
-	clock.Advance(61 * time.Second)
-	if remaining, _, _ := l.hit("newcomer"); remaining != 99 || len(l.clients) != 1 {
-		t.Errorf("after the windows ended: remaining %d, %d windows", remaining, len(l.clients))
+	if passed > rateLimitShared*rateLimitMax {
+		t.Errorf("%d requests of new clients passed", passed)
 	}
+	if len(l.clients) != 3 {
+		t.Errorf("%d clients in a table for 3", len(l.clients))
+	}
+	// The clients in the table are not affected.
+	use("a", rateLimitMax-60)
+	if !limited("a") {
+		t.Error("a client in the full table lost its count")
+	}
+	use("b", rateLimitMax-1)
+
+	// a's window has ended, b's and c's have not: there is room for one.
+	clock.Advance(30 * time.Second)
+	if remaining, reset, _ := l.hit("late"); remaining != 99 || reset != 60 || l.clients["late"] == nil || l.clients["a"] != nil {
+		t.Errorf("after one window ended: remaining %d, reset %d, table %v", remaining, reset, l.clients)
+	}
+	if !limited("b") {
+		t.Error("b lost its count when room was made")
+	}
+
+	// A client whose window ends in a full table, between two sweeps, keeps its
+	// place and is counted afresh.
+	l.lastSweep = clock.Now().Add(29500 * time.Millisecond)
+	clock.Advance(30 * time.Second)
+	use("b", rateLimitMax)
+	if !limited("b") || len(l.clients) != 3 {
+		t.Errorf("b after its window ended: %d clients in the table", len(l.clients))
+	}
+
+	// Everything ends, the shared windows too.
+	clock.Advance(2 * time.Minute)
+	use("newcomer", rateLimitMax)
+	if !limited("newcomer") || len(l.clients) != 1 {
+		t.Errorf("after all windows ended: %d clients in the table", len(l.clients))
+	}
+	l.maxKeys = 1
+	use("another", rateLimitMax)
 }
