@@ -933,9 +933,9 @@ func TestPlainTextFromTheSDKBecomesJSONRPC(t *testing.T) {
 	}
 }
 
-// A client that hangs up while its tool call is running: the call runs to its
-// end (its context is the server's, not the connection's: other requests may
-// be waiting for the same feed fetch), and the request is logged as 499.
+// A client of an older protocol version that hangs up while its tool call is
+// running: the SDK lets the call run to its end, and the request is logged as
+// 499. See cancel_test.go for 2026-07-28 clients.
 func TestClientDisconnectDuringAToolCall(t *testing.T) {
 	entered, release := make(chan struct{}), make(chan struct{})
 	toolContextErr := make(chan error, 1)

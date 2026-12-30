@@ -65,6 +65,12 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 
 		a.d.Env.Log.Line("[Tool] " + def.Name + " called")
 		result, err := a.callTool(ctx, def.Name, valJSON(accepted))
+		if _, panicked := err.(panicError); ctx.Err() != nil && !panicked {
+			// The client is gone. Whatever the tool made of that is not a
+			// failure of the tool, and nobody reads the answer.
+			a.d.Env.Log.Line("[Tool] " + def.Name + " " + errorKind(ctx.Err()))
+			return toolError(unavailableText[def.Name]), nil
+		}
 		if err != nil {
 			// Only the kind of failure is logged: the text can quote arguments.
 			a.d.Env.Log.ErrLine("[Tool] " + def.Name + " error: " + errorKind(err))

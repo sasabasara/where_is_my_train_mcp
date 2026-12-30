@@ -67,7 +67,10 @@ func newApp(d Deps) *app {
 			// One JSON response per request instead of an event stream.
 			JSONResponse:        true,
 			MaxRequestBodyBytes: maxRequestBody,
-			Logger:              newSDKLogger(e.Log),
+			// A 2026-07-28 client that hangs up ends its own tool call. Feed and
+			// station downloads are shared between riders and go on without it.
+			PropagateRequestCancellation: true,
+			Logger:                       newSDKLogger(e.Log),
 		},
 	)
 	return a
@@ -208,6 +211,9 @@ func (a *app) serveMCP(w http.ResponseWriter, r *http.Request, body *requestBody
 
 	sw := &sdkWriter{w: w}
 	a.mcp.ServeHTTP(sw, r)
+	if r.Context().Err() != nil {
+		return // the client is gone: no answer, and logged as such
+	}
 	sw.finish(body, a.d.Env.Log)
 }
 

@@ -97,6 +97,9 @@ func (a *app) newMCPServer() *mcp.Server {
 				return nil, fmt.Errorf("resource %s is not available", def.URI)
 			}
 			text, err := body(ctx)
+			if err != nil && ctx.Err() != nil {
+				return nil, err // the client is gone
+			}
 			if err != nil {
 				a.d.Env.Log.ErrLine("[Resource] " + def.URI + " error: " + truncate(err.Error(), maxLoggedError))
 				return nil, err
