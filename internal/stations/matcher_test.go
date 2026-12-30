@@ -497,3 +497,24 @@ func TestGroupByName(t *testing.T) {
 		}
 	})
 }
+
+func TestStationShorthand(t *testing.T) {
+	stops := append(withStop(Stop{StopID: "F23", StopName: "4 Av-9 St", LocationType: "1"}),
+		Stop{StopID: "B08", StopName: "Lexington Av/63 St", LocationType: "1"},
+		Stop{StopID: "F15", StopName: "Delancey St-Essex St", LocationType: "1"})
+	for query, want := range map[string]string{
+		"4th and 9th": "4 Av-9 St", "4 Av and 9 St": "4 Av-9 St", "Fourth & Ninth": "4 Av-9 St",
+		"Lex 59": "Lexington Av/59 St", "Lexington 59": "Lexington Av/59 St", "Lexington 63rd": "Lexington Av/63 St",
+		"Union Sqaure": "14 St-Union Sq", "Delancey Essex": "Delancey St-Essex St",
+	} {
+		matches := FindBestMatches(query, stops)
+		if len(matches) == 0 || matches[0].StopName != want {
+			t.Errorf("%q: %v, want %s", query, names(matches), want)
+		}
+	}
+	for _, query := range []string{"Lex 5", "4th and 19th", "9th and 4th", "Narnia"} {
+		if found := FindBestMatches(query, stops); len(found) != 0 {
+			t.Errorf("unexpected match for %q: %v", query, names(found))
+		}
+	}
+}

@@ -497,10 +497,16 @@ func TestElevatorAndEscalatorStatus(t *testing.T) {
 	})
 
 	t.Run(`matches whole words only ("25th st" is not 125 St)`, func(t *testing.T) {
-		result := toolWorld(t).call("elevator_and_escalator_status", obj{"station": "25th st", "outage_type": "all"})
+		w := toolWorld(t)
+		w.stations.SetGTFSData([]stations.Stop{{StopID: "R35", StopName: "25 St", LocationType: "1"}}, nil, nil)
+		result := w.call("elevator_and_escalator_status", obj{"station": "25th st", "outage_type": "all"})
+		equal(t, result.IsError, false)
 		equal(t, at(result.Data, "total"), 0)
 		equal(t, at(result.Data, "equipmentListed"), list{})
 		mustMatch(t, `No elevators or escalators are listed at any station matching "25th st"`, result.Message)
+		if strings.Contains(result.Message, "not accessible") {
+			t.Error(result.Message)
+		}
 	})
 
 	t.Run(`lists the equipment at matching stations, so 0 outages is not read as "no elevators"`, func(t *testing.T) {
@@ -536,4 +542,23 @@ func TestElevatorAndEscalatorStatus(t *testing.T) {
 			t.Errorf("alternativeRoute is %s, want a string", show(at(data, "outages", 0, "alternativeRoute")))
 		}
 	})
+}
+
+func TestUnknownEquipmentStation(t *testing.T) {
+	w := toolWorld(t)
+	for _, name := range []string{"Narnia", "Nwe Dorpp"} {
+		result := w.call("elevator_and_escalator_status", obj{"station": name})
+		equal(t, result.IsError, true)
+		equal(t, result.Data, obj{"query": name})
+		mustMatch(t, "find_station", result.Message)
+		if strings.Contains(result.Message, "not accessible") {
+			t.Error(result.Message)
+		}
+	}
+}
+
+func TestNearestRejectsUnknownLine(t *testing.T) {
+	result := toolWorld(t).call("nearest_station", obj{"lat": 40.7, "lon": -74, "service_filter": list{"L", "ZZ"}})
+	equal(t, result.IsError, true)
+	equal(t, result.Data, obj{"query": "ZZ"})
 }

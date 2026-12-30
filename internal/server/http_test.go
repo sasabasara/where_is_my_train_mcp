@@ -1087,3 +1087,11 @@ func TestBatchesAreRefused(t *testing.T) {
 		t.Errorf("a batch reached the tools: %v", calls)
 	}
 }
+
+func TestNextTrainsRejectsUnrecognizedDestination(t *testing.T) {
+	ts := newTestServer(t)
+	resp := ts.post(t, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"next_trains","arguments":{"station":"Union Square","destination":"Canal St"}}}`)
+	if at(t, resp.JSON(t), "result").(map[string]any)["isError"] != true || !strings.Contains(string(resp.Body), "use to ") || len(ts.tools.Calls()) != 0 {
+		t.Fatalf("%s", resp.Body)
+	}
+}

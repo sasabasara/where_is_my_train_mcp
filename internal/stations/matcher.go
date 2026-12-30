@@ -44,11 +44,14 @@ var (
 	reOrdinalWords = regexp.MustCompile(`\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b`)
 	reStreetRange  = regexp.MustCompile(`\b(\d+)-(\d+) sts\b`)
 	reOrdinal      = regexp.MustCompile(`\b(\d+)(st|nd|rd|th)\b`)
-	reLeadingW     = regexp.MustCompile(`^w\b`)
-	reLeadingE     = regexp.MustCompile(`^e\b`)
-	reDashSlash    = regexp.MustCompile(`[\-/]`)
-	reParens       = regexp.MustCompile(`[()]`)
-	reSpaces       = regexp.MustCompile(`[` + compat.Space + `]+`)
+	// Riders often leave out the street types in these intersections.
+	reNumberedCorner = regexp.MustCompile(`^(\d+)(?: avenue)? *(?:and|&) *(\d+)(?: street)?$`)
+	reLexCorner      = regexp.MustCompile(`^lex(?:ington)?(?: avenue)? (?:(?:and|&) )?(\d+)(?: street)?$`)
+	reLeadingW       = regexp.MustCompile(`^w\b`)
+	reLeadingE       = regexp.MustCompile(`^e\b`)
+	reDashSlash      = regexp.MustCompile(`[\-/]`)
+	reParens         = regexp.MustCompile(`[()]`)
+	reSpaces         = regexp.MustCompile(`[` + compat.Space + `]+`)
 
 	abbreviations = []struct {
 		re   *regexp.Regexp
@@ -58,7 +61,7 @@ var (
 		{regexp.MustCompile(`\bst\b`), "street"},
 		{regexp.MustCompile(`\bpkwy\b`), "parkway"},
 		{regexp.MustCompile(`\bblvd\b`), "boulevard"},
-		{regexp.MustCompile(`\bsq\b`), "square"},
+		{regexp.MustCompile(`\b(?:sq|sqaure)\b`), "square"},
 		{regexp.MustCompile(`\bctr\b`), "center"},
 		{regexp.MustCompile(`\bpk\b`), "park"},
 		{regexp.MustCompile(`\bhts\b`), "heights"},
@@ -92,7 +95,15 @@ func NormalizeStationName(name string) string {
 	s = reDashSlash.ReplaceAllLiteralString(s, " ")
 	s = reParens.ReplaceAllLiteralString(s, "")
 	s = reSpaces.ReplaceAllLiteralString(s, " ")
-	return compat.Trim(s)
+	s = compat.Trim(s)
+	// Expand only complete intersections. Include the final street type so
+	// that Lex 5 cannot match Lexington Av/53 St or Lexington Av/59 St.
+	s = reNumberedCorner.ReplaceAllString(s, "$1 avenue $2 street")
+	s = reLexCorner.ReplaceAllString(s, "lexington avenue $1 street")
+	if s == "delancey essex" || s == "delancey and essex" || s == "delancey & essex" {
+		return "delancey street essex street"
+	}
+	return s
 }
 
 // stopIndex is what findBestMatches needs to know about the parent stations of

@@ -58,6 +58,10 @@ func (a *app) toolHandler(def *toolDef) mcp.ToolHandler {
 			args = obj
 		}
 
+		// Dropping a destination silently would give the rider an unfiltered board.
+		if _, given := args.Get("destination"); def.Name == "next_trains" && given {
+			return toolError("Unknown argument destination. For next_trains, use to for the destination station or to_stop_id for its ID."), nil
+		}
 		accepted, issues := def.input.validate(args)
 		if issues != nil {
 			return toolError("MCP error -32602: Input validation error: Invalid arguments for tool " + def.Name + ": " + issues.text()), nil

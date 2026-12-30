@@ -1793,6 +1793,11 @@ func (h *Handlers) handleNearestStation(ctx context.Context, a arguments) (Resul
 			})
 		}
 		if len(serviceFilterArg.values) > 0 {
+			for _, line := range serviceFilterArg.values {
+				if message, unknown := h.unknownLine(line); unknown {
+					return h.errorResponse(queryData{line}, message)
+				}
+			}
 			candidates = slices.DeleteFunc(candidates, func(s nearestCandidate) bool {
 				complex := h.stations.GetComplexStations(s.stopID)
 				return !slices.ContainsFunc(serviceFilterArg.values, func(line string) bool {
@@ -2019,8 +2024,8 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 		}
 
 		// What the MTA has at the matching stations, so "no outages" isn't mistaken for "elevators
-		// working" at a station that has none (skipped if the equipment list couldn't be fetched)
-		if hasStationQuery && len(equipmentList) > 0 {
+		// working" at a station that has none.
+		if hasStationQuery {
 			listed := compat.NewOMap[string, *listedEquipment]()
 			for i := range equipmentList {
 				e := &equipmentList[i]
@@ -2053,11 +2058,25 @@ func (h *Handlers) handleElevatorEscalatorStatus(ctx context.Context, a argument
 					Set("elevators", entry.elevators).
 					Set("escalators", entry.escalators))
 			}
-			result.Set("equipmentListed", equipmentListed)
-			if listed.Len() == 0 {
-				message = `No elevators or escalators are listed at any station matching "` + stationArg.value + `": the station may have none (not accessible), or the name may differ`
+			// Equipment records can use their own station names. Check the
+			// station index when neither feed recognizes the requested name.
+			if listed.Len() == 0 && len(filtered) == 0 {
+				if err := h.stations.EnsureDataLoaded(ctx); err != nil {
+					return Result{}, err
+				}
+				if len(h.stations.FindBestMatches(stationArg.trimmed())) == 0 {
+					return h.errorResponse(queryData{stationArg.value}, `Station "`+stationArg.value+`" was not found. Accessibility is unknown. Check the name with find_station.`)
+				}
+			}
+			if len(equipmentList) > 0 {
+				result.Set("equipmentListed", equipmentListed)
+				if listed.Len() == 0 && len(filtered) == 0 {
+					message = `No elevators or escalators are listed at any station matching "` + stationArg.value + `". This does not establish accessibility.`
+				} else {
+					message += ` at stations matching "` + stationArg.value + `". See equipmentListed for the equipment reported at each station.`
+				}
 			} else {
-				message += ` at stations matching "` + stationArg.value + `"; equipmentListed shows each station's elevators and escalators (stations not listed have none)`
+				message += `. The equipment list is unavailable. Accessibility is unknown.`
 			}
 		}
 

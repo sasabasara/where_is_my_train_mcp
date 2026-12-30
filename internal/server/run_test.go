@@ -88,7 +88,7 @@ func TestServeLogsStartRunsTheHooksAndStops(t *testing.T) {
 		LoadGTFS:        func(context.Context) error { mark("gtfs"); return nil },
 	})
 
-	if got, want := r.waitForLine(t, "server_start"), `{"event":"server_start","timestamp":"2026-12-26T18:00:00.000Z","port":3000,"version":"2.1.3","go":"`+runtime.Version()+`"}`; got != want {
+	if got, want := r.waitForLine(t, "server_start"), `{"event":"server_start","timestamp":"2026-12-26T18:00:00.000Z","port":3000,"version":"2.1.4","go":"`+runtime.Version()+`"}`; got != want {
 		t.Errorf("server_start:\n got %s\nwant %s", got, want)
 	}
 	if lines := r.stdout.Lines(); !strings.Contains(lines[0], "server_start") {
@@ -138,7 +138,7 @@ func TestServeLogsLoadFailures(t *testing.T) {
 		LoadStationInfo: func(context.Context) error { return errors.New("data.ny.gov: 503") },
 		LoadGTFS:        func(context.Context) error { return errors.New(`GTFS download failed: "timeout"`) },
 	})
-	if got := r.waitForLine(t, "server_start"); !strings.Contains(got, `"port":"8123","version":"2.1.3"`) {
+	if got := r.waitForLine(t, "server_start"); !strings.Contains(got, `"port":"8123","version":"2.1.4"`) {
 		t.Errorf("server_start: %s", got)
 	}
 	if got, want := r.waitForLine(t, "gtfs_loaded"), `{"event":"gtfs_loaded","timestamp":"2026-12-26T18:00:00.000Z","success":false,"error":"GTFS download failed: \"timeout\""}`; got != want {
