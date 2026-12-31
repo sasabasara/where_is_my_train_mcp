@@ -3,10 +3,12 @@ package tools
 // The tool handlers, case by case.
 
 import (
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -465,6 +467,23 @@ func TestServiceStatus(t *testing.T) {
 	t.Run("has no note when there is nothing to add", func(t *testing.T) {
 		data := toolWorld(t).call("service_status", obj{"line": "l"}).Data
 		equal(t, at(data, "note"), missingValue)
+	})
+
+	t.Run("says when the MTA's data is more than a minute old", func(t *testing.T) {
+		for tool, args := range map[string]obj{"service_status": {"line": "l"}, "next_trains": {"station": "new dorp"}} {
+			for age, late := range map[time.Duration]bool{45 * time.Second: false, 90 * time.Second: true} {
+				w := toolWorld(t)
+				w.advance(age) // the feeds were stamped before this
+				data := w.call(tool, args).Data
+				note, _ := at(data, "note").(string)
+				if got := strings.Contains(note, "more than a minute old"); got != late {
+					t.Errorf("%s with data %v old: note %q", tool, age, note)
+				}
+				if got := !reflect.DeepEqual(at(data, "delayedFeeds"), missingValue); got != late {
+					t.Errorf("%s with data %v old: delayedFeeds %v", tool, age, at(data, "delayedFeeds"))
+				}
+			}
+		}
 	})
 
 	t.Run("filters trips and alerts by line and surfaces failed feeds", func(t *testing.T) {

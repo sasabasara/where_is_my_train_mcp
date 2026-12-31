@@ -935,6 +935,7 @@ type nextTrainsResult struct {
 	To                  *toStations `json:"to,omitzero"`
 	UnavailableFeeds    []string    `json:"unavailableFeeds,omitzero"`
 	StaleFeeds          []string    `json:"staleFeeds,omitzero"`
+	DelayedFeeds        []string    `json:"delayedFeeds,omitzero"`
 	Note                string      `json:"note,omitzero"`
 }
 
@@ -1360,6 +1361,10 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 			notes = append(notes, fmt.Sprintf("Some MTA feeds are unavailable; cached predictions up to five minutes old are included (%s).",
 				strings.Join(data.FeedStatus.StaleFeeds, ", ")))
 		}
+		if delayed := data.DelayedFeeds(float64(h.env.NowMs())); len(delayed) > 0 {
+			result.DelayedFeeds = delayed
+			notes = append(notes, delayedNote(delayed))
+		}
 		if len(notes) > 0 {
 			result.Note = strings.Join(notes, " ")
 		}
@@ -1370,6 +1375,11 @@ func (h *Handlers) handleNextTrains(ctx context.Context, a arguments) (Result, e
 		}
 		return h.createStandardResponse(result, message, false)
 	})
+}
+
+// delayedNote tells the rider that the MTA's own data is behind.
+func delayedNote(feeds []string) string {
+	return fmt.Sprintf("Some MTA data is more than a minute old, so times may not be real time (%s).", strings.Join(feeds, ", "))
 }
 
 // sign turns a difference (a - b) into the int Go's sort functions want. NaN
@@ -1459,6 +1469,10 @@ func (h *Handlers) handleServiceStatus(ctx context.Context, a arguments) (Result
 
 		// Also in data.note (like next_trains): clients that read only data still see them
 		var notes []string
+		if delayed := data.DelayedFeeds(float64(h.env.NowMs())); len(delayed) > 0 {
+			result.Set("delayedFeeds", delayed)
+			notes = append(notes, delayedNote(delayed))
+		}
 		if len(activeAlerts) > 3 {
 			notes = append(notes, fmt.Sprintf("Showing the 3 most severe of %d alerts; subway_alerts lists them all.", len(activeAlerts)))
 		}

@@ -33,7 +33,7 @@ claude mcp add --transport http where-is-my-train https://train.nycmcp.com/mcp
 
 </details>
 
-> Data from MTA feeds, served from this project's own server. It **may not be real time**, and may be inaccurate or incomplete. Personal use only. Not affiliated with, endorsed, or licensed by the MTA. Provided “as is”.
+> Data from MTA feeds, served from this project's own server. It **may not be real time**, and may be inaccurate or incomplete. Not affiliated with, endorsed, or licensed by the MTA. Provided “as is”.
 
 **Listed by [BetaNYC](https://beta.nyc)**, a New York civic organization, among other NYC subway MCP servers: ["The broadest of these."](https://betanyc.github.io/mta-mcp/#other-servers)
 

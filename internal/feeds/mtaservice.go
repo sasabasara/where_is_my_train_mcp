@@ -98,6 +98,7 @@ const (
 	comparisonAgeMs     = 120000
 	maxFeedStalenessMs  = 5 * 60 * 1000
 	maxFeedClockSkewMs  = 60000
+	delayedAfterMs      = 60000
 )
 
 // requestTimeout bounds one upstream request, body included.
@@ -118,6 +119,26 @@ type Data struct {
 	// Header is the header of the first usable feed.
 	Header     *gtfsrt.FeedHeader
 	FeedStatus FeedStatus
+	// updated has the MTA's own timestamp of each feed that answered the last
+	// refresh. StaleFeeds are not in it: they are reported already.
+	updated []feedTime
+}
+
+type feedTime struct {
+	name string
+	at   float64 // Unix milliseconds, NaN when the feed did not say
+}
+
+// DelayedFeeds are the feeds that answered with data more than a minute old at
+// nowMs. The MTA's terms ask that riders are told. Nil when there are none.
+func (d *Data) DelayedFeeds(nowMs float64) []string {
+	var names []string
+	for _, f := range d.updated {
+		if nowMs-f.at > delayedAfterMs {
+			names = append(names, f.name)
+		}
+	}
+	return names
 }
 
 // FeedStatus says which feeds the data comes from. The slices are never nil.
@@ -800,6 +821,7 @@ func (s *Service) rebuildCache() (*Data, error) {
 			}
 		} else {
 			combinedData.FeedStatus.Successful++
+			combinedData.updated = append(combinedData.updated, feedTime{name, sourceTime(feed)})
 		}
 		if usable {
 			expiresAt = math.Min(expiresAt, feed.fetchedAt+maxFeedStalenessMs)
